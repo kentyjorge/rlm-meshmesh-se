@@ -1,0 +1,88 @@
+{
+ "items": [
+  {
+   "label": "renew<=30-a",
+   "account": "Acme",
+   "skus": [
+    "QB-FLO-STRT"
+   ],
+   "selling_model": "Term Annual",
+   "window": "<=30"
+  },
+  {
+   "label": "renew<=30-b",
+   "account": "Global Media",
+   "skus": [
+    "QB-API-PROD"
+   ],
+   "selling_model": "Term Annual",
+   "window": "<=30"
+  },
+  {
+   "label": "renew31-60-a",
+   "account": "Apex Dynamics",
+   "skus": [
+    "QB-MSG-STRT"
+   ],
+   "selling_model": "Term Annual",
+   "window": "31-60"
+  },
+  {
+   "label": "renew31-60-b",
+   "account": "salesforce.com",
+   "skus": [
+    "QB-API"
+   ],
+   "selling_model": "Term Annual",
+   "window": "31-60"
+  },
+  {
+   "label": "renew61-90-a",
+   "account": "Infinitech",
+   "skus": [
+    "QB-DAT-GRPH"
+   ],
+   "selling_model": "Term Annual",
+   "window": "61-90"
+  },
+  {
+   "label": "renew61-90-b",
+   "account": "Acme",
+   "skus": [
+    "QB-API-PREP"
+   ],
+   "selling_model": "Term Annual",
+   "window": "61-90"
+  },
+  {
+   "label": "renew91+-a",
+   "account": "Global Media",
+   "skus": [
+    "QB-FLO-STRT"
+   ],
+   "selling_model": "Term Annual",
+   "window": "91+"
+  },
+  {
+   "label": "newbiz-multi",
+   "account": "Infinitech",
+   "skus": [
+    "QB-MSG-STRT",
+    "QB-DAT-GRPH"
+   ],
+   "selling_model": "Term Annual",
+   "started_days_ago": 60,
+   "quantity": 2
+  },
+  {
+   "label": "newbiz-recent",
+   "account": "Apex Dynamics",
+   "skus": [
+    "QB-API-GOVT"
+   ],
+   "selling_model": "Term Annual",
+   "started_days_ago": 20,
+   "quantity": 3
+  }
+ ]
+}

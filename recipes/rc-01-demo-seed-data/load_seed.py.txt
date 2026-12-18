@@ -1,0 +1,160 @@
+"""Load demo seed data (accounts + contacts + opportunities) into a Salesforce org.
+
+Usage: python3 load_seed.py <org-alias> <seed-data.json> [--dry-run] [--no-custom] [--force]
+  --dry-run   build and validate everything against the org's schema, write nothing
+  --no-custom skip customFields even if the fields exist
+  --force     load accounts even if an account with the same Name already exists
+Writes load-result.json (created Ids, for cleanup) next to the seed file.
+"""
+import json, subprocess, sys, datetime, os, tempfile
+
+API = 'v66.0'
+args = [a for a in sys.argv[1:] if not a.startswith('--')]
+flags = {a for a in sys.argv[1:] if a.startswith('--')}
+ORG, SEED = args[0], args[1]
+DRY, NO_CUSTOM, FORCE = '--dry-run' in flags, '--no-custom' in flags, '--force' in flags
+TODAY = datetime.date.today()
+
+
+def sf(a, body=None):
+    cmd = ['sf'] + a + ['--target-org', ORG, '--json']
+    tmp = None
+    if body is not None:
+        tmp = tempfile.NamedTemporaryFile('w', suffix='.json', delete=False)
+        json.dump(body, tmp); tmp.close()
+        cmd[cmd.index('--body') + 1] = '@' + tmp.name
+    out = subprocess.run(cmd, capture_output=True, text=True).stdout
+    if tmp: os.unlink(tmp.name)
+    try:
+        return json.loads(out)
+    except ValueError:
+        return {'status': 1, 'raw': out}
+
+
+def rest(method, path, body):
+    return sf(['api', 'request', 'rest', f'/services/data/{API}{path}', '--method', method, '--body', 'X'], body)
+
+
+schema = {}
+for obj in ('Account', 'Contact', 'Opportunity'):
+    fields = sf(['sobject', 'describe', '--sobject', obj])['result']['fields']
+    schema[obj] = {f['name']: f for f in fields if f['createable']}
+state_picklists = 'BillingStateCode' in schema['Account']
+log = {'droppedFields': {}, 'droppedValues': {}}
+
+
+def note(kind, key):
+    log[kind][key] = log[kind].get(key, 0) + 1
+
+
+def clean(obj, fields, custom):
+    out = {}
+    items = list(fields.items()) + ([] if NO_CUSTOM else list(custom.items()))
+    for k, v in items:
+        f = schema[obj].get(k)
+        if isinstance(v, dict) and 'daysFromLoad' in v:
+            v = str(TODAY + datetime.timedelta(days=v['daysFromLoad']))
+        if state_picklists and k[-5:] in ('State', 'untry') and k.replace('State', 'StateCode').replace('Country', 'CountryCode') in schema[obj]:
+            code = k.replace('State', 'StateCode').replace('Country', 'CountryCode')
+            if len(str(v)) == 2:
+                k, f = code, schema[obj][code]
+            else:
+                note('droppedValues', f'{obj}.{k}={v}'); continue
+        if f is None:
+            note('droppedFields', f'{obj}.{k}'); continue
+        if f['type'] in ('picklist', 'multipicklist') and f.get('restrictedPicklist'):
+            allowed = {p['value'] for p in f['picklistValues'] if p['active']}
+            if f['type'] == 'picklist' and v not in allowed:
+                note('droppedValues', f'{obj}.{k}={v}'); continue
+        out[k] = v
+    if obj == 'Opportunity':
+        out.setdefault('StageName', 'Prospecting'); out.setdefault('CloseDate', str(TODAY + datetime.timedelta(days=30)))
+    return out
+
+
+seed = json.load(open(SEED))
+existing = set()
+if not FORCE:
+    r = sf(['data', 'query', '-q', 'SELECT Name FROM Account'])
+    existing = {x['Name'] for x in r.get('result', {}).get('records', [])}
+
+batches, cur, size, skipped = [], [], 0, []
+refmap = {}
+for i, acc in enumerate(seed['accounts']):
+    if acc['fields'].get('Name') in existing:
+        skipped.append(acc['fields']['Name']); continue
+    ref = f'A{i}'; refmap[ref] = ('Account', acc['key'])
+    rec = {'attributes': {'type': 'Account', 'referenceId': ref}}
+    rec.update(clean('Account', acc['fields'], acc.get('customFields', {})))
+    n = 1
+    kids = []
+    for j, c in enumerate(acc['contacts']):
+        cref = f'C{i}x{j}'; refmap[cref] = ('Contact', c['key'])
+        kids.append({'attributes': {'type': 'Contact', 'referenceId': cref}, **clean('Contact', c['fields'], c.get('customFields', {}))})
+    if kids: rec['Contacts'] = {'records': kids}; n += len(kids)
+    opps = []
+    for j, o in enumerate(acc['opportunities']):
+        oref = f'O{i}x{j}'; refmap[oref] = ('Opportunity', f"{acc['key']}#{j}")
+        opps.append({'attributes': {'type': 'Opportunity', 'referenceId': oref}, **clean('Opportunity', o['fields'], o.get('customFields', {}))})
+    if opps: rec['Opportunities'] = {'records': opps}; n += len(opps)
+    if n > 200:
+        sys.exit(f'Account {acc["key"]} has {n} records; split it (tree limit is 200 per request).')
+    if size + n > 200:
+        batches.append(cur); cur, size = [], 0
+    cur.append(rec); size += n
+if cur: batches.append(cur)
+
+print(json.dumps({'today': str(TODAY), 'stateCountryPicklists': state_picklists, 'batches': len(batches),
+                  'recordsPerBatch': [sum(1 + len(r.get('Contacts', {}).get('records', [])) + len(r.get('Opportunities', {}).get('records', [])) for r in b) for b in batches],
+                  'skippedExisting': len(skipped), **log}, indent=1))
+if DRY:
+    json.dump(batches, open(os.path.join(os.path.dirname(os.path.abspath(SEED)), 'dry-run-payload.json'), 'w'), indent=1)
+    sys.exit(0)
+
+def unwrap(res):
+    """'sf api request rest' returns {statusCode, headers, body}; older CLIs return the body directly."""
+    body = res.get('result', res)
+    if isinstance(body, dict) and 'body' in body and 'statusCode' in body:
+        body = body['body']
+        if isinstance(body, str):
+            try: body = json.loads(body)
+            except ValueError: pass
+    return body
+
+
+created, dupes = {}, []
+for b in batches:
+    while b:
+        body = unwrap(rest('POST', '/composite/tree/Account', {'records': b}))
+        if isinstance(body, dict) and not body.get('hasErrors') and 'results' in body:
+            for r in body['results']:
+                obj, key = refmap[r['referenceId']]
+                created[f'{obj}:{key}'] = r['id']
+            break
+        errs = [(r['referenceId'], e) for r in (body.get('results', []) if isinstance(body, dict) else []) for e in r.get('errors', [])]
+        if errs and all(e['statusCode'] == 'DUPLICATES_DETECTED' for _, e in errs):
+            # a duplicate rule matched an existing record: drop those accounts (with children) and retry the batch
+            bad = {ref[1:].split('x')[0] for ref, _ in errs}
+            for rec in b:
+                if rec['attributes']['referenceId'][1:] in bad: dupes.append(rec['Name'])
+            b = [rec for rec in b if rec['attributes']['referenceId'][1:] not in bad]
+            continue
+        print('BATCH FAILED (whole batch rolled back):', json.dumps(errs or body)[:2000]); break
+if dupes:
+    print('skipped as duplicates (matched by a duplicate rule):', dupes)
+
+# Second pass: account hierarchy and reports-to links
+updates = []
+for acc in seed['accounts']:
+    aid = created.get(f"Account:{acc['key']}")
+    if aid and acc.get('parentKey') and created.get(f"Account:{acc['parentKey']}"):
+        updates.append({'attributes': {'type': 'Account'}, 'id': aid, 'ParentId': created[f"Account:{acc['parentKey']}"]})
+    for c in acc['contacts']:
+        cid = created.get(f"Contact:{c['key']}")
+        if cid and c.get('reportsToKey') and created.get(f"Contact:{c['reportsToKey']}"):
+            updates.append({'attributes': {'type': 'Contact'}, 'id': cid, 'ReportsToId': created[f"Contact:{c['reportsToKey']}"]})
+if updates:
+    print('links:', json.dumps(rest('PATCH', '/composite/sobjects', {'allOrNone': False, 'records': updates}).get('result'))[:500])
+
+json.dump(created, open(os.path.join(os.path.dirname(os.path.abspath(SEED)), 'load-result.json'), 'w'), indent=1)
+print('created', {o: sum(k.startswith(o + ':') for k in created) for o in ('Account', 'Contact', 'Opportunity')})

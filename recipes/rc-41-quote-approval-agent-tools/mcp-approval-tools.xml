@@ -1,0 +1,40 @@
+<!-- Approval tool entries for a Salesforce-hosted MCP server (McpServerDefinition, API Catalog source).
+     Paste inside <McpServerDefinition> next to the other <tools>, or add the same actions in
+     Setup > API Catalog > MCP Servers > (server) > Tools. Tool names must be unique on the server. -->
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-PreviewQuoteApprovalsAction</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>PreviewQuoteApprovalsAction</operation>
+        </apiDefinition>
+        <descriptionOverride>Shows which approvals a quote would trigger and who the approvers are, from the active approval process, without submitting anything. Use before submitting and after any discount, payment terms or contract-term change. Input: quoteId. Returns summary, approverCount, source (preview or liveSubmission) and approvalsJson.</descriptionOverride>
+        <toolName>rca_previewQuoteApprovals</toolName>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-GetQuoteApprovalContextAction</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>GetQuoteApprovalContextAction</operation>
+        </apiDefinition>
+        <descriptionOverride>Use to explain WHY a quote needs approval and what would avoid it. Returns the approval steps and approvers from the active approval process (simulated, nothing is submitted), the quote's approval-relevant field values, its lines sorted by discount, and guidance for explaining them. Inputs: quoteId; optional headerFields (comma-separated Quote field API names); optional rulesDigest (plain-text approval rules from your instructions). Present any 'what would avoid it' advice as a prediction and re-run after changes.</descriptionOverride>
+        <toolName>rca_getQuoteApprovalContext</toolName>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ExplainQuoteApprovalsAction</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ExplainQuoteApprovalsAction</operation>
+        </apiDefinition>
+        <descriptionOverride>Optional, org-specific. Explains approvals using the approval data subflow, and supports a what-if for proposed line discounts (proposedDiscountsJson: QuoteLineItem Id to percent) or payment terms (proposedPaymentTerms), rolled back so nothing is saved. Inputs: quoteId, optional proposedDiscountsJson, optional proposedPaymentTerms. targetLevel is ignored. Its reasons only cover what the data subflow outputs; for a general explanation use rca_getQuoteApprovalContext.</descriptionOverride>
+        <toolName>rca_explainQuoteApprovals</toolName>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-SubmitQuoteForApprovalAction</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>SubmitQuoteForApprovalAction</operation>
+        </apiDefinition>
+        <descriptionOverride>Submits the quote into the approval process so approvers are notified. Only call after the user confirms. Idempotent: returns AlreadyPending instead of creating a duplicate if an approval is in progress. Inputs: quoteId, optional comments.</descriptionOverride>
+        <toolName>rca_submitQuoteForApproval</toolName>
+        <toolTitle>Submit Quote For Approval</toolTitle>
+    </tools>

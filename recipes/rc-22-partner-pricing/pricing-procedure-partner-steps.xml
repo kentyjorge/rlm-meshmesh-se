@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- RC-22 v2: superseded. The partner pricing steps are now added by build_partner_v2.py.txt
+     (PartnerDiscount, PartnerPricing, LinesWithPartnerDiscount, PartnerUnitPriceCalc). The old file used
+     the step name ListContainer, which collides with V1 of RLM_DefaultPricingProcedure in QuantumBit orgs.
+     See reference-the source demo org-RLM_DefaultPricingProcedure-V1V2.xml for a working V2. -->
+<Superseded/>

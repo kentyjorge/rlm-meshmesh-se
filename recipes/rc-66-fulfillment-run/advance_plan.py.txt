@@ -1,0 +1,18 @@
+"""RC-66 Fulfillment Run: advance one DRO plan by completing its manual-step Tasks.
+Usage: python3 advance_plan.py <org-alias> <OrderId>
+Adapted from the DRO guidance in Salesforce Revenue Cloud Base Foundations (Apache 2.0)."""
+import json,subprocess,time,sys
+O=sys.argv[1]; ORDER=sys.argv[2]
+def q(s): return json.loads(subprocess.run(["sf","data","query","-o",O,"-q",s,"--json"],capture_output=True,text=True).stdout)['result']['records']
+plan=q(f"SELECT Id, Name FROM FulfillmentPlan WHERE SourceIdentifier='{ORDER}'")[0]
+for rnd in range(1,7):
+    steps=q(f"SELECT Name, StepType, State FROM FulfillmentStep WHERE FulfillmentPlanId='{plan['Id']}' ORDER BY CreatedDate")
+    st=q(f"SELECT State FROM FulfillmentPlan WHERE Id='{plan['Id']}'")[0]['State']
+    print(f"round {rnd}: plan {plan['Name']} {st} | "+", ".join(f"{s['Name']}={s['State']}" for s in steps))
+    if st=='Completed': break
+    tasks=q(f"SELECT Id, Subject FROM Task WHERE WhatId='{ORDER}' AND Status != 'Completed'")
+    if not tasks: time.sleep(30); continue
+    for t in tasks:
+        r=json.loads(subprocess.run(["sf","data","update","record","-o",O,"-s","Task","-i",t['Id'],"-v","Status=Completed","--json"],capture_output=True,text=True).stdout)
+        print(f"   completed task '{t['Subject']}': {r.get('status')} {(r.get('message') or '')[:120]}")
+    time.sleep(40)

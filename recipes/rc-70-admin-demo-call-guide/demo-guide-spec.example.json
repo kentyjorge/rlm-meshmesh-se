@@ -1,0 +1,147 @@
+{
+  "customer": "Acme Corp",
+  "title": "Acme Corp Admin Demo",
+  "subtitle": "Revenue Cloud call guide: setup, pricing and the asset lifecycle (QuantumBit demo org)",
+  "meta": "Org: QuantumBit demo org  ·  Audience: Salesforce admins  ·  Length: about 45 minutes",
+  "intro": "How to use this guide: each topic has a talk track (what to say), a click path (where to go, with demo records) and an under-the-hood table (objects, flows, Apex and APIs). Orange boxes mark custom components built for the demo.",
+  "footer": "Revenue Cloud Admin Demo Guide (example)",
+  "custom_label": "Custom build",
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "Agenda",
+      "level": 2
+    },
+    {
+      "type": "table",
+      "headers": [
+        "#",
+        "Topic",
+        "Min",
+        "Key message"
+      ],
+      "rows": [
+        [
+          "1",
+          "Catalogs",
+          "5",
+          "One catalog drives every quoting entry point"
+        ],
+        [
+          "2",
+          "Pricing",
+          "10",
+          "Pricing is a configurable procedure, not code"
+        ],
+        [
+          "3",
+          "Quote to order",
+          "15",
+          "Guided quote, approval, Close Won and order in one path"
+        ],
+        [
+          "4",
+          "Asset lifecycle",
+          "15",
+          "Amend and renew from assets"
+        ]
+      ]
+    },
+    {
+      "type": "callout",
+      "style": "info",
+      "title": "Before the call",
+      "lines": [
+        "Log in as a user with the demo permission sets.",
+        "Use the **Revenue Cloud** app.",
+        "Check that the default pricing procedure has one active version per rank (rank = version)."
+      ]
+    },
+    {
+      "type": "pagebreak"
+    },
+    {
+      "type": "topic",
+      "num": 1,
+      "title": "Catalogs",
+      "minutes": 5,
+      "talk": [
+        "A catalog is the governed list of what can be sold. The QuantumBit demo org ships with **QuantumBit Catalog**."
+      ],
+      "click": [
+        "App Launcher → Product Catalog Management → Catalogs → **QuantumBit Catalog**."
+      ],
+      "tech": {
+        "headers": [
+          "Item",
+          "API / setting",
+          "Notes"
+        ],
+        "rows": [
+          [
+            "Catalog",
+            "`ProductCatalog`",
+            "CatalogType Sales"
+          ],
+          [
+            "Default catalog",
+            "Settings → Product Discovery",
+            "Skips the catalog picker in Browse Catalog"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "topic",
+      "num": 2,
+      "title": "Pricing",
+      "minutes": 10,
+      "talk": [
+        "Pricing runs as a **procedure** (an expression set). Admins add, reorder or switch off steps in Setup."
+      ],
+      "click": [
+        "Setup → Pricing Procedures → **RLM Revenue Management Default Pricing Procedure**."
+      ],
+      "tech": {
+        "headers": [
+          "Item",
+          "API / setting",
+          "Notes"
+        ],
+        "rows": [
+          [
+            "Procedure",
+            "`ExpressionSetDefinition`",
+            "Versions activated by deploy; rank = version"
+          ]
+        ]
+      }
+    },
+    {
+      "type": "label",
+      "text": "Talk track"
+    },
+    {
+      "type": "bullets",
+      "items": [
+        "Quote, approve and close in one click path.",
+        "Amend and renew start from the account's assets."
+      ]
+    },
+    {
+      "type": "steps",
+      "items": [
+        "Open a demo opportunity → **Guided Quote**.",
+        "Submit the quote for approval.",
+        "**Close Won & Create Order**, then activate the order."
+      ]
+    },
+    {
+      "type": "para",
+      "text": "Replace this example with the customer's research brief and demo records.",
+      "italic": true,
+      "size": 9.5,
+      "muted": true
+    }
+  ]
+}

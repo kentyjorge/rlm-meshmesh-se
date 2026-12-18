@@ -1,0 +1,557 @@
+{
+ "count": 69,
+ "items": [
+  {
+   "id": "RC-00",
+   "title": "Revenue Cloud Demo Master Runbook (Multi-Agent) v2.10",
+   "area": "Foundation",
+   "folder": "recipes/rc-00-demo-orchestrator",
+   "standard": false,
+   "files": 23
+  },
+  {
+   "id": "RC-01",
+   "title": "Demo Org Seed Data (Accounts, Contacts, Opportunities)",
+   "area": "Foundation",
+   "folder": "recipes/rc-01-demo-seed-data",
+   "standard": true,
+   "files": 5
+  },
+  {
+   "id": "RC-02",
+   "title": "Demo Org Defaults",
+   "area": "Foundation",
+   "folder": "recipes/rc-02-demo-org-defaults",
+   "standard": true,
+   "files": 12
+  },
+  {
+   "id": "RC-10",
+   "title": "Self-Org OAuth (RevCloud)",
+   "area": "Foundation",
+   "folder": "recipes/rc-10-self-org-oauth",
+   "standard": true,
+   "files": 7
+  },
+  {
+   "id": "RC-11",
+   "title": "Place Sales Transaction Commit Layer",
+   "area": "Foundation",
+   "folder": "recipes/rc-11-pst-commit-layer",
+   "standard": false,
+   "files": 9
+  },
+  {
+   "id": "RC-20",
+   "title": "Products, Attributes & Level Pricing",
+   "area": "Catalog",
+   "folder": "recipes/rc-20-catalog-products-pricing",
+   "standard": false,
+   "files": 2
+  },
+  {
+   "id": "RC-21",
+   "title": "Usage-Based Products (Plan, Allowance, Tiers)",
+   "area": "Catalog",
+   "folder": "recipes/rc-21-usage-based-products",
+   "standard": false,
+   "files": 2
+  },
+  {
+   "id": "RC-22",
+   "title": "Partner Pricing End to End (table + quote pricing)",
+   "area": "Catalog",
+   "folder": "recipes/rc-22-partner-pricing",
+   "standard": true,
+   "files": 8
+  },
+  {
+   "id": "RC-23",
+   "title": "Bundles & Configuration Rules (CML) [DRAFT]",
+   "area": "Catalog",
+   "folder": "recipes/rc-23-bundles-configuration-rules",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-24",
+   "title": "Usage Rating Run (record usage -> rate -> overage ready to bill)",
+   "area": "Catalog",
+   "folder": "recipes/rc-24-usage-rating-run",
+   "standard": false,
+   "files": 3
+  },
+  {
+   "id": "RC-30",
+   "title": "Guided Selling Quote Flow",
+   "area": "Quoting",
+   "folder": "recipes/rc-30-guided-selling-quote",
+   "standard": true,
+   "files": 26
+  },
+  {
+   "id": "RC-31",
+   "title": "Ramp Lines Builder",
+   "area": "Quoting",
+   "folder": "recipes/rc-31-ramp-lines-builder",
+   "standard": true,
+   "files": 17
+  },
+  {
+   "id": "RC-32",
+   "title": "Custom Product List (Configure-Before-Add)",
+   "area": "Quoting",
+   "folder": "recipes/rc-32-custom-product-list",
+   "standard": false,
+   "files": 14
+  },
+  {
+   "id": "RC-33",
+   "title": "Reconfigure Bundle Line",
+   "area": "Quoting",
+   "folder": "recipes/rc-33-reconfigure-bundle-line",
+   "standard": false,
+   "files": 2
+  },
+  {
+   "id": "RC-34",
+   "title": "Line Editor Row Actions",
+   "area": "Quoting",
+   "folder": "recipes/rc-34-line-editor-row-actions",
+   "standard": false,
+   "files": 2
+  },
+  {
+   "id": "RC-35",
+   "title": "Quote Group Workspace",
+   "area": "Quoting",
+   "folder": "recipes/rc-35-quote-group-workspace",
+   "standard": false,
+   "files": 22
+  },
+  {
+   "id": "RC-36",
+   "title": "AI Quoting Tools for MCP Clients (ramp, deal evaluation, playbooks)",
+   "area": "Quoting",
+   "folder": "recipes/rc-36-ai-quoting-tools",
+   "standard": false,
+   "files": 24
+  },
+  {
+   "id": "RC-40",
+   "title": "Quote Clauses",
+   "area": "Deal Desk",
+   "folder": "recipes/rc-40-quote-clauses",
+   "standard": true,
+   "files": 12
+  },
+  {
+   "id": "RC-41",
+   "title": "Quote Approval Tools for AI Agents",
+   "area": "Deal Desk",
+   "folder": "recipes/rc-41-quote-approval-agent-tools",
+   "standard": true,
+   "files": 23
+  },
+  {
+   "id": "RC-42",
+   "title": "Approval Orchestration (add an approval chain) [DRAFT]",
+   "area": "Deal Desk",
+   "folder": "recipes/rc-42-approval-orchestration",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-43",
+   "title": "Approve in Slack (Slack Record Layouts)",
+   "area": "Deal Desk",
+   "folder": "recipes/rc-43-approve-in-slack",
+   "standard": true,
+   "files": 2
+  },
+  {
+   "id": "RC-50",
+   "title": "Quote Template (QB_Customer_Quote base + customer brand)",
+   "area": "Documents",
+   "folder": "recipes/rc-50-quote-document-template",
+   "standard": true,
+   "files": 9
+  },
+  {
+   "id": "RC-51",
+   "title": "Merged Quote Lines (+ Customer Quote)",
+   "area": "Documents",
+   "folder": "recipes/rc-51-merged-quote-lines",
+   "standard": false,
+   "files": 46
+  },
+  {
+   "id": "RC-52",
+   "title": "SOW Writer & SOW Document",
+   "area": "Documents",
+   "folder": "recipes/rc-52-sow-writer",
+   "standard": true,
+   "files": 4
+  },
+  {
+   "id": "RC-60",
+   "title": "Close Won, Contract & Create Order",
+   "area": "Lifecycle",
+   "folder": "recipes/rc-60-close-won-create-order",
+   "standard": true,
+   "files": 9
+  },
+  {
+   "id": "RC-61",
+   "title": "Renewals, Amendment Upsell & Date Sync",
+   "area": "Lifecycle",
+   "folder": "recipes/rc-61-renewals-amendment-upsell",
+   "standard": true,
+   "files": 15
+  },
+  {
+   "id": "RC-62",
+   "title": "Renewal Quote from Opportunity (v2)",
+   "area": "Lifecycle",
+   "folder": "recipes/rc-62-renewal-quote-from-opportunity",
+   "standard": true,
+   "files": 8
+  },
+  {
+   "id": "RC-63",
+   "title": "Asset Groups (quote line groups through assets, amendments and renewals)",
+   "area": "Lifecycle",
+   "folder": "recipes/rc-63-asset-groups",
+   "standard": false,
+   "files": 40
+  },
+  {
+   "id": "RC-64",
+   "title": "Amend Contract by Asset Groups",
+   "area": "Lifecycle",
+   "folder": "recipes/rc-64-amend-contract-by-groups",
+   "standard": false,
+   "files": 10
+  },
+  {
+   "id": "RC-64.1",
+   "title": "Amend Contract: All Assets",
+   "area": "Lifecycle",
+   "folder": "recipes/rc-64.1-amend-contract-all-assets",
+   "standard": true,
+   "files": 10
+  },
+  {
+   "id": "RC-65",
+   "title": "Negotiation Rounds (deep-clone rounds -> sync the winner)",
+   "area": "Deal Desk",
+   "folder": "recipes/rc-65-negotiation-rounds",
+   "standard": false,
+   "files": 2
+  },
+  {
+   "id": "RC-66",
+   "title": "Fulfillment Run (follow and advance DRO plans)",
+   "area": "Lifecycle",
+   "folder": "recipes/rc-66-fulfillment-run",
+   "standard": false,
+   "files": 2
+  },
+  {
+   "id": "RC-67",
+   "title": "Transaction & Renewal History (quotes -> orders -> activated assets)",
+   "area": "Lifecycle",
+   "folder": "recipes/rc-67-transaction-renewal-history",
+   "standard": false,
+   "files": 3
+  },
+  {
+   "id": "RC-70",
+   "title": "Revenue Cloud Admin Demo Call Guide",
+   "area": "Enablement",
+   "folder": "recipes/rc-70-admin-demo-call-guide",
+   "standard": false,
+   "files": 4
+  },
+  {
+   "id": "RC-80",
+   "title": "Revenue Dashboards (Revenue Insights, ACV Insights, Usage & Revenue)",
+   "area": "Analytics",
+   "folder": "recipes/rc-80-revenue-dashboards",
+   "standard": true,
+   "files": 18
+  },
+  {
+   "id": "RC-81",
+   "title": "ARR & SKU Insights",
+   "area": "Analytics",
+   "folder": "recipes/rc-81-arr-sku-insights",
+   "standard": false,
+   "files": 27
+  },
+  {
+   "id": "RC-82",
+   "title": "Billing & Finance Cockpit",
+   "area": "Analytics",
+   "folder": "recipes/rc-82-billing-finance-cockpit",
+   "standard": false,
+   "files": 17
+  },
+  {
+   "id": "RC-83",
+   "title": "Account Asset Portfolio Timeline",
+   "area": "Analytics",
+   "folder": "recipes/rc-83-account-asset-portfolio",
+   "standard": true,
+   "files": 16
+  },
+  {
+   "id": "RC-84",
+   "title": "Billing Run (schedules -> invoices -> payments -> credits)",
+   "area": "Analytics",
+   "folder": "recipes/rc-84-billing-run",
+   "standard": false,
+   "files": 3
+  },
+  {
+   "id": "RC-85",
+   "title": "Collections Run (collection plans, promise to pay, dispute)",
+   "area": "Analytics",
+   "folder": "recipes/rc-85-collections-run",
+   "standard": false,
+   "files": 3
+  },
+  {
+   "id": "RC-K1",
+   "title": "Product Data Model",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k1-product-data-model",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K2",
+   "title": "Pricing References (Procedures, Data Model, Decision Tables)",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k2-pricing-references",
+   "standard": false,
+   "files": 3
+  },
+  {
+   "id": "RC-K3",
+   "title": "Pricing Procedure Aggregate to Quote Field",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k3-pricing-aggregate-to-quote-field",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K4",
+   "title": "CML Writing & Best Practices",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k4-cml-writing",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K5",
+   "title": "Document Templates & Data Mappers",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k5-document-templates-data-mappers",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K6",
+   "title": "SOW Writer Design (superseded by RC-52)",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k6-sow-writer-design",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K7",
+   "title": "QuantumBit Standard Demo Pack",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k7-quantumbit-demo-pack",
+   "standard": false,
+   "files": 2
+  },
+  {
+   "id": "RC-K8",
+   "title": "Context Definitions",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k8-context-definitions",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K9",
+   "title": "Assets & Lifecycle Data Model",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k9-assets-and-lifecycle",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K10",
+   "title": "Sales Transaction API Patterns",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k10-sales-transaction-api",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K11",
+   "title": "Product Discovery & Indexing",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k11-product-discovery-indexing",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K12",
+   "title": "Approval Orchestration Design",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k12-approval-orchestration",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K13",
+   "title": "Advanced Approvals",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k13-advanced-approvals",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K14",
+   "title": "QuantumBit Catalog, Products & Branding",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k14-catalog-products-branding",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K15",
+   "title": "Order of Operations: Creating Products",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k15-product-creation-order",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K16",
+   "title": "Usage Products Setup",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k16-usage-products-setup",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K17",
+   "title": "Recurring Revenue Package (ARR, TCV, Multi-Year)",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k17-recurring-rev-package",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K18",
+   "title": "Account Asset Portfolio",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k18-account-asset-portfolio",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K19",
+   "title": "Billing: Setup Decisions & Operations",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k19-billing",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K20",
+   "title": "Usage, Rating & Rate Management",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k20-usage-rating",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K21",
+   "title": "Asset Lifecycle in Depth (amend, cancel, renew, swap)",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k21-asset-lifecycle-in-depth",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K22",
+   "title": "Ramped Quotes in Depth",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k22-ramped-quotes",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K23",
+   "title": "Negotiation Rounds & Quote Cloning",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k23-negotiation-rounds",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K24",
+   "title": "Order Fulfillment (Dynamic Revenue Orchestrator)",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k24-order-fulfillment-dro",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K25",
+   "title": "Collections (Billing)",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k25-collections",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K26",
+   "title": "Salesforce Contracts (CLM) in Revenue Cloud",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k26-salesforce-contracts",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K27",
+   "title": "Troubleshooting Triage",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k27-troubleshooting",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K28",
+   "title": "Revenue Cloud Business APIs (field-tested calls)",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k28-revenue-cloud-apis",
+   "standard": false,
+   "files": 1
+  },
+  {
+   "id": "RC-K29",
+   "title": "AI Tools & Playbooks: Design and Pairing",
+   "area": "Knowledge",
+   "folder": "knowledge/rc-k29-ai-tools-and-playbooks",
+   "standard": false,
+   "files": 1
+  }
+ ]
+}

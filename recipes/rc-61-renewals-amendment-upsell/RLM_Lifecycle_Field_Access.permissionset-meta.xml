@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>RC-61: read/edit on the lifecycle fields this recipe adds (Contract.Renewal_Opportunity__c, Quote.RLM_EndDate__c). Assign to demo users.</description>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Contract.Renewal_Opportunity__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote.RLM_EndDate__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>RLM Lifecycle Field Access</label>
+</PermissionSet>

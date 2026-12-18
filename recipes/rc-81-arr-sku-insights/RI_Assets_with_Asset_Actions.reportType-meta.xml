@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ReportType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <baseObject>Asset</baseObject>
+    <category>other</category>
+    <deployed>true</deployed>
+    <description>SKU visibility: assets with their asset actions (new business, new product, more seats, renewal).</description>
+    <join>
+        <outerJoin>false</outerJoin>
+        <relationship>AssetActions</relationship>
+    </join>
+    <label>Assets with Asset Actions (RI)</label>
+    <sections>
+        <columns><checkedByDefault>true</checkedByDefault><field>Name</field><table>Asset</table></columns>
+        <columns><checkedByDefault>true</checkedByDefault><field>Product2.ProductCode</field><table>Asset</table></columns>
+        <columns><checkedByDefault>false</checkedByDefault><field>Product2.Family</field><table>Asset</table></columns>
+        <columns><checkedByDefault>true</checkedByDefault><field>Account.Name</field><table>Asset</table></columns>
+        <columns><checkedByDefault>false</checkedByDefault><field>Parent.Name</field><table>Asset</table></columns>
+        <columns><checkedByDefault>false</checkedByDefault><field>CurrentQuantity</field><table>Asset</table></columns>
+        <columns><checkedByDefault>false</checkedByDefault><field>CurrentMrr</field><table>Asset</table></columns>
+        <columns><checkedByDefault>false</checkedByDefault><field>LifecycleStartDate</field><table>Asset</table></columns>
+        <columns><checkedByDefault>false</checkedByDefault><field>LifecycleEndDate</field><table>Asset</table></columns>
+        <masterLabel>Asset</masterLabel>
+    </sections>
+    <sections>
+        <columns><checkedByDefault>true</checkedByDefault><field>CategoryEnum</field><table>Asset.AssetActions</table></columns>
+        <columns><checkedByDefault>true</checkedByDefault><field>RI_Motion__c</field><table>Asset.AssetActions</table></columns>
+        <columns><checkedByDefault>true</checkedByDefault><field>QuantityChange</field><table>Asset.AssetActions</table></columns>
+        <columns><checkedByDefault>true</checkedByDefault><field>Amount</field><table>Asset.AssetActions</table></columns>
+        <columns><checkedByDefault>false</checkedByDefault><field>MrrChange</field><table>Asset.AssetActions</table></columns>
+        <columns><checkedByDefault>false</checkedByDefault><field>ActionDate</field><table>Asset.AssetActions</table></columns>
+        <masterLabel>Asset Actions</masterLabel>
+    </sections>
+</ReportType>

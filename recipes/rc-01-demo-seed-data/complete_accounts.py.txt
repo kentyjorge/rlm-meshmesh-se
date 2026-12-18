@@ -1,0 +1,388 @@
+"""Make every demo account complete. Fills blanks only, never overwrites (one exception: a website that
+points at another account's own domain is regenerated).
+
+Fields: Phone, Type, full Billing + Shipping address, Industry, NumberOfEmployees, AnnualRevenue, Website,
+Description. Accounts with no contacts get one primary contact. Optionally clears Account Site ("Demo Scenario"), which is reserved for demo tagging.
+
+Usage:
+  python3 complete_accounts.py seed <seed-data.json>                        # complete the seed file in place (also clears Site)
+  python3 complete_accounts.py org  <org-alias> [--dry-run] [--clear-site]  # backfill accounts already in an org
+
+Rules (deterministic: the same account name always gets the same values, in the seed and in any org):
+  Phone      fictional number in the city's area code, 555-01xx range (reserved for fiction)
+  Type       Customer if the account has a Closed Won opportunity, Partner if the name says
+             "Partner"/"Reseller", otherwise Prospect
+  Billing    missing street / city / state / postal code / country filled from the city table;
+             accounts with no city at all get a US city picked from the table
+  Shipping   missing parts copied from the (completed) billing address
+  Industry   keyword match on the account name (INDUSTRY_RULES), default Technology; set first
+  Employees  from AnnualRevenue / revenue-per-employee if revenue exists, else a band by Type
+             (test/demo accounts 50-500), rounded to a nice number
+  Revenue    employees x industry revenue-per-employee x 0.8-1.25, rounded to $100K, minimum $1M
+  Website    https://www.<name slug><country TLD>; also replaces a website that is another account's domain
+  Description two sentences: size, industry, location, headcount + an industry-specific security angle
+  Contact    accounts with no contacts get one: name from fixed lists, IT/security title by industry
+             (Partner Alliance Manager for partners), email first.last@<website domain>, account phone,
+             mailing address = billing address
+  Site       org mode: cleared only with --clear-site; seed mode: always cleared (seed files ship clean)
+Writes before.json (org mode) with the prior values of every account, and created-contacts.json, for rollback.
+"""
+import json, subprocess, sys, tempfile, os, hashlib, re
+
+API = 'v66.0'
+# city: (state, postal code, phone prefix, country, phone style)
+CITY = {
+    'Atlanta': ('GA', '30303', '404', 'United States', 'us'), 'Austin': ('TX', '78701', '512', 'United States', 'us'),
+    'Baltimore': ('MD', '21202', '410', 'United States', 'us'), 'Brooklyn': ('NY', '11201', '718', 'United States', 'us'),
+    'Burlington': ('NC', '27215', '336', 'United States', 'us'), 'Charlotte': ('NC', '28202', '704', 'United States', 'us'),
+    'Chicago': ('IL', '60601', '312', 'United States', 'us'), 'Cleveland': ('OH', '44114', '216', 'United States', 'us'),
+    'Columbus': ('OH', '43215', '614', 'United States', 'us'), 'Dallas': ('TX', '75201', '214', 'United States', 'us'),
+    'Denver': ('CO', '80202', '303', 'United States', 'us'), 'Detroit': ('MI', '48226', '313', 'United States', 'us'),
+    'Dublin': ('OH', '43017', '614', 'United States', 'us'), 'Erie': ('PA', '16501', '814', 'United States', 'us'),
+    'Harrison': ('NY', '10528', '914', 'United States', 'us'), 'Hartford': ('CT', '06103', '860', 'United States', 'us'),
+    'Indianapolis': ('IN', '46204', '317', 'United States', 'us'), 'Milwaukee': ('WI', '53202', '414', 'United States', 'us'),
+    'New York': ('NY', '10001', '212', 'United States', 'us'), 'Norfolk': ('VA', '23510', '757', 'United States', 'us'),
+    'Philadelphia': ('PA', '19103', '215', 'United States', 'us'), 'Pittsburgh': ('PA', '15222', '412', 'United States', 'us'),
+    'Roanoke': ('VA', '24011', '540', 'United States', 'us'), 'San Francisco': ('CA', '94105', '415', 'United States', 'us'),
+    'Seattle': ('WA', '98101', '206', 'United States', 'us'), 'Tampa': ('FL', '33602', '813', 'United States', 'us'),
+    'Toledo': ('OH', '43604', '419', 'United States', 'us'), 'Virginia Beach': ('VA', '23451', '757', 'United States', 'us'),
+    'Wilmington': ('NC', '28401', '910', 'United States', 'us'),
+    'Toronto': ('ON', 'M5H 2N2', '416', 'Canada', 'us'), 'Vancouver': ('BC', 'V6C 1T2', '604', 'Canada', 'us'),
+    'Sydney': ('NSW', '2000', '+61 2 5550', 'Australia', 'intl'), 'Zurich': ('ZH', '8001', '+41 44 555', 'Switzerland', 'intl'),
+    'London': ('England', 'EC2V 7HH', '+44 20 7946', 'United Kingdom', 'intl'), 'Frankfurt': ('Hesse', '60311', '+49 69 5550', 'Germany', 'intl'),
+    'Tokyo': ('Tokyo', '100-0005', '+81 3 5550', 'Japan', 'intl'),
+}
+FALLBACK_CITIES = ['Chicago', 'Columbus', 'Pittsburgh', 'Milwaukee', 'Atlanta', 'Denver', 'Seattle', 'Dallas']
+STREETS = ['Market St', 'Commerce Dr', 'Lakeview Ave', 'Main St', 'Industrial Pkwy', 'Park Ave', 'Riverside Dr',
+           'Corporate Blvd', 'Harbor Way', 'Union St', 'Washington Ave', 'Madison St', 'Franklin Rd', 'Liberty Ln']
+PARTS = ('Street', 'City', 'State', 'PostalCode', 'Country')
+
+# ---------------------------------------------------------------- firmographics
+# Industry: keyword match on the account name (first match wins). Values are standard Industry picklist values.
+INDUSTRY_RULES = [
+    (('bank', 'credit union', 'mortgage'), 'Banking'),
+    (('financial', 'capital', 'trust', 'wealth', 'fund'), 'Financial Services'),
+    (('insurance', 'assurance'), 'Insurance'),
+    (('health', 'medical', 'clinic', 'hospital', 'pharma', 'care'), 'Healthcare & Life Sciences'),
+    (('university', 'college', 'school', 'academy', 'education', 'learning'), 'Education'),
+    (('construction', 'builders', 'contracting'), 'Construction'),
+    (('energy', 'power', 'solar', 'oil', 'utility', 'utilities'), 'Energy'),
+    (('media', 'studio', 'publishing', 'broadcast'), 'Media'),
+    (('logistics', 'distribution', 'freight', 'transport', 'shipping'), 'Transportation'),
+    (('hotel', 'resort', 'recreation', 'hospitality'), 'Hospitality'),
+    (('foods', 'food', 'beverage', 'cola', 'farms', 'farm'), 'Food & Beverage'),
+    (('manufacturing', 'industries', 'works', 'steel', 'doorcraft'), 'Manufacturing'),
+    (('services', 'consulting', 'advisors', 'partners llp'), 'Consulting'),
+    (('tech', 'systems', 'digital', 'software', 'cloud', 'data', 'solutions', 'partner', 'reseller',
+      'distributor', 'networks', 'labs'), 'Technology'),
+]
+DEFAULT_INDUSTRY = 'Technology'
+
+# Revenue per employee (USD) by industry; unknown industries use DEFAULT_RPE.
+RPE = {
+    'Technology': 300000, 'Financial Services': 400000, 'Banking': 400000, 'Finance': 400000, 'Insurance': 400000,
+    'Energy': 600000, 'Utilities': 500000, 'Healthcare': 180000, 'Healthcare & Life Sciences': 180000,
+    'Biotechnology': 300000, 'Education': 120000, 'Government': 150000, 'Not For Profit': 100000,
+    'Manufacturing': 250000, 'Machinery': 250000, 'Electronics': 280000, 'Chemicals': 400000,
+    'Transportation': 220000, 'Shipping': 220000, 'Hospitality': 90000, 'Recreation': 90000,
+    'Engineering': 200000, 'Media': 250000, 'Entertainment': 250000, 'Communications': 300000,
+    'Telecommunications': 350000, 'Food & Beverage': 280000, 'Retail': 200000, 'Apparel': 200000,
+    'Real Estate': 300000, 'Construction': 230000, 'Legal': 250000, 'Consulting': 200000,
+    'Agriculture': 180000, 'Environmental': 200000,
+}
+DEFAULT_RPE = 200000
+
+# Employee bands by account Type (min, max); test/demo accounts use TEST_BAND.
+BANDS = {'Customer': (250, 5000), 'Prospect': (50, 2500), 'Partner': (20, 500), 'Distributor': (20, 500)}
+DEFAULT_BAND = (100, 2000)
+TEST_BAND = (50, 500)
+TEST_WORDS = ('check', 'verify', 'probe', 'sample', 'demo', ' zz', 'test', 'dry run', 'quantumbit')
+
+INDUSTRY_PHRASE = {
+    'Technology': 'technology company', 'Financial Services': 'financial services firm', 'Banking': 'bank',
+    'Finance': 'financial services firm', 'Insurance': 'insurance provider', 'Energy': 'energy company',
+    'Utilities': 'utility', 'Healthcare': 'healthcare provider', 'Healthcare & Life Sciences': 'healthcare and life sciences organisation',
+    'Biotechnology': 'biotechnology company', 'Education': 'education institution', 'Government': 'public sector organisation',
+    'Not For Profit': 'not-for-profit organisation', 'Manufacturing': 'manufacturer', 'Machinery': 'machinery manufacturer',
+    'Electronics': 'electronics company', 'Chemicals': 'chemicals company', 'Transportation': 'transportation and logistics company',
+    'Shipping': 'shipping company', 'Hospitality': 'hospitality group', 'Recreation': 'recreation organisation',
+    'Engineering': 'engineering firm', 'Media': 'media company', 'Entertainment': 'entertainment company',
+    'Communications': 'communications company', 'Telecommunications': 'telecommunications provider',
+    'Food & Beverage': 'food and beverage company', 'Retail': 'retailer', 'Apparel': 'apparel company',
+    'Real Estate': 'real estate firm', 'Construction': 'construction company', 'Legal': 'law firm',
+    'Consulting': 'professional services firm', 'Agriculture': 'agricultural business', 'Environmental': 'environmental services company',
+}
+INDUSTRY_FOCUS = {
+    'Technology': 'Runs cloud infrastructure, CI/CD pipelines and admin consoles that depend on tightly controlled credentials and secrets.',
+    'Financial Services': 'Secures customer financial data and privileged access across branches, trading systems and digital channels.',
+    'Banking': 'Protects customer accounts and core banking systems, with strict PCI DSS and audit requirements on privileged access.',
+    'Finance': 'Secures customer financial data and privileged access across branches, trading systems and digital channels.',
+    'Insurance': 'Handles policyholder and claims data across agents, adjusters and partner portals.',
+    'Energy': 'Operates critical infrastructure where remote and vendor access to operational systems must be controlled and recorded.',
+    'Utilities': 'Operates critical infrastructure where remote and vendor access to operational systems must be controlled and recorded.',
+    'Healthcare': 'Protects patient and clinical data across hospitals, clinics and remote staff under HIPAA.',
+    'Healthcare & Life Sciences': 'Protects patient, clinical and research data across sites, labs and remote staff under HIPAA.',
+    'Education': 'Supports students, faculty and IT staff with shared systems, research data and a constant flow of new users.',
+    'Government': 'Manages citizen data and shared administrative systems with strict access and audit obligations.',
+    'Manufacturing': 'Connects plant systems, ERP and supplier portals, with shared admin accounts on the shop floor.',
+    'Transportation': 'Coordinates fleets, depots and partner systems, with many shared operational logins.',
+    'Hospitality': 'Runs property, reservation and payment systems across many sites with high staff turnover.',
+    'Engineering': 'Manages project data, CAD systems and contractor access across distributed teams.',
+    'Media': 'Manages content systems, social accounts and agency access across creative teams.',
+    'Food & Beverage': 'Runs production, distribution and retail systems with shared credentials across sites.',
+    'Retail': 'Runs point-of-sale, e-commerce and store systems that handle cardholder data.',
+    'Real Estate': 'Manages property, tenant and financial systems across portfolios and brokers.',
+    'Construction': 'Coordinates project sites, subcontractors and field teams that share system access.',
+    'Legal': 'Protects confidential client matters and document systems across partners and staff.',
+    'Consulting': 'Gives consultants access to many client environments that must be separated and audited.',
+    'Agriculture': 'Runs operations, supply chain and equipment systems across farms and distribution sites.',
+}
+DEFAULT_FOCUS = 'Manages business systems and shared administrative access across teams and locations.'
+
+COUNTRY_TLD = {'United Kingdom': '.co.uk', 'UK': '.co.uk', 'England': '.co.uk', 'Germany': '.de', 'Australia': '.com.au',
+               'Canada': '.ca', 'Switzerland': '.ch', 'Japan': '.co.jp'}
+SUFFIXES = {'inc', 'llc', 'ltd', 'co', 'corp', 'corporation', 'group', 'company', 'the', 'plc', 'gmbh', 'ag', 'sa', 'llp'}
+
+
+def h(name, salt=''):
+    return int(hashlib.md5((salt + name).encode()).hexdigest(), 16)
+
+
+def is_test(name):
+    n = ' ' + name.lower()
+    return any(w in n for w in TEST_WORDS)
+
+
+def infer_industry(name):
+    n = name.lower()
+    for words, ind in INDUSTRY_RULES:
+        if any(w in n for w in words):
+            return ind
+    return DEFAULT_INDUSTRY
+
+
+def nice(n):
+    n = int(n)
+    if n >= 1000: return max(1000, int(round(n / 50.0)) * 50)
+    return max(10, int(round(n / 10.0)) * 10)
+
+
+def slug(name):
+    base = re.sub(r'\(.*?\)', ' ', name).lower()
+    words = [w for w in re.split(r'[^a-z0-9]+', base) if w and w not in SUFFIXES]
+    return ''.join(words) or re.sub(r'[^a-z0-9]', '', name.lower()) or 'account'
+
+
+def domain_of(url):
+    d = re.sub(r'^https?://', '', (url or '').strip().lower()).split('/')[0]
+    return d[4:] if d.startswith('www.') else d
+
+
+def website_for(name, country):
+    return f"https://www.{slug(name)}{COUNTRY_TLD.get(country or '', '.com')}"
+
+
+def phone_for(name, city):
+    _, _, prefix, _, style = CITY.get(city, CITY['Chicago'])
+    nn = h(name, 'ph') % 100
+    return f'({prefix}) 555-01{nn:02d}' if style == 'us' else f'{prefix} 01{nn:02d}'
+
+
+def complete(name, f, has_won, slug_owner=None):
+    """Return dict of field -> value to set (blanks only, plus the website-fix rule) for one account's fields f.
+    slug_owner maps a name slug to the account name that owns it (for the website-fix rule)."""
+    out = {}
+    blank = lambda k: f.get(k) in (None, '') and out.get(k) in (None, '')
+    val = lambda k: out.get(k) if out.get(k) not in (None, '') else f.get(k)
+    # --- address, phone, type (unchanged rules)
+    city = f.get('BillingCity') or f.get('ShippingCity')
+    if not city:
+        city = FALLBACK_CITIES[h(name, 'city') % len(FALLBACK_CITIES)]
+    state, postal, _, country, _ = CITY.get(city, (None, None, None, None, None))
+    gen = {'Street': f"{100 + h(name, 'st') % 9800} {STREETS[h(name, 'sn') % len(STREETS)]}",
+           'City': city, 'State': state, 'PostalCode': postal, 'Country': country}
+    for p in PARTS:
+        if blank('Billing' + p):
+            v = f.get('Shipping' + p) or gen[p]
+            if v: out['Billing' + p] = v
+    for p in PARTS:
+        if blank('Shipping' + p):
+            v = f.get('Billing' + p) or out.get('Billing' + p)
+            if v: out['Shipping' + p] = v
+    if blank('Phone'):
+        out['Phone'] = phone_for(name, val('BillingCity') or city)
+    if blank('Type'):
+        out['Type'] = 'Customer' if has_won else ('Partner' if any(w in name for w in ('Partner', 'Reseller')) else 'Prospect')
+    # --- industry first (revenue and description depend on it)
+    if blank('Industry'):
+        out['Industry'] = infer_industry(name)
+    industry = val('Industry')
+    rpe = RPE.get(industry, DEFAULT_RPE)
+    # --- employees and revenue
+    if blank('NumberOfEmployees'):
+        rev = f.get('AnnualRevenue')
+        if rev:
+            out['NumberOfEmployees'] = nice(max(10, float(rev) / rpe))
+        else:
+            lo, hi = TEST_BAND if is_test(name) else BANDS.get(val('Type'), DEFAULT_BAND)
+            out['NumberOfEmployees'] = nice(lo + (h(name, 'emp') % 1000) / 999.0 * (hi - lo))
+    if blank('AnnualRevenue'):
+        jitter = 0.8 + (h(name, 'rev') % 1000) / 999.0 * 0.45
+        rev = int(val('NumberOfEmployees')) * rpe * jitter
+        out['AnnualRevenue'] = max(1000000, int(round(rev / 100000.0)) * 100000)
+    # --- website (blank, or pointing at another account's own domain)
+    own = website_for(name, val('BillingCountry'))
+    if blank('Website'):
+        out['Website'] = own
+    elif slug_owner:
+        d = domain_of(f.get('Website')).split('.')[0]
+        owner = slug_owner.get(d)
+        if owner and owner != name and slug(name) != d:
+            out['Website'] = own
+    # --- description
+    if blank('Description'):
+        emp = int(val('NumberOfEmployees') or 0)
+        size = 'specialist' if emp < 200 else ('mid-sized' if emp < 2000 else 'large')
+        place = ', '.join(x for x in (val('BillingCity'), val('BillingState') or val('BillingCountry')) if x)
+        phrase = INDUSTRY_PHRASE.get(industry)
+        lead = f"{name} is a {size} {phrase}" if phrase else f"{name} is an organisation"
+        out['Description'] = (f"{lead} based in {place}, with about {emp:,} employees. "
+                              f"{INDUSTRY_FOCUS.get(industry, DEFAULT_FOCUS)}")
+    return out
+
+
+# ---------------------------------------------------------------- primary contact (accounts with no contacts)
+FIRST = ['Avery', 'Jordan', 'Morgan', 'Taylor', 'Casey', 'Riley', 'Jamie', 'Quinn', 'Dana', 'Reese', 'Elena', 'Marcus',
+         'Priya', 'Daniel', 'Sofia', 'Omar', 'Hannah', 'Lucas', 'Grace', 'Nathan', 'Maya', 'Ethan', 'Chloe', 'Samuel']
+LAST = ['Bennett', 'Okafor', 'Lindqvist', 'Ramirez', 'Chen', 'Whitaker', 'Patel', 'Novak', 'Harrington', 'Sato',
+        'Delgado', 'Fischer', 'Morrison', 'Kowalski', 'Brennan', 'Nakamura', 'Ellison', 'Castillo', 'Hughes', 'Varga']
+TITLES = {'Technology': 'Chief Information Security Officer', 'Banking': 'Head of Information Security',
+          'Financial Services': 'VP, IT Security', 'Finance': 'VP, IT Security', 'Insurance': 'Director of IT Security',
+          'Healthcare': 'Director of IT', 'Healthcare & Life Sciences': 'Director of IT', 'Education': 'Director of IT Services',
+          'Government': 'IT Security Manager', 'Legal': 'IT Director', 'Consulting': 'Head of IT'}
+DEFAULT_TITLE = 'IT Director'
+PARTNER_TITLE = 'Partner Alliance Manager'
+CONTACT_ADDR = ('Street', 'City', 'State', 'PostalCode', 'Country')
+
+
+def contact_for(name, a):
+    """One primary contact for an account dict a (completed account fields)."""
+    fn = FIRST[h(name, 'cfn') % len(FIRST)]
+    ln = LAST[h(name, 'cln') % len(LAST)]
+    dom = domain_of(a.get('Website')) or (slug(name) + '.com')
+    typ = a.get('Type') or ''
+    c = {'FirstName': fn, 'LastName': ln,
+         'Title': PARTNER_TITLE if typ in ('Partner', 'Reseller', 'Distributor') else TITLES.get(a.get('Industry'), DEFAULT_TITLE),
+         'Email': f"{fn.lower()}.{ln.lower()}@{dom}", 'Phone': a.get('Phone')}
+    for part in CONTACT_ADDR:
+        if a.get('Billing' + part): c['Mailing' + part] = a['Billing' + part]
+    return {k: v for k, v in c.items() if v}
+
+
+def sf(a, body=None, org=None):
+    cmd = ['sf'] + a + ['--target-org', org, '--json']
+    tmp = None
+    if body is not None:
+        tmp = tempfile.NamedTemporaryFile('w', suffix='.json', delete=False); json.dump(body, tmp); tmp.close()
+        cmd += ['--body', '@' + tmp.name]
+    out = subprocess.run(cmd, capture_output=True, text=True).stdout
+    if tmp: os.unlink(tmp.name)
+    r = json.loads(out)
+    res = r.get('result', r)
+    # 'sf api request rest' wraps the response as {statusCode, headers, body}
+    if isinstance(res, dict) and 'statusCode' in res and 'body' in res:
+        res = res['body']
+        if isinstance(res, str):
+            try: res = json.loads(res)
+            except ValueError: pass
+    return res
+
+
+GROUPS = ('Phone', 'Type', 'Industry', 'NumberOfEmployees', 'AnnualRevenue', 'Website', 'Description')
+
+
+def count(n, fills, before):
+    for g in GROUPS:
+        if g in fills:
+            key = 'Website fixed' if g == 'Website' and before.get('Website') else g
+            n[key] = n.get(key, 0) + 1
+    if any(k.startswith('Billing') for k in fills): n['Billing'] = n.get('Billing', 0) + 1
+    if any(k.startswith('Shipping') for k in fills): n['Shipping'] = n.get('Shipping', 0) + 1
+
+
+def run_seed(path):
+    d = json.load(open(path))
+    owners = {slug(a['fields']['Name']): a['fields']['Name'] for a in d['accounts']}
+    n = {}
+    for a in d['accounts']:
+        f = a['fields']
+        won = any(o['fields'].get('StageName') == 'Closed Won' for o in a['opportunities'])
+        fills = complete(f['Name'], f, won, owners)
+        count(n, fills, f)
+        f.update(fills)
+        if f.pop('Site', None) is not None: n['Site cleared'] = n.get('Site cleared', 0) + 1
+        if not a['contacts']:
+            a['contacts'].append({'key': a['key'] + '#c0', 'fields': contact_for(f['Name'], f), 'customFields': {}})
+            n['Contact added'] = n.get('Contact added', 0) + 1
+    json.dump(d, open(path, 'w'), indent=1)
+    print('seed accounts completed:', n)
+
+
+FIELDS = ['Id', 'Name', 'Type', 'Phone', 'Site', 'Industry', 'NumberOfEmployees', 'AnnualRevenue', 'Website', 'Description'] + \
+         [f'{s}{p}' for s in ('Billing', 'Shipping') for p in PARTS]
+
+
+def run_org(org, dry, clear_site):
+    q = ("SELECT " + ', '.join(FIELDS) +
+         ", (SELECT Id FROM Opportunities WHERE StageName = 'Closed Won' LIMIT 1), (SELECT Id FROM Contacts LIMIT 1) FROM Account")
+    recs = sf(['data', 'query', '-q', q], org=org)['records']
+    owners = {slug(a['Name']): a['Name'] for a in recs}
+    json.dump([{k: a.get(k) for k in FIELDS} for a in recs], open('before.json', 'w'), indent=1)
+    updates, contacts, n = [], [], {}
+    for a in recs:
+        won = bool(a.get('Opportunities') and a['Opportunities'].get('totalSize'))
+        fills = complete(a['Name'], a, won, owners)
+        count(n, fills, a)
+        if clear_site and a.get('Site'):
+            fills['Site'] = None; n['Site cleared'] = n.get('Site cleared', 0) + 1
+        if fills:
+            updates.append({'attributes': {'type': 'Account'}, 'id': a['Id'], **fills})
+        if not (a.get('Contacts') and a['Contacts'].get('totalSize')):
+            merged = {**a, **fills}
+            contacts.append({'attributes': {'type': 'Contact'}, 'AccountId': a['Id'], **contact_for(a['Name'], merged)})
+    if contacts: n['Contact added'] = len(contacts)
+    print(f'{len(recs)} accounts; {len(updates)} need updates, {len(contacts)} need a contact:', n)
+    fixes = [(a['Name'], a.get('Website'), u['Website']) for a in recs for u in updates
+             if u['id'] == a['Id'] and a.get('Website') and 'Website' in u]
+    for x in fixes: print('  website fix:', x)
+    if dry:
+        json.dump({'accountUpdates': updates, 'newContacts': contacts}, open('complete-accounts-dry-run.json', 'w'), indent=1); return
+    errors = []
+    for i in range(0, len(updates), 200):
+        res = sf(['api', 'request', 'rest', f'/services/data/{API}/composite/sobjects', '--method', 'PATCH'],
+                 {'allOrNone': False, 'records': updates[i:i + 200]}, org=org)
+        for u, r in zip(updates[i:i + 200], res if isinstance(res, list) else []):
+            if not r.get('success'): errors.append((u['id'], r.get('errors')))
+        if not isinstance(res, list): errors.append(('batch', str(res)[:500]))
+    print('updated', len(updates) - len(errors), 'errors', len(errors))
+    for e in errors[:10]: print('  ', e)
+    # primary contacts for accounts with none (duplicate rules can block; reported, not retried)
+    created, cerr = [], []
+    for i in range(0, len(contacts), 200):
+        res = sf(['api', 'request', 'rest', f'/services/data/{API}/composite/sobjects', '--method', 'POST'],
+                 {'allOrNone': False, 'records': contacts[i:i + 200]}, org=org)
+        for c, r in zip(contacts[i:i + 200], res if isinstance(res, list) else []):
+            (created if r.get('success') else cerr).append((c['AccountId'], r.get('id') or r.get('errors')))
+        if not isinstance(res, list): cerr.append(('batch', str(res)[:500]))
+    if contacts:
+        json.dump(created, open('created-contacts.json', 'w'), indent=1)
+        print('contacts created', len(created), 'errors', len(cerr))
+        for e in cerr[:10]: print('  ', e)
+
+
+if __name__ == '__main__':
+    mode, target = sys.argv[1], sys.argv[2]
+    if mode == 'seed':
+        run_seed(target)
+    else:
+        run_org(target, '--dry-run' in sys.argv, '--clear-site' in sys.argv)

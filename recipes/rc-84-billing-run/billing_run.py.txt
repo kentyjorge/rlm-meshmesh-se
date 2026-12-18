@@ -1,0 +1,175 @@
+"""RC-84 Billing Run: invoice existing billing schedules, post, take payments, issue a credit.
+
+Works on billing schedules that already exist (created automatically when an order activates,
+e.g. by RC-67). Adds no configuration. Steps per plan item:
+  generate  POST /commerce/invoicing/invoices/collection/actions/generate   (Draft)
+  post      POST /commerce/invoicing/invoices/collection/actions/post
+  pay       Payment record (External, Processed) + POST /commerce/billing/payments/{id}/actions/apply
+            to each invoice line (line-level application; capped at the invoice balance)
+  credit    POST /commerce/invoicing/invoices/{id}/actions/credit   (partial credit memo)
+
+Plan items: {"schedule": "<BillingScheduleId>", "label": "...", "invoice_date": "YYYY-MM-DD" (optional,
+defaults to the schedule's NextBillingDate, so older invoices fall due in the past for collections),
+"pay": "full" | "partial:<amount>" | "none", "credit": <amount or 0>}
+
+  python3 billing_run.py --org <alias> --plan plan.json [--dry-run]
+
+Adapted from the billing operations approach in Salesforce Revenue Cloud Base Foundations
+(Apache 2.0), rewritten for this recipe.
+"""
+import argparse, datetime as dt, json, subprocess, sys, time
+
+API = "v68.0"
+
+
+class StepError(RuntimeError):
+    pass
+
+
+def query(org, soql):
+    out = json.loads(subprocess.run(["sf", "data", "query", "-o", org, "-q", soql, "--json"],
+                                    capture_output=True, text=True).stdout or "{}")
+    if out.get("status") != 0:
+        raise StepError(f"query failed: {out.get('message')}")
+    return out["result"]["records"]
+
+
+def rest(org, path, method="GET", body=None):
+    args = ["sf", "api", "request", "rest", f"/services/data/{API}{path}", "-o", org, "-X", method]
+    data = None
+    if body is not None:
+        args += ["-b", "-", "-H", "Content-Type:application/json"]
+        data = json.dumps(body)
+    r = subprocess.run(args, input=data, capture_output=True, text=True, timeout=300)
+    try:
+        return json.loads(r.stdout)
+    except json.JSONDecodeError:
+        raise StepError(f"non-JSON from {path}: {(r.stdout or r.stderr)[:300]}")
+
+
+def check(resp, what):
+    if isinstance(resp, list) and resp and isinstance(resp[0], dict) and resp[0].get("errorCode"):
+        raise StepError(f"{what}: {resp[0].get('errorCode')} {resp[0].get('message')}")
+    if isinstance(resp, dict):
+        inner = resp.get("output") if isinstance(resp.get("output"), dict) else {}
+        if resp.get("success") is False or resp.get("isSuccess") is False or inner.get("success") is False \
+                or resp.get("errors") or inner.get("errors"):
+            raise StepError(f"{what}: {json.dumps(resp)[:400]}")
+    return resp
+
+
+def poll(fn, what, timeout=300, interval=5):
+    deadline, last = time.time() + timeout, None
+    while time.time() < deadline:
+        done, last = fn()
+        if done:
+            return last
+        time.sleep(interval)
+    raise StepError(f"timed out waiting for {what} (last: {last})")
+
+
+def create_record(org, sobject, fields):
+    vals = " ".join(f"{k}='{v}'" for k, v in fields.items())
+    out = json.loads(subprocess.run(["sf", "data", "create", "record", "-o", org, "-s", sobject, "-v", vals, "--json"],
+                                    capture_output=True, text=True).stdout or "{}")
+    if out.get("status") != 0:
+        raise StepError(f"create {sobject}: {out.get('message')}")
+    return out["result"]["id"]
+
+
+def run_item(org, item, today):
+    sch = query(org, "SELECT Id, BillingAccountId, BillingAccount.Name, NextBillingDate, TotalAmount, Status, "
+                     f"CurrencyIsoCode FROM BillingSchedule WHERE Id = '{item['schedule']}'")[0]
+    rec = {"label": item["label"], "account": sch["BillingAccount"]["Name"], "schedule": sch["Id"]}
+    inv_date = item.get("invoice_date") or sch["NextBillingDate"]
+    # 1. generate (Draft)
+    before = {r["Id"] for r in query(org, f"SELECT Id FROM Invoice WHERE BillingAccountId = '{sch['BillingAccountId']}'")}
+    check(rest(org, "/commerce/invoicing/invoices/collection/actions/generate", "POST",
+               {"billingScheduleIds": [sch["Id"]], "action": "Draft", "invoiceDate": inv_date, "targetDate": str(today)}),
+          "generate")
+
+    def new_invoice():
+        rows = [r for r in query(org, "SELECT Id, Status FROM Invoice WHERE BillingAccountId = "
+                                      f"'{sch['BillingAccountId']}'") if r["Id"] not in before]
+        return (bool(rows) and rows[0]["Status"] == "Draft", rows[0] if rows else None)
+    inv = poll(new_invoice, "draft invoice")
+    rec["invoice"] = inv["Id"]
+    # 2. post
+    try:
+        check(rest(org, "/commerce/invoicing/invoices/collection/actions/post", "POST", {"invoiceIds": [inv["Id"]]}), "post")
+    except StepError:
+        time.sleep(10)  # an empty response was seen once; the retry posted cleanly
+        check(rest(org, "/commerce/invoicing/invoices/collection/actions/post", "POST", {"invoiceIds": [inv["Id"]]}), "post (retry)")
+    posted = poll(lambda: ((lambda r: (r["Status"] == "Posted", r))(query(org,
+                  "SELECT Id, InvoiceNumber, Status, InvoiceDate, DueDate, TotalAmount, TotalAmountWithTax, Balance "
+                  f"FROM Invoice WHERE Id = '{inv['Id']}'")[0])), "posted invoice")
+    rec.update(number=posted["InvoiceNumber"], invoice_date=posted["InvoiceDate"], due=posted["DueDate"],
+               total=posted["TotalAmountWithTax"])
+    # 3. credit (partial) BEFORE payment: credit + tax may not exceed the open balance
+    if item.get("credit"):
+        line = query(org, f"SELECT Id FROM InvoiceLine WHERE InvoiceId = '{inv['Id']}' ORDER BY Id LIMIT 1")[0]
+        resp = check(rest(org, f"/commerce/invoicing/invoices/{inv['Id']}/actions/credit", "POST",
+                          {"type": "POSTED", "taxStrategy": "Calculate", "taxEffectiveDate": str(today), "effectiveDate": str(today),
+                           "description": f"RC-84 goodwill credit {item['label']}",
+                           "invoiceLines": [{"invoiceLineId": line["Id"], "amountToCredit": float(item["credit"])}]}),
+                     "credit")  # Calculate = tax on the credited amount; CopyFromInvoiceLine copies the WHOLE line's tax
+        time.sleep(10)
+        rec["credit_response"] = resp if isinstance(resp, dict) else str(resp)[:200]
+    # 4. pay
+    pay = item.get("pay", "none")
+    if pay != "none":
+        bal = query(org, f"SELECT Balance FROM Invoice WHERE Id = '{inv['Id']}'")[0]["Balance"]
+        amount = bal if pay == "full" else float(pay.split(":")[1])
+        pid = create_record(org, "Payment", {"AccountId": sch["BillingAccountId"], "Amount": amount,
+                                              "Status": "Processed", "Type": "Sale", "ProcessingMode": "External",
+                                              "Date": str(today), "CurrencyIsoCode": sch["CurrencyIsoCode"]})
+        rec["payment"] = pid
+        resp = rest(org, f"/commerce/billing/payments/{pid}/actions/apply", "POST",
+                    {"appliedToId": inv["Id"], "amount": amount, "effectiveDate": f"{today}T00:00:00.000Z"})
+        if isinstance(resp, list) and resp and "Invoice Line" in str(resp[0].get("message", "")):
+            # org uses line-level application: spread over the lines
+            left = amount
+            for line in query(org, "SELECT Id, Balance FROM InvoiceLine WHERE "
+                                   f"InvoiceId = '{inv['Id']}' ORDER BY Id"):
+                amt = round(min(left, line.get("Balance") or 0), 2)
+                if amt <= 0:
+                    continue
+                check(rest(org, f"/commerce/billing/payments/{pid}/actions/apply", "POST",
+                           {"appliedToId": line["Id"], "amount": amt, "effectiveDate": f"{today}T00:00:00.000Z"}),
+                      "apply payment (line)")
+                left -= amt
+                if left <= 0:
+                    break
+        else:
+            check(resp, "apply payment")
+    time.sleep(5)
+    final = query(org, f"SELECT Balance, TotalAmountWithTax FROM Invoice WHERE Id = '{inv['Id']}'")[0]
+    rec["balance"] = final["Balance"]
+    return rec
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--org", required=True)
+    ap.add_argument("--plan", required=True)
+    ap.add_argument("--manifest", default="rc84-manifest.json")
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+    plan, today, out, ok = json.load(open(a.plan)), dt.date.today(), [], True
+    for item in plan["items"]:
+        print(f"- {item['label']:<16} schedule {item['schedule']} pay={item.get('pay','none')} credit={item.get('credit',0)}")
+        if a.dry_run:
+            continue
+        try:
+            rec = run_item(a.org, item, today); rec["result"] = "ok"
+            print(f"    ok: {rec['number']} total {rec['total']} due {rec['due']} balance {rec['balance']}")
+        except Exception as e:
+            ok = False; rec = {"label": item["label"], "result": f"FAILED: {e}"}
+            print(f"    FAILED: {e}")
+        out.append(rec)
+        json.dump({"org": a.org, "run_on": str(today), "items": out}, open(a.manifest, "w"), indent=1)
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

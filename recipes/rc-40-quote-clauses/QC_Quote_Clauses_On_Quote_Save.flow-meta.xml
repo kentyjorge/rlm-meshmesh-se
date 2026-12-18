@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>syncClauses</name>
+        <label>Sync Quote Clauses</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>QC_SyncQuoteClauses</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>quoteIds</name>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>QC_SyncQuoteClauses</nameSegment>
+    </actionCalls>
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <description>Adds quote clauses (QC_SyncQuoteClauses) when a quote is created, or when Payment Terms, Include Limitation Clause or Auto Renewal Clause changes. Services-line clauses are handled by QC Quote Clauses - On Services Line.</description>
+    <environments>Default</environments>
+    <interviewLabel>QC Quote Clauses - On Quote Save {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>QC Quote Clauses - On Quote Save</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>syncClauses</targetReference>
+        </connector>
+        <filterFormula>OR(ISNEW(), ISCHANGED({!$Record.RLM_Payment_Terms__c}), ISCHANGED({!$Record.Include_Limitation_Clause__c}), ISCHANGED({!$Record.Auto_Renewal_Clause__c}))</filterFormula>
+        <object>Quote</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

@@ -1,0 +1,140 @@
+{
+  "_about": "Neutral skeleton input for the RCA Catalog Setup recipe. Shows the schema only; product names, codes and prices are placeholders. Replace every value for a real catalog (or see RC-K7 for the QuantumBit catalog). Selling model keys: TERM = Term Annual (TermDefined), ONE = One-Time.",
+  "prefix": "DEMO",
+  "codePrefix": "DM",
+  "catalog": {
+    "name": "Demo Catalog",
+    "code": "DM_CATALOG",
+    "description": "Example catalog: subscriptions, support and services.",
+    "categories": [
+      {
+        "name": "Subscription",
+        "code": "DM_CAT_SUB",
+        "parent": null,
+        "sort": 1
+      },
+      {
+        "name": "Support",
+        "code": "DM_CAT_SUPPORT",
+        "parent": null,
+        "sort": 2
+      },
+      {
+        "name": "Services",
+        "code": "DM_CAT_SERVICES",
+        "parent": null,
+        "sort": 3
+      }
+    ]
+  },
+  "attributeCategory": {
+    "name": "Demo Commercial",
+    "code": "DM_COMMERCIAL"
+  },
+  "attributes": [
+    {
+      "code": "DM_BOOKING_TYPE",
+      "name": "Booking Type",
+      "developerName": "Demo_Booking_Type",
+      "default": "New Logo",
+      "priceImpacting": false,
+      "values": [
+        "New Logo",
+        "Expansion",
+        "Renewal"
+      ]
+    },
+    {
+      "code": "DM_SUPPORT_LEVEL",
+      "name": "Support Level",
+      "developerName": "Demo_Support_Level",
+      "default": "Standard",
+      "priceImpacting": true,
+      "values": [
+        "Basic",
+        "Standard",
+        "Premium"
+      ]
+    }
+  ],
+  "classifications": [
+    {
+      "name": "Demo Subscription",
+      "code": "DM_PC_SUBSCRIPTION",
+      "attributes": [
+        "DM_BOOKING_TYPE"
+      ]
+    },
+    {
+      "name": "Demo Support",
+      "code": "DM_PC_SUPPORT",
+      "attributes": [
+        "DM_BOOKING_TYPE",
+        "DM_SUPPORT_LEVEL"
+      ]
+    }
+  ],
+  "products": [
+    {
+      "code": "DEMO-SUB-01",
+      "name": "Demo Platform Subscription",
+      "family": "Subscription",
+      "classification": "Demo Subscription",
+      "category": "Subscription",
+      "description": "Example subscription, priced per user per year.",
+      "prices": {
+        "TERM": 100.0
+      }
+    },
+    {
+      "code": "DEMO-SUP-01",
+      "name": "Demo Support",
+      "family": "Support",
+      "classification": "Demo Support",
+      "category": "Support",
+      "description": "Example support plan with a price-impacting support level.",
+      "prices": {
+        "TERM": 10000.0
+      }
+    },
+    {
+      "code": "DEMO-SVC-01",
+      "name": "Demo Onboarding Service",
+      "family": "Services",
+      "classification": "Demo Subscription",
+      "category": "Services",
+      "description": "Example one-time service.",
+      "prices": {
+        "ONE": 5000.0
+      }
+    }
+  ],
+  "levelAdjustments": {
+    "_convention": "Positive value = discount, negative value = markup. Type Percentage or Amount. One rule is created per product x value x selling model the product is sold on. The default value has no rule (it is the base price).",
+    "rules": [
+      {
+        "product": "DEMO-SUP-01",
+        "attribute": "DM_SUPPORT_LEVEL",
+        "value": "Basic",
+        "type": "Percentage",
+        "amount": 50
+      },
+      {
+        "product": "DEMO-SUP-01",
+        "attribute": "DM_SUPPORT_LEVEL",
+        "value": "Premium",
+        "type": "Percentage",
+        "amount": -50
+      }
+    ]
+  },
+  "expectedResults": {
+    "productsInBrowse": 3,
+    "priceBookEntries": 3,
+    "productAttributeDefinitions": 3,
+    "levelRules": 2,
+    "spotChecks": [
+      "DEMO-SUP-01 Basic (Term) = 5000; Standard = 10000; Premium = 15000"
+    ]
+  }
+}

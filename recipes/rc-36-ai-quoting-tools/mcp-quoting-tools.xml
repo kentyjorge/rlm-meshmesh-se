@@ -1,0 +1,51 @@
+<!-- RC-36 tool entries for a Salesforce-hosted MCP server (McpServerDefinition, API Catalog source).
+     Paste them inside <McpServerDefinition> next to the existing <tools> (for example, the quoting server
+     that also carries the RC-41 approval tools), or add the same actions in Setup > API Catalog > MCP Servers > (server) > Tools.
+     Deploy the Apex classes BEFORE the server definition, so the aa:apex-<Class> catalog entries resolve.
+     Then reconnect the connector in the AI client and list its tools to check the new count.
+     rca_repriceQuote needs RepriceQuoteAction, which ships with RC-30; leave it out if RC-30 isn't deployed. -->
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-GetQuoteRampContextAction</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>GetQuoteRampContextAction</operation>
+        </apiDefinition>
+        <descriptionOverride>Read-only. Returns the quote's lines and ramp segment groups (names, dates, segment type, line counts) so you can show the current structure before building, rebuilding or adding to a ramp, and recap the totals afterwards. Input: quoteId.</descriptionOverride>
+        <toolName>rca_getQuoteRampContext</toolName>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-ApplyQuoteRampAction</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>ApplyQuoteRampAction</operation>
+        </apiDefinition>
+        <descriptionOverride>Builds a multi-segment ramp on a Draft quote that has products: numberOfSegments (default 3), segmentLengthMonths (default 12), annualUpliftPercent (from segment 2, non-compounding), startDate (YYYY-MM-DD), or segmentsJson for custom segments. One-time components inside a term bundle stay in segment 1 only. On an already-ramped quote it refuses and lists the segments; pass replaceExistingRamp=true ONLY after the user confirms a rebuild (later segments deleted, segment 1 lines and discounts kept, products that exist only in later segments removed and listed). Reprice the quote next with rca_repriceQuote.</descriptionOverride>
+        <toolName>rca_applyQuoteRamp</toolName>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-AddProductToRampSegmentsAction</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>AddProductToRampSegmentsAction</operation>
+        </apiDefinition>
+        <descriptionOverride>Adds a catalog product (name, code or Id) to every ramp segment, or only to the segments in segmentNumbersJson (e.g. [2,3]). Always pass quantity; otherwise a bundle component takes its catalog quantity. If a segment's bundle allows the product, it goes under the bundle (addAsBundleComponent, default true). One-time products go to segment 1 only unless segments are given. Never add the same product several times with different dates. Reprice afterwards.</descriptionOverride>
+        <toolName>rca_addProductToRampSegments</toolName>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-QuoteDealEvaluationAction</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>QuoteDealEvaluationAction</operation>
+        </apiDefinition>
+        <descriptionOverride>Read-only. Scores a quote against similar past quotes (3 or more shared products): deal health 0-100 (100 = fully standard), flagged lines with the reason (discount, price or quantity outlier), recommendations and up to 3 complementary products. Use when the user asks to evaluate, check or score a deal. If no comparables are found, say so and use the approval explanation instead. Input: quoteId.</descriptionOverride>
+        <toolName>rca_evaluateQuoteDeal</toolName>
+    </tools>
+    <tools>
+        <apiDefinition>
+            <apiIdentifier>aa:apex-RepriceQuoteAction</apiIdentifier>
+            <apiSource>API_CATALOG</apiSource>
+            <operation>RepriceQuoteAction</operation>
+        </apiDefinition>
+        <descriptionOverride>Reprices the quote and refreshes the stored approval level. Run after any ramp, discount or payment terms change and before previewing or submitting approvals. Input: quoteId.</descriptionOverride>
+        <toolName>rca_repriceQuote</toolName>
+    </tools>

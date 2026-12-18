@@ -1,0 +1,77 @@
+// RC-22: creates one Partner Price Adjustment Matrix row per partner account (IsPartner = true), then enables the matrix version.
+// Idempotent: partners that already have a row are skipped (their percentage is left as is).
+// Run with: sf apex run -f load-partner-rows.apex --target-org <alias>
+// ===== SPEC =====
+String VERSION_API_NAME = 'Partner_Price_Adjustment_Matrix_V1';
+Decimal DEFAULT_PERCENT = 20;                         // used for partners not listed below
+Map<String, Decimal> percentByPartnerName = new Map<String, Decimal>{
+    'Cloud Distributors' => 30,
+    'Robot Resellers' => 20                           // QuantumBit defaults (RC-K7 §5); Robot Resellers is Type = Reseller but IsPartner = true
+};
+Boolean INCLUDE_TYPE_PARTNER = false;                 // true = also include Type = 'Partner' accounts not enabled as partner (review the dry run: may catch test/customer records)
+Boolean DRY_RUN = true;                               // true = report only, then roll back. Set false for the real run
+String COPY_FROM_VERSION_API_NAME = null;             // e.g. 'Partner_Price_Adjustment_Matrix_V1' when filling a new matrix V2: copies its rows (same percentages) first
+// ===== END SPEC =====
+
+CalculationMatrixVersion ver = [SELECT Id, IsEnabled FROM CalculationMatrixVersion WHERE ApiName = :VERSION_API_NAME LIMIT 1];
+
+// Partner accounts in the org
+List<Account> partners = INCLUDE_TYPE_PARTNER
+    ? [SELECT Id, Name, IsPartner, Type FROM Account WHERE IsPartner = true OR Type = 'Partner' ORDER BY Name]
+    : [SELECT Id, Name, IsPartner, Type FROM Account WHERE IsPartner = true ORDER BY Name];
+
+// Partners that already have a row
+Set<String> existing = new Set<String>();
+for (CalculationMatrixRow r : [SELECT InputData FROM CalculationMatrixRow WHERE CalculationMatrixVersionId = :ver.Id]) {
+    Map<String, Object> input = (Map<String, Object>) JSON.deserializeUntyped(r.InputData);
+    if (input.get('PartnerAccount') != null) existing.add(String.valueOf(input.get('PartnerAccount')));
+}
+
+Savepoint sp = DRY_RUN ? Database.setSavepoint() : null;
+List<CalculationMatrixRow> rows = new List<CalculationMatrixRow>();
+List<String> report = new List<String>();
+
+// Optional: carry the previous version's rows (and percentages) into this version
+if (String.isNotBlank(COPY_FROM_VERSION_API_NAME)) {
+    for (CalculationMatrixRow r : [SELECT InputData, OutputData FROM CalculationMatrixRow
+                                   WHERE CalculationMatrixVersion.ApiName = :COPY_FROM_VERSION_API_NAME]) {
+        Map<String, Object> input = (Map<String, Object>) JSON.deserializeUntyped(r.InputData);
+        String pid = String.valueOf(input.get('PartnerAccount'));
+        if (pid == null || existing.contains(pid)) continue;
+        rows.add(new CalculationMatrixRow(CalculationMatrixVersionId = ver.Id, InputData = r.InputData, OutputData = r.OutputData));
+        existing.add(pid);
+        report.add('copy  ' + pid + ' ' + r.OutputData.replaceAll('\\s+', ' '));
+    }
+}
+for (Account a : partners) {
+    String id18 = String.valueOf(a.Id);                      // 18-character Id, as stored in Quote.PartnerAccountId
+    if (existing.contains(id18)) { report.add('skip  ' + a.Name + ' (row exists)'); continue; }
+    Decimal pct = percentByPartnerName.containsKey(a.Name) ? percentByPartnerName.get(a.Name) : DEFAULT_PERCENT;
+    rows.add(new CalculationMatrixRow(
+        CalculationMatrixVersionId = ver.Id,
+        InputData = JSON.serialize(new Map<String, Object>{ 'PartnerAccount' => id18 }),
+        OutputData = JSON.serialize(new Map<String, Object>{ 'AdjustmentValue' => pct, 'AdjustmentType' => 'Percent' })));
+    report.add('add   ' + a.Name + ' = ' + pct + '%' + (a.IsPartner ? '' : '  (NOT enabled as partner: enable it so it can be picked on quotes)'));
+}
+// Rows can't be inserted, updated or deleted while the version is enabled.
+// Fresh build: the version is still Draft (disabled), so rows go straight in and the version is then enabled.
+// Later additions: disable, insert, re-enable. If a pricing procedure version already references the matrix,
+// its only enabled version can't be disabled; then create a new matrix version instead (recipe, "Adding partners later").
+Boolean blocked = false;
+if (!rows.isEmpty()) {
+    if (ver.IsEnabled) {
+        try {
+            update new CalculationMatrixVersion(Id = ver.Id, IsEnabled = false);
+        } catch (DmlException e) {
+            blocked = true;
+            report.add('BLOCKED: ' + e.getDmlMessage(0) + ' -> create a new matrix version for these partners (see recipe).');
+        }
+    }
+    if (!blocked) insert rows;
+}
+if (!blocked) {
+    update new CalculationMatrixVersion(Id = ver.Id, IsEnabled = true);
+    report.add('version enabled');
+}
+if (DRY_RUN) Database.rollback(sp);
+System.debug('TXDONE partners=' + partners.size() + ' newRows=' + (blocked ? 0 : rows.size()) + (DRY_RUN ? ' (dry run, rolled back)' : '') + '\n' + String.join(report, '\n'));

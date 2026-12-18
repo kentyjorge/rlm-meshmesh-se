@@ -1,0 +1,411 @@
+<template>
+    <div class="workspace">
+        <template lwc:if={error}>
+            <div class="banner" role="alert">{error}</div>
+        </template>
+
+        <div class="body">
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <h2 class="sidebar-title">Groups</h2>
+                    <lightning-button-icon
+                        icon-name="utility:add"
+                        alternative-text="Add groups"
+                        title="Add groups"
+                        onclick={openAddModal}
+                    ></lightning-button-icon>
+                </div>
+                <lightning-input
+                    type="search"
+                    label="Search groups"
+                    variant="label-hidden"
+                    placeholder="Search groups..."
+                    value={groupQuery}
+                    onchange={handleGroupQuery}
+                ></lightning-input>
+                <ul class="group-list" role="listbox" aria-label="Groups">
+                    <li>
+                        <button
+                            type="button"
+                            role="option"
+                            class={allLinesClass}
+                            aria-selected={allLinesSelected}
+                            data-group-id="all"
+                            onclick={handleSelectGroup}
+                        >
+                            <span>All lines</span>
+                            <span class="count">({allLineCount})</span>
+                        </button>
+                    </li>
+                    <template for:each={visibleGroups} for:item="group">
+                        <li key={group.id}>
+                            <button
+                                type="button"
+                                role="option"
+                                class={group.rowClass}
+                                aria-selected={group.selected}
+                                data-group-id={group.id}
+                                onclick={handleSelectGroup}
+                            >
+                                <span class="group-name">{group.name}</span>
+                                <span class="count">({group.lineCount})</span>
+                            </button>
+                        </li>
+                    </template>
+                </ul>
+            </aside>
+
+            <section class="grid-pane" aria-live="polite">
+                <template lwc:if={isLoading}>
+                    <lightning-spinner alternative-text="Loading quote" size="small"></lightning-spinner>
+                </template>
+                <template lwc:if={showPrompt}>
+                    <p class="prompt">Select a group.</p>
+                </template>
+                <template lwc:if={showGrid}>
+                    <div class="toolbar">
+                        <div class="toolbar-title">
+                            <h3 class="grid-title">
+                                {selectedTitle}
+                                <span class="count">({visibleLineCount} items)</span>
+                            </h3>
+                            <template lwc:if={showLinkedRecords}>
+                                <p class="linkedRecord-line">{linkedRecordSummary}</p>
+                            </template>
+                        </div>
+                        <div class="summary">
+                            <span class="summary-label">Net total</span>
+                            <span class="summary-value">{groupNetTotal}</span>
+                        </div>
+                        <div class="toolbar-actions">
+                            <template lwc:if={hasPendingEdits}>
+                                <lightning-button
+                                    label="Save"
+                                    variant="brand"
+                                    data-action="save"
+                                    onclick={saveEdits}
+                                    disabled={isSaving}
+                                ></lightning-button>
+                                <lightning-button
+                                    label="Cancel"
+                                    data-action="cancel"
+                                    onclick={cancelEdits}
+                                    disabled={isSaving}
+                                ></lightning-button>
+                            </template>
+                            <lightning-button
+                                label="Recalculate"
+                                data-action="recalculate"
+                                onclick={recalculate}
+                                disabled={recalculateDisabled}
+                            ></lightning-button>
+                            <template lwc:if={showAddProducts}>
+                                <lightning-button
+                                    label="Add products"
+                                    variant="brand"
+                                    onclick={openCatalog}
+                                ></lightning-button>
+                            </template>
+                            <template lwc:if={showEditLinkedRecords}>
+                                <lightning-button
+                                    label="Edit linked records"
+                                    onclick={openEditModal}
+                                ></lightning-button>
+                                <lightning-button
+                                    label="Delete group"
+                                    variant="destructive"
+                                    onclick={openDeleteConfirm}
+                                ></lightning-button>
+                            </template>
+                        </div>
+                    </div>
+                    <template lwc:if={isSaving}>
+                        <div class="busy">
+                            <lightning-spinner alternative-text="Saving lines" size="small"></lightning-spinner>
+                        </div>
+                    </template>
+                    <template lwc:if={hasVisibleLines}>
+                        <div class="line-table-wrap">
+                            <table class="line-table">
+                                <caption class="slds-assistive-text">Quote lines for {selectedTitle}</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col" class="row-actions"><span class="slds-assistive-text">Actions</span></th>
+                                        <th scope="col" class="left">Product</th>
+                                        <th scope="col" class="date">Start date</th>
+                                        <th scope="col" class="date">End date</th>
+                                        <th scope="col">Qty</th>
+                                        <th scope="col">List price</th>
+                                        <th scope="col">Discount %</th>
+                                        <th scope="col">Net unit price</th>
+                                        <th scope="col" class="total">Net total</th>
+                                    </tr>
+                                </thead>
+                                <template for:each={lineSections} for:item="section">
+                                    <tbody key={section.key}>
+                                        <template lwc:if={section.showHeader}>
+                                            <tr class="group-header-row">
+                                                <td colspan="9">
+                                                    <button
+                                                        type="button"
+                                                        class="group-toggle"
+                                                        data-group={section.key}
+                                                        aria-expanded={section.showLines}
+                                                        onclick={handleGroupToggle}
+                                                    >
+                                                        <lightning-icon
+                                                            icon-name={section.chevronIcon}
+                                                            size="xx-small"
+                                                            class="toggle-icon"
+                                                        ></lightning-icon>
+                                                        <span class="section-name">{section.name}</span>
+                                                        <span class="count">({section.lineCount})</span>
+                                                        <span class="section-total">{section.netTotal}</span>
+                                                    </button>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                        <template lwc:if={section.showLines}>
+                                            <template for:each={section.lines} for:item="line">
+                                        <tr key={line.id} class={line.rowClass}>
+                                            <td class="row-actions">
+                                                <template lwc:if={line.showActions}>
+                                                    <lightning-button-menu
+                                                        alternative-text={line.actionsLabel}
+                                                        title={line.actionsLabel}
+                                                        icon-name="utility:down"
+                                                        icon-size="x-small"
+                                                        menu-alignment="left"
+                                                        data-line={line.id}
+                                                        onselect={handleRowAction}
+                                                        disabled={isSaving}
+                                                    >
+                                                        <template lwc:if={line.isConfigurable}>
+                                                            <lightning-menu-item
+                                                                value="configure"
+                                                                label="Configure"
+                                                                prefix-icon-name="utility:settings"
+                                                            ></lightning-menu-item>
+                                                        </template>
+                                                        <lightning-menu-item
+                                                            value="delete"
+                                                            label="Delete Line"
+                                                            prefix-icon-name="utility:delete"
+                                                        ></lightning-menu-item>
+                                                    </lightning-button-menu>
+                                                </template>
+                                            </td>
+                                            <td class={line.productClass}>
+                                                <span class="product-name">{line.productName}</span>
+                                            </td>
+                                            <td class="edit-cell edit-cell_date">
+                                                <lightning-input
+                                                    type="date"
+                                                    variant="label-hidden"
+                                                    label="Start date"
+                                                    value={line.startDateVal}
+                                                    data-line={line.id}
+                                                    data-field="startDate"
+                                                    onchange={handleCellEdit}
+                                                    class="cell-input cell-input_date"
+                                                ></lightning-input>
+                                            </td>
+                                            <td class="edit-cell edit-cell_date">
+                                                <lightning-input
+                                                    type="date"
+                                                    variant="label-hidden"
+                                                    label="End date"
+                                                    value={line.endDateVal}
+                                                    data-line={line.id}
+                                                    data-field="endDate"
+                                                    onchange={handleCellEdit}
+                                                    class="cell-input cell-input_date"
+                                                ></lightning-input>
+                                            </td>
+                                            <td class="edit-cell">
+                                                <lightning-input
+                                                    type="number"
+                                                    variant="label-hidden"
+                                                    label="Quantity"
+                                                    value={line.quantityVal}
+                                                    step="0.01"
+                                                    data-line={line.id}
+                                                    data-field="quantity"
+                                                    onchange={handleCellEdit}
+                                                    class="cell-input cell-input_number"
+                                                ></lightning-input>
+                                            </td>
+                                            <td>{line.listPriceDisplay}</td>
+                                            <td class="edit-cell">
+                                                <lightning-input
+                                                    type="number"
+                                                    variant="label-hidden"
+                                                    label="Discount percent"
+                                                    value={line.discountVal}
+                                                    step="0.01"
+                                                    min="0"
+                                                    max="100"
+                                                    data-line={line.id}
+                                                    data-field="discount"
+                                                    onchange={handleCellEdit}
+                                                    class="cell-input cell-input_number"
+                                                ></lightning-input>
+                                            </td>
+                                            <td>{line.netUnitPriceDisplay}</td>
+                                            <td class="total">{line.netTotalPriceDisplay}</td>
+                                        </tr>
+                                            </template>
+                                        </template>
+                                    </tbody>
+                                </template>
+                            </table>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <p class="empty">{emptyMessage}</p>
+                    </template>
+                </template>
+            </section>
+        </div>
+
+        <template lwc:if={showAddModal}>
+            <section
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="add-groups-heading"
+                class="slds-modal slds-fade-in-open"
+            >
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <h2 id="add-groups-heading" class="slds-modal__title">Add groups</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <lightning-textarea
+                            label="Group names"
+                            field-level-help="Enter one group name per line."
+                            value={addNames}
+                            onchange={handleAddNames}
+                        ></lightning-textarea>
+                        <template lwc:if={hasAccount}>
+                            <lightning-dual-listbox
+                                name="addLinkedRecords"
+                                label="Linked records"
+                                source-label="Available"
+                                selected-label="Linked to every new group"
+                                options={linkedRecordOptions}
+                                value={addLinkedRecordIds}
+                                onchange={handleAddLinkedRecords}
+                            ></lightning-dual-listbox>
+                        </template>
+                        <template lwc:else>
+                            <p class="prompt">Assign an account to this quote to choose linked records.</p>
+                        </template>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Cancel" onclick={closeModals}></lightning-button>
+                        <lightning-button
+                            variant="brand"
+                            label="Add groups"
+                            onclick={handleCreateGroups}
+                            disabled={isSaving}
+                        ></lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+
+        <template lwc:if={showEditModal}>
+            <section
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="edit-linkedRecords-heading"
+                class="slds-modal slds-fade-in-open"
+            >
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <h2 id="edit-linkedRecords-heading" class="slds-modal__title">Edit linked records</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <template lwc:if={hasAccount}>
+                            <lightning-dual-listbox
+                                name="editLinkedRecords"
+                                label="Linked records for this group"
+                                source-label="Available"
+                                selected-label="Linked"
+                                options={linkedRecordOptions}
+                                value={editLinkedRecordIds}
+                                onchange={handleEditLinkedRecords}
+                            ></lightning-dual-listbox>
+                        </template>
+                        <template lwc:else>
+                            <p class="prompt">Assign an account to this quote to choose linked records.</p>
+                        </template>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Cancel" onclick={closeModals}></lightning-button>
+                        <lightning-button
+                            variant="brand"
+                            label="Save"
+                            onclick={handleSaveLinkedRecords}
+                            disabled={isSaving}
+                        ></lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+
+        <template lwc:if={showDeleteConfirm}>
+            <section
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="delete-group-heading"
+                class="slds-modal slds-fade-in-open"
+            >
+                <div class="slds-modal__container">
+                    <header class="slds-modal__header">
+                        <h2 id="delete-group-heading" class="slds-modal__title">Delete group</h2>
+                    </header>
+                    <div class="slds-modal__content slds-p-around_medium">
+                        <p>Delete {selectedTitle} and its quote lines?</p>
+                    </div>
+                    <footer class="slds-modal__footer">
+                        <lightning-button label="Cancel" onclick={closeModals}></lightning-button>
+                        <lightning-button
+                            label="Delete"
+                            variant="destructive"
+                            onclick={handleDeleteGroup}
+                            disabled={isSaving}
+                        ></lightning-button>
+                    </footer>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+
+        <template lwc:if={showCatalog}>
+            <section
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="add-products-heading"
+                class="slds-modal slds-fade-in-open catalog-modal"
+            >
+                <div class="slds-modal__container catalog-container">
+                    <header class="slds-modal__header catalog-header">
+                        <h2 id="add-products-heading" class="slds-modal__title">Add products</h2>
+                        <lightning-button label="Close" onclick={finishCatalog}></lightning-button>
+                    </header>
+                    <div class="slds-modal__content catalog-body">
+                        <lightning-flow
+                            flow-api-name="RLM_DiscoverProductsCustom"
+                            flow-input-variables={catalogInputs}
+                            onstatuschange={handleCatalogStatus}
+                        ></lightning-flow>
+                    </div>
+                </div>
+            </section>
+            <div class="slds-backdrop slds-backdrop_open"></div>
+        </template>
+    </div>
+</template>

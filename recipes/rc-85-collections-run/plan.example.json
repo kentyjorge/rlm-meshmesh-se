@@ -1,0 +1,7 @@
+{"items":[
+ {"account":"Apex Dynamics","invoices":["INV-US-12-2026-000003"],"reason":"Missed payments","risk":"High"},
+ {"account":"Infinitech","invoices":["INV-US-12-2026-000007","INV-US-12-2026-000008"],"reason":"Missed payments","risk":"Medium",
+  "promise":[["2027-01-15",30000],["2027-02-15",25000],["2027-03-15",25300]]},
+ {"account":"Global Media","invoices":["INV-US-12-2026-000004"],"reason":"Missed payments","risk":"Low",
+  "dispute":"Global Media disputes remaining balance on API Prod invoice"}
+]}

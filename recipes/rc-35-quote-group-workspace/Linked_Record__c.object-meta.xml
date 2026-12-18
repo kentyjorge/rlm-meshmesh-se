@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Linked Record</label>
+    <pluralLabel>Linked Records</pluralLabel>
+    <nameField><label>Linked Record Name</label><type>Text</type></nameField>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>ReadWrite</sharingModel>
+    <enableActivities>false</enableActivities>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <description>Account-owned record (e.g. property, site, location, store) that quote line groups are linked to.</description>
+</CustomObject>

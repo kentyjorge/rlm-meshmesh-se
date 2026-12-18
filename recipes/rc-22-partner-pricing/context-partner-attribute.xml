@@ -1,0 +1,32 @@
+<!-- Partner account context attribute, from context definition RLM_SalesTransactionContext in the source org (2026-11-30).
+     Add both pieces to your sales-transaction context definition (an extension of SalesTransactionContext__stdctx):
+     1. the attribute, on the SalesTransaction (header) node, inside <contextAttributes>;
+     2. the mapping, in the Quote entities mapping for the SalesTransaction node, inside <contextAttributeMappings>.
+     PartnerDiscountPercent and PartnerUnitPrice are STANDARD item attributes (inherited from SalesTransactionContext__stdctx,
+     mapped to QuoteLineItem.PartnerDiscountPercent and QuoteLineItem.PartnerUnitPrice); they need no change. Easier path: Setup >
+     Context Definitions > (your context) > SalesTransaction node > add attribute "PartnerAccount__c" (Text, input/output), then Map
+     it to Quote.PartnerAccountId in the Quote mapping, then Activate the context definition version. -->
+
+<!-- 1. Attribute on the SalesTransaction node -->
+<contextAttributes>
+    <contextTags>
+        <title>PartnerAccount__c</title>
+    </contextTags>
+    <customMappingAllowed>false</customMappingAllowed>
+    <dataType>string</dataType>
+    <fieldType>inputoutput</fieldType>
+    <key>false</key>
+    <title>PartnerAccount__c</title>
+    <transient>false</transient>
+    <value>false</value>
+</contextAttributes>
+
+<!-- 2. Hydration mapping: Quote.PartnerAccountId -> PartnerAccount__c -->
+<contextAttributeMappings>
+    <contextAttrHydrationDetails>
+        <objectName>Quote</objectName>
+        <queryAttribute>PartnerAccountId</queryAttribute>
+    </contextAttrHydrationDetails>
+    <contextAttribute>PartnerAccount__c</contextAttribute>
+    <contextInputAttributeName>PartnerAccount__c</contextInputAttributeName>
+</contextAttributeMappings>

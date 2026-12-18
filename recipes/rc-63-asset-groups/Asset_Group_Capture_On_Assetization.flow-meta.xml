@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Capture_Asset_Groups</name>
+        <label>Capture Asset Groups</label>
+        <locationX>176</locationX>
+        <locationY>323</locationY>
+        <actionName>AssetGroupCaptureService</actionName>
+        <actionType>apex</actionType>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>orderIds</name>
+            <value>
+                <elementReference>$Record.OrderIdentifier</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>AssetGroupCaptureService</nameSegment>
+    </actionCalls>
+    <apiVersion>68.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <decisions>
+        <name>Is_Last_Event</name>
+        <label>Is Last Event?</label>
+        <locationX>308</locationX>
+        <locationY>215</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>Last_Event</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.IsLastEvent</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Capture_Asset_Groups</targetReference>
+            </connector>
+            <label>Last Event</label>
+        </rules>
+    </decisions>
+    <description>When an order finishes creating assets, copies its quote line groups onto Asset Groups and stamps each asset, so amendment and renewal quotes can rebuild the original grouping.</description>
+    <interviewLabel>Asset Group Capture On Assetization {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Asset Group - Capture On Assetization</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Is_Last_Event</targetReference>
+        </connector>
+        <flowRunAsUser>TriggeringUser</flowRunAsUser>
+        <object>CreateAssetOrderEvent</object>
+        <triggerType>PlatformEvent</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

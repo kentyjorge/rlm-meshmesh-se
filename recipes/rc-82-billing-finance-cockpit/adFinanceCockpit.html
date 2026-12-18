@@ -1,0 +1,697 @@
+<template>
+    <div class="app">
+        <!-- left navigation -->
+        <aside class="side">
+            <div class="brand"><span class="logo"></span>Accounting &amp; Finance</div>
+            <div class="side-label">{sectionLabel}</div>
+            <template for:each={nav} for:item="n">
+                <div key={n.key} class={n.cls} data-key={n.key} onclick={goSection}>
+                    <lightning-icon icon-name={n.icon} size="x-small" class="nav-icon"></lightning-icon>
+                    <span>{n.label}</span>
+                </div>
+            </template>
+            <div class="side-foot">Accounting &amp; Finance Dashboards · Revenue Cloud billing, quote-to-cash and NetSuite GL</div>
+        </aside>
+
+        <main class="main">
+            <!-- top bar -->
+            <div class="topbar">
+                <div>
+                    <div class="title">{sectionTitle}</div>
+                    <div class="subtitle">{sectionSub}</div>
+                    <div class="stamp"><lightning-icon icon-name="utility:clock" size="xx-small" class="pi"></lightning-icon>{dataStamp}</div>
+                </div>
+                <div class="controls">
+                    <template lwc:if={showAsOf}>
+                        <lightning-combobox name="asof" label="As of" variant="label-hidden" options={asOfOptions} value={asOfPreset} onchange={handleAsOfPreset} class="asof"></lightning-combobox>
+                        <template lwc:if={isCustomAsOf}><lightning-input type="date" label="As of date" variant="label-hidden" value={asOf} onchange={handleAsOfDate} class="asof-date"></lightning-input></template>
+                    </template>
+                    <lightning-radio-group name="mode" label="View" variant="label-hidden" type="button" options={modeOptions} value={mode} onchange={handleMode}></lightning-radio-group>
+                    <lightning-combobox name="channel" label="Channel" variant="label-hidden" options={channelOptions} value={channel} onchange={handleChannel} class="channel"></lightning-combobox>
+                    <lightning-button-icon icon-name="utility:refresh" alternative-text="Refresh" onclick={refresh} variant="border-filled"></lightning-button-icon>
+                </div>
+            </div>
+            <template lwc:if={error}><div class="err">{error}</div></template>
+            <template lwc:if={loading}><div class="spin"><lightning-spinner size="small" alternative-text="Loading"></lightning-spinner></div></template>
+
+            <!-- ===================== EXECUTIVE ===================== -->
+            <template lwc:if={is.exec}>
+                <div class="cards cards-6">
+                    <template for:each={execCards} for:item="c">
+                        <div key={c.key} class="card kpi click" title={c.full} data-report={c.report} onclick={openReport}>
+                            <div class="kpi-head"><span class="kpi-label">{c.label}<span class="rmark">Report ↗</span></span><span class="kpi-sub">{c.sub}</span><span class="kpi-period"><lightning-icon icon-name="utility:date_input" size="xx-small" class="pi"></lightning-icon>{c.period}</span></div>
+                            <div class="kpi-body">
+                                <div><div class="kpi-value">{c.value}</div><template lwc:if={c.yoy}><div class={c.yoyCls}>{c.yoy}</div></template><div class={c.deltaCls}>{c.delta}</div></div>
+                                <svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none">
+                                    <path d={c.area} style={c.areaStyle}></path>
+                                    <path d={c.line} style={c.lineStyle} class="spark-line"></path>
+                                    <circle cx={c.dotX} cy={c.dotY} r="3" style={c.dotStyle}></circle>
+                                </svg>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+                <div class="grid-2-1">
+                    <div class="card">
+                        <div class="card-head"><div><div class="card-title">Billings by month <a class="rlink" data-report="FA Invoice Journal" onclick={openReport}>View report ↗</a></div><div class="card-sub">{stackSub}</div></div></div>
+                        <div class="legend"><template for:each={legend} for:item="l"><span key={l.key} class="leg"><i style={l.style}></i>{l.label}</span></template></div>
+                        <svg class="chart" viewBox={stack.viewBox}>
+                            <template for:each={stack.grid} for:item="g">
+                                <g key={g.key}><line x1="36" x2="560" y1={g.y} y2={g.y} class="gridline"></line><text x="0" y={g.y} class="axis">{g.label}</text></g>
+                            </template>
+                            <template for:each={stack.bars} for:item="b">
+                                <g key={b.key}>
+                                    <template for:each={b.segs} for:item="s"><rect key={s.key} x={s.x} y={s.y} width={s.w} height={s.h} rx="3" style={s.style}><title>{s.title}</title></rect></template>
+                                    <text x={b.labelX} y={stack.labelY} class="axis mid">{b.label}</text>
+                                    <text x={b.labelX} y={b.totalY} class="val mid">{b.total}</text>
+                                </g>
+                            </template>
+                            <path d={stack.cashLine} class="cash-line"></path>
+                            <template for:each={stack.cashDots} for:item="d"><circle key={d.key} cx={d.x} cy={d.y} r="3.5" class="cash-dot"></circle></template>
+                        </svg>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Health <a class="rlink" data-report="FA Billed vs Collected by Channel" onclick={openReport}>View report ↗</a></div>
+                        <div class="card-sub">Collections, receivables and ERP sync · as of {todayLabel}</div>
+                        <div class="rings">
+                            <template for:each={rings} for:item="r">
+                                <div key={r.key} class="ring click" data-report={r.report} onclick={openReport}>
+                                    <svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" class="ring-bg"></circle><circle cx="42" cy="42" r="34" class="ring-fg" style={r.style} stroke-dasharray={r.dash} transform="rotate(-90 42 42)"></circle><text x="42" y="47" class="ring-pct">{r.pct}</text></svg>
+                                    <div class="ring-label">{r.label}</div><div class="ring-sub">{r.sub}</div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title">Billings and ARR by channel <a class="rlink" data-report="FA Billings by Channel" onclick={openReport}>View report ↗</a></div><div class="card-sub">Billings: all posted invoices to {todayLabel} · ARR as of {todayLabel}</div>
+                        <div class="list">
+                            <template for:each={channelRows} for:item="r">
+                                <div key={r.uid} class="hrow"><span class="hlabel">{r.label}</span><div class="htrack"><div class="hbar" style={r.style}></div></div><span class="num">{r.amount}</span><span class="num muted">ARR {r.arr}</span></div>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">ARR movement <a class="rlink" data-report="FA ARR Movement by Category" onclick={openReport}>View report ↗</a></div><div class="card-sub">Asset changes to {todayLabel}, by category</div>
+                        <div class="list"><template for:each={arrMoveRows} for:item="r"><div key={r.uid} class="hrow"><span class="hlabel">{r.label}</span><div class="htrack"><div class="hbar" style={r.style}></div></div><span class="num">{r.amount}</span></div></template></div>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title">Top accounts by ARR <a class="rlink" data-report="FA Current MRR and ARR by Channel" onclick={openReport}>View report ↗</a></div><div class="card-sub">As of {todayLabel}</div>
+                        <div class="list">
+                            <template for:each={topRows} for:item="r">
+                                <div key={r.uid} class="hrow click" data-id={r.recordId} data-label={r.label} onclick={openAccountFromRow}><span class="hlabel">{r.label}</span><div class="htrack"><div class="hbar" style={r.style}></div></div><span class="num">{r.amount}</span></div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- ===================== ACCOUNTING OVERVIEW ===================== -->
+            <template lwc:if={is.acctOverview}>
+                <div class="cards cards-6">
+                    <template for:each={acctCards} for:item="c">
+                        <div key={c.key} class="card kpi click" title={c.full} data-report={c.report} onclick={openReport}>
+                            <div class="kpi-head"><span class="kpi-label">{c.label}<span class="rmark">Report ↗</span></span><span class="kpi-sub">{c.sub}</span><span class="kpi-period"><lightning-icon icon-name="utility:date_input" size="xx-small" class="pi"></lightning-icon>{c.period}</span></div>
+                            <div class="kpi-body"><div><div class="kpi-value">{c.value}</div><template lwc:if={c.yoy}><div class={c.yoyCls}>{c.yoy}</div></template></div>
+                                <svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none"><path d={c.area} style={c.areaStyle}></path><path d={c.line} style={c.lineStyle} class="spark-line"></path></svg></div>
+                        </div>
+                    </template>
+                </div>
+                <div class="grid-2-1">
+                    <div class="card">
+                        <div class="card-head"><div><div class="card-title">Billings by month <a class="rlink" data-report="FA Invoice Journal" onclick={openReport}>Invoice journal ↗</a></div><div class="card-sub">{stackSub}</div></div></div>
+                        <div class="legend"><template for:each={legend} for:item="l"><span key={l.key} class="leg"><i style={l.style}></i>{l.label}</span></template></div>
+                        <svg class="chart" viewBox={stack.viewBox}>
+                            <template for:each={stack.grid} for:item="g"><g key={g.key}><line x1="36" x2="560" y1={g.y} y2={g.y} class="gridline"></line><text x="0" y={g.y} class="axis">{g.label}</text></g></template>
+                            <template for:each={stack.bars} for:item="b">
+                                <g key={b.key}>
+                                    <template for:each={b.segs} for:item="s"><rect key={s.key} x={s.x} y={s.y} width={s.w} height={s.h} rx="3" style={s.style}><title>{s.title}</title></rect></template>
+                                    <text x={b.labelX} y={stack.labelY} class="axis mid">{b.label}</text><text x={b.labelX} y={b.totalY} class="val mid">{b.total}</text>
+                                </g>
+                            </template>
+                            <path d={stack.cashLine} class="cash-line"></path>
+                        </svg>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Needs attention</div><div class="card-sub">Before the next invoice run and month-end close · as of {todayLabel}</div>
+                        <div class="table">
+                            <template for:each={attention} for:item="a">
+                                <div key={a.key} class="tr click" data-go={a.go} onclick={goTo}><span class="c-wide strong">{a.label}<span class="muted small block">{a.countLabel}</span></span><span class="num">{a.amount}</span><lightning-icon icon-name="utility:chevronright" size="xx-small"></lightning-icon></div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <div class="card-title">AR aging <a class="rlink" data-report="FA AR Aging by Channel" onclick={openReport}>View report ↗</a></div><div class="card-sub">Open AR by days past due · as of {todayLabel}</div>
+                        <div class="list"><template for:each={overviewAging} for:item="r"><div key={r.key} class="hrow click" data-go="receivables" onclick={goTo}><span class="hlabel">{r.label}</span><div class="htrack"><div class="hbar" style={r.style}></div></div><span class="num">{r.amount}</span><span class="num muted">{r.count} inv</span></div></template></div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Collections and sync health <a class="rlink" data-report="FA Billed vs Collected by Channel" onclick={openReport}>View report ↗</a></div><div class="card-sub">As of {todayLabel}</div>
+                        <div class="rings">
+                            <template for:each={rings} for:item="r">
+                                <div key={r.key} class="ring click" data-report={r.report} onclick={openReport}><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" class="ring-bg"></circle><circle cx="42" cy="42" r="34" class="ring-fg" style={r.style} stroke-dasharray={r.dash} transform="rotate(-90 42 42)"></circle><text x="42" y="47" class="ring-pct">{r.pct}</text></svg><div class="ring-label">{r.label}</div><div class="ring-sub">{r.sub}</div></div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- ===================== INVOICES & GROUPING ===================== -->
+            <template lwc:if={is.invoices}>
+                <div class="plan-bar">
+                    <lightning-combobox name="ip" label="Period" variant="label-hidden" options={invPeriodOptions} value={invPeriod} onchange={handleInvPeriod} class="pick"></lightning-combobox>
+                    <lightning-combobox name="is" label="Status" variant="label-hidden" options={invStatusOptions} value={invStatus} onchange={handleInvStatus} class="pick"></lightning-combobox>
+                    <lightning-combobox name="it" label="Order type" variant="label-hidden" options={typeOptions} value={invType} onchange={handleInvType} class="pick"></lightning-combobox>
+                    <span class="muted small">Invoice dates {invRangeLabel}</span>
+                </div>
+                <div class="cards">
+                    <template for:each={invCards} for:item="c">
+                        <div key={c.key} class="card kpi click" title={c.full} data-report={c.report} onclick={openReport}>
+                            <div class="kpi-head"><span class="kpi-label">{c.label}<span class="rmark">Report ↗</span></span><span class="kpi-sub">{c.sub}</span><span class="kpi-period"><lightning-icon icon-name="utility:date_input" size="xx-small" class="pi"></lightning-icon>{c.period}</span></div>
+                            <div class="kpi-body"><div><div class="kpi-value">{c.value}</div><template lwc:if={c.yoy}><div class={c.yoyCls}>{c.yoy}</div></template></div>
+                                <svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none"><path d={c.area} style={c.areaStyle}></path><path d={c.line} style={c.lineStyle} class="spark-line"></path></svg></div>
+                        </div>
+                    </template>
+                </div>
+                <div class="card">
+                    <div class="card-head"><div><div class="card-title">Invoice register <a class="rlink" data-report="FA Invoice Journal" onclick={openReport}>Invoice journal ↗</a></div><div class="card-sub">Each invoice with the invoice group it was created in and the order types on its lines. Click a row for the account, the number for the invoice.</div></div><lightning-button-icon icon-name="utility:download" alternative-text="Download CSV" title="Download CSV" variant="border-filled" size="small" onclick={downloadInvoices}></lightning-button-icon></div>
+                    <template lwc:if={hasInvRows}>
+                        <div class="table">
+                            <div class="tr th"><span class="c-doc">Invoice</span><span class="c-acc">Account</span><span class="c-d">Date</span><span class="c-s">Status</span><span class="num">Net</span><span class="num">Balance</span><span class="c-grp">Invoice group</span><span class="c-types">Order types</span></div>
+                            <template for:each={invRows} for:item="i">
+                                <div key={i.invoiceId} class="tr click" data-id={i.accountId} data-label={i.accountName} onclick={openAccountFromRow}>
+                                    <a class="c-doc" data-id={i.invoiceId} onclick={navigate}>{i.invoiceNumber}</a><span class="c-acc">{i.accountName}</span><span class="c-d" title={i.due}>{i.date}</span>
+                                    <span class="c-s"><span class={i.pill}>{i.statusLabel}</span></span><span class="num">{i.netF}</span><span class={i.balCls}>{i.balF}</span><span class="c-grp muted">{i.invoiceGroup}</span>
+                                    <span class="c-types"><template for:each={i.typePills} for:item="t"><span key={t.key} class="tpill" style={t.style}>{t.label}</span></template></span>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                    <template lwc:else><p class="empty">No invoices in this view.</p></template>
+                </div>
+                <div class="stack">
+                    <div class="card">
+                        <div class="card-head"><div><div class="card-title">Next invoice run: how billing will be grouped <a class="rlink" data-report="FA Billing Schedules by Invoice Group" onclick={openReport}>View report ↗</a></div><div class="card-sub">{groupSummary}. Red dates are ready now.</div></div><lightning-button-icon icon-name="utility:download" alternative-text="Download CSV" title="Download CSV" variant="border-filled" size="small" onclick={downloadGroups}></lightning-button-icon></div>
+                        <div class="table">
+                            <div class="tr th"><span class="c-acc">Account</span><span class="c-grp">Invoice group</span><span class="c-s">Schedules</span><span class="c-d">Next billing</span><span class="num">Next amount</span><span class="num">Pending</span><span class="c-st">Next run</span></div>
+                            <template for:each={groupRows} for:item="g">
+                                <div key={g.uid} class="tr click" data-id={g.accountId} data-label={g.accountName} onclick={openAccountFromRow}>
+                                    <span class="c-acc strong">{g.accountName}</span><span class="c-grp">{g.invoiceGroup}</span><span class="c-s">{g.schedules}</span><span class={g.dueCls}>{g.next}</span><span class="num">{g.nextF}</span><span class="num muted">{g.pendF}</span><span class="c-st"><span class={g.splitCls}>{g.splitLabel}</span></span>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="card explain">
+                        <div class="card-title">How invoices are grouped</div>
+                        <div class="ex-row"><b>Default</b>: one invoice per billing account per run, combining every schedule that is due.</div>
+                        <div class="ex-row"><b>Separate per schedule</b>: each billing schedule gets its own invoice.</div>
+                        <div class="ex-row"><b>Custom key</b>: schedules with the same key share an invoice, so one account can get several invoices in one run (for example per project, cost center or contract).</div>
+                        <div class="ex-row"><b>Order types</b>: an amendment bills on the same invoice as the original order unless it is grouped separately; invoices that mix order types are counted above.</div>
+                        <div class="card-title mt">Billed by order type</div><div class="card-sub">Net billed on the invoices in this view</div>
+                        <div class="list"><template for:each={typeSplit} for:item="t"><div key={t.key} class="hrow"><span class="hlabel">{t.label}</span><div class="htrack"><div class="hbar" style={t.style}></div></div><span class="num">{t.amount}</span></div></template></div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- ===================== BILLING FORECAST ===================== -->
+            <template lwc:if={is.forecast}>
+                <div class="plan-bar">
+                    <lightning-combobox name="fm" label="Horizon" variant="label-hidden" options={fcMonthsOptions} value={fcMonths} onchange={handleFcMonths} class="pick"></lightning-combobox>
+                    <lightning-radio-group name="fb" label="View" variant="label-hidden" type="button" options={fcByOptions} value={fcBy} onchange={handleFcBy}></lightning-radio-group>
+                    <lightning-input type="toggle" label="Include catch-up billing" checked={fcCatchUp} onchange={handleFcCatchUp} message-toggle-active="" message-toggle-inactive="" class="tog"></lightning-input>
+                </div>
+                <div class="cards">
+                    <template for:each={fcCards} for:item="c">
+                        <div key={c.key} class="card kpi click" title={c.full} data-report={c.report} onclick={openReport}>
+                            <div class="kpi-head"><span class="kpi-label">{c.label}<span class="rmark">Report ↗</span></span><span class="kpi-sub">{c.sub}</span><span class="kpi-period"><lightning-icon icon-name="utility:date_input" size="xx-small" class="pi"></lightning-icon>{c.period}</span></div>
+                            <div class="kpi-body"><div><div class="kpi-value">{c.value}</div><template lwc:if={c.yoy}><div class={c.yoyCls}>{c.yoy}</div></template></div>
+                                <svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none"><path d={c.area} style={c.areaStyle}></path><path d={c.line} style={c.lineStyle} class="spark-line"></path></svg></div>
+                        </div>
+                    </template>
+                </div>
+                <div class="grid-2-1">
+                    <div class="card">
+                        <div class="card-title">Expected billing by month <a class="rlink" data-report="FA Billing Forecast by Type" onclick={openReport}>View report ↗</a></div>
+                        <div class="card-sub">Ready billing schedules stepped forward by their billing term, plus each account's usage run-rate · as of {asOfLabel}</div>
+                        <div class="legend"><template for:each={fcLegend} for:item="l"><span key={l.key} class="leg"><i style={l.style}></i>{l.label}</span></template></div>
+                        <svg class="chart" viewBox={fcChart.viewBox}>
+                            <template for:each={fcChart.grid} for:item="g"><g key={g.key}><line x1="44" x2="560" y1={g.y} y2={g.y} class="gridline"></line><text x="0" y={g.y} class="axis">{g.label}</text></g></template>
+                            <template for:each={fcChart.bars} for:item="b">
+                                <g key={b.key}>
+                                    <template for:each={b.segs} for:item="sg"><rect key={sg.key} x={sg.x} y={sg.y} width={sg.w} height={sg.h} rx="3" style={sg.style}><title>{sg.title}</title></rect></template>
+                                    <text x={b.cx} y={fcChart.labelY} class="axis mid">{b.label}</text><text x={b.cx} y={b.totalY} class="val mid">{b.total}</text>
+                                </g>
+                            </template>
+                        </svg>
+                    </div>
+                    <div class="card explain">
+                        <div class="card-title">How the billing forecast works</div>
+                        <div class="ex-row"><b>Scheduled</b>: each ready billing schedule bills its period amount on its next billing date, then every term (monthly, quarterly, annual) until its pending amount is used.</div>
+                        <div class="ex-row"><b>Catch-up</b>: billing already past its date, billed on the next run. Off by default so a backlog does not distort the run-rate.</div>
+                        <div class="ex-row"><b>Usage estimate</b>: each account's and product's average usage billing over the last 3 months, carried forward.</div>
+                        <div class="ex-note">The month-end job also stores this forecast by account and product, for the Billing Forecast reports and forecast-vs-actual later.</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-head"><div><div class="card-title">Billing forecast by month <a class="rlink" data-report="FA Billing Forecast by Account" onclick={openReport}>By account ↗</a><a class="rlink" data-report="FA Billing Forecast by Product" onclick={openReport}>By product ↗</a></div><div class="card-sub">Top 20 rows; the download has every line (account, product, month, type, invoice group, order)</div></div><lightning-button-icon icon-name="utility:download" alternative-text="Download CSV" title="Download CSV" variant="border-filled" size="small" onclick={downloadForecast}></lightning-button-icon></div>
+                    <div class="table pivot">
+                        <div class="tr th"><span class="c-acc">{fcBy}</span><template for:each={fcHeaders} for:item="h"><span key={h.key} class="num">{h.label}</span></template><span class="num">Total</span></div>
+                        <template for:each={fcPivot} for:item="r">
+                            <div key={r.key} class="tr click" data-id={r.id} data-label={r.key} onclick={openAccountFromRow}><span class="c-acc strong">{r.key}</span><template for:each={r.cells} for:item="c"><span key={c.key} class="num">{c.v}</span></template><span class="num strong">{r.total}</span></div>
+                        </template>
+                        <div class="tr tr-total"><span class="c-acc strong">Total</span><template for:each={fcTotals} for:item="c"><span key={c.key} class="num strong">{c.v}</span></template><span class="num strong">{fcGrand}</span></div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- ===================== CREDITS & ADJUSTMENTS ===================== -->
+            <template lwc:if={is.credits}>
+                <div class="cards">
+                    <template for:each={creditCards} for:item="c">
+                        <div key={c.key} class="card kpi click" title={c.full} data-report={c.report} onclick={openReport}>
+                            <div class="kpi-head"><span class="kpi-label">{c.label}<span class="rmark">Report ↗</span></span><span class="kpi-sub">{c.sub}</span><span class="kpi-period"><lightning-icon icon-name="utility:date_input" size="xx-small" class="pi"></lightning-icon>{c.period}</span></div>
+                            <div class="kpi-body"><div><div class="kpi-value">{c.value}</div><template lwc:if={c.yoy}><div class={c.yoyCls}>{c.yoy}</div></template></div>
+                                <svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none"><path d={c.area} style={c.areaStyle}></path><path d={c.line} style={c.lineStyle} class="spark-line"></path></svg></div>
+                        </div>
+                    </template>
+                </div>
+                <div class="card">
+                    <div class="card-head"><div><div class="card-title">Credits to process <a class="rlink" data-report="FA Credits to Process" onclick={openReport}>View report ↗</a><a class="rlink" data-report="FA Reduction &amp; Cancellation Orders" onclick={openReport}>Reduction orders ↗</a><a class="rlink" data-report="FA Credit Memo Register" onclick={openReport}>Credit memo register ↗</a></div><div class="card-sub">Your work queue: credits on periods already invoiced. Open a draft credit to approve and post it; the credit memo is applied to the customer's open invoice · as of {todayLabel}</div></div><lightning-button-icon icon-name="utility:download" alternative-text="Download CSV" title="Download CSV" variant="border-filled" size="small" onclick={downloadCredits}></lightning-button-icon></div>
+                    <template lwc:if={hasCreditWork}>
+                        <div class="table">
+                            <template for:each={creditWorkRows} for:item="r">
+                                <div key={r.uid} class="tr click" data-id={r.recordId} onclick={navigate}>
+                                    <span class="c-acc strong">{r.label}</span><span class="c-wide">{r.sublabel}</span><span class="c-d">{r.col1}</span><span class="c-d">{r.col2}</span><span class="num bad">{r.amount}</span><span class="c-st"><span class={r.pillCls}>{r.status}</span></span>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                    <template lwc:else><p class="empty">No credits to process.</p></template>
+                </div>
+                <div class="card">
+                    <div class="card-head"><div><div class="card-title">Future billing reductions</div><div class="card-sub">Downgrades and cancellations for periods not invoiced yet. No credit needed: these simply lower future invoices · {futureTotal} across {futureCount} schedules</div></div></div>
+                    <template lwc:if={hasFuture}>
+                        <div class="table">
+                            <template for:each={futureRows} for:item="r">
+                                <div key={r.uid} class="tr click" data-id={r.accountId} data-label={r.label} onclick={openAccountFromRow}>
+                                    <span class="c-acc strong">{r.label}</span><span class="c-wide">{r.sublabel}</span><span class="c-d">from {r.start}</span><span class="c-d">bills {r.next}</span><span class="num muted">{r.amount}</span><span class="c-st"><span class="pill">{r.status}</span></span>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                    <template lwc:else><p class="empty">No future reductions.</p></template>
+                </div>
+            </template>
+
+            <!-- ===================== REVENUE & DEFERRED ===================== -->
+            <template lwc:if={is.revenue}>
+                <div class="cards cards-6">
+                    <template for:each={revCards} for:item="c">
+                        <div key={c.key} class="card kpi click" title={c.full} data-report={c.report} onclick={openReport}>
+                            <div class="kpi-head"><span class="kpi-label">{c.label}<span class="rmark">Report ↗</span></span><span class="kpi-sub">{c.sub}</span><span class="kpi-period"><lightning-icon icon-name="utility:date_input" size="xx-small" class="pi"></lightning-icon>{c.period}</span></div>
+                            <div class="kpi-body"><div><div class="kpi-value">{c.value}</div><template lwc:if={c.yoy}><div class={c.yoyCls}>{c.yoy}</div></template></div>
+                                <svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none"><path d={c.area} style={c.areaStyle}></path><path d={c.line} style={c.lineStyle} class="spark-line"></path></svg></div>
+                        </div>
+                    </template>
+                </div>
+                <div class="grid-2-1">
+                    <div class="card">
+                        <div class="card-title">Recognized each month and deferred balance <a class="rlink" data-report="FA Deferred Revenue Waterfall" onclick={openReport}>Month-end waterfall ↗</a></div>
+                        <div class="card-sub">Month-ends over the last 6 months, then as of {asOfLabel}. Bars: revenue recognized in the period. Line: deferred revenue balance at month end, drawing down as revenue is recognized.</div>
+                        <div class="legend"><span class="leg"><i class="sw-green"></i>Recognized in period</span><span class="leg"><i class="sw-purple"></i>Deferred balance</span></div>
+                        <svg class="chart" viewBox={revChart.viewBox}>
+                            <template for:each={revChart.grid} for:item="g"><g key={g.key}><line x1="40" x2="560" y1={g.y} y2={g.y} class="gridline"></line><text x="0" y={g.y} class="axis">{g.label}</text></g></template>
+                            <template for:each={revChart.bars} for:item="b">
+                                <g key={b.key}>
+                                    <rect x={b.x} y={b.y} width={b.w} height={b.h} rx="3" class="bar-green"><title>{b.title}</title></rect>
+                                    <text x={b.cx} y={revChart.labelY} class="axis mid">{b.label}</text><text x={b.cx} y={b.valY} class="val mid">{b.val}</text>
+                                </g>
+                            </template>
+                            <path d={revChart.line} class="def-line"></path>
+                            <template for:each={revChart.dots} for:item="d"><circle key={d.key} cx={d.x} cy={d.y} r="3.5" class="def-dot"></circle></template>
+                        </svg>
+                    </div>
+                    <div class="card explain">
+                        <div class="card-title">How it works</div>
+                        <div class="ex-row"><b>Deferred revenue</b> = invoiced − recognized</div>
+                        <div class="ex-row"><b>Unbilled revenue</b> = recognized − invoiced</div>
+                        <div class="ex-row"><b>Remaining obligation</b> = booked − recognized</div>
+                        <div class="ex-eg">Example: Cascade Analytics booked $100K annual, invoiced upfront on Sep 1. By Nov 30 about 25% ($24.9K) is recognized, so deferred revenue has drawn down to $75.1K. If it had not been invoiced, the $24.9K would show as unbilled revenue instead.</div>
+                        <div class="ex-note">Recognition here is a ratable estimate (subscriptions straight-line, one-time at start, usage as billed). Revenue recognition of record stays in the ERP.</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Revenue position by account, as of {asOfLabel} <a class="rlink" data-report="FA Deferred Revenue by Account" onclick={openReport}>View report ↗</a></div>
+                    <div class="card-sub">Accounts with the largest deferred and unbilled balances. Click a row for the account.</div>
+                    <div class="table">
+                        <div class="tr th"><span class="c-acc">Account</span><span class="num">Booked</span><span class="num">Invoiced</span><span class="num">Recognized</span><span class="c-prog">% recognized</span><span class="num">Deferred</span><span class="num">Unbilled</span><span class="num">Remaining</span></div>
+                        <template for:each={revAccounts} for:item="r">
+                            <div key={r.accountId} class="tr click" data-id={r.accountId} data-label={r.name} onclick={openAccountFromRow}>
+                                <span class="c-acc strong">{r.name}</span><span class="num">{r.b}</span><span class="num">{r.i}</span><span class="num">{r.rc}</span>
+                                <span class="c-prog"><span class="ptrack"><span class="pbar pgreen" style={r.bar}></span></span><span class="muted">{r.pct}</span></span>
+                                <span class={r.dCls}>{r.d}</span><span class={r.uCls}>{r.u}</span><span class="num">{r.rm}</span>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+            <!-- ===================== BOOKINGS ===================== -->
+            <template lwc:if={is.bookings}>
+                <div class="cards">
+                    <template for:each={bookingCards} for:item="c">
+                        <div key={c.key} class="card kpi click" title={c.full} data-report={c.report} onclick={openReport}>
+                            <div class="kpi-head"><span class="kpi-label">{c.label}<span class="rmark">Report ↗</span></span><span class="kpi-sub">{c.sub}</span><span class="kpi-period"><lightning-icon icon-name="utility:date_input" size="xx-small" class="pi"></lightning-icon>{c.period}</span></div>
+                            <div class="kpi-body"><div><div class="kpi-value">{c.value}</div><template lwc:if={c.yoy}><div class={c.yoyCls}>{c.yoy}</div></template></div>
+                                <svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none"><path d={c.area} style={c.areaStyle}></path><path d={c.line} style={c.lineStyle} class="spark-line"></path></svg></div>
+                        </div>
+                    </template>
+                </div>
+                <div class="card">
+                    <div class="card-title">Bookings by order type <a class="rlink" data-report="FA Bookings by Order Action" onclick={openReport}>View report ↗</a></div><div class="card-sub">New business, amendments, renewals and reductions across the activated orders below · as of {todayLabel}</div>
+                    <div class="list"><template for:each={bookingTypeSplit} for:item="t"><div key={t.key} class="hrow"><span class="hlabel">{t.label}</span><div class="htrack"><div class="hbar" style={t.style}></div></div><span class="num">{t.amount}</span><span class="num muted">{t.count}</span></div></template></div>
+                </div>
+                <div class="card">
+                    <div class="card-head">
+                        <div><div class="card-title">Orders and billing progress <a class="rlink" data-report="FA Booked, Not Yet Invoiced" onclick={openReport}>View report ↗</a></div><div class="card-sub">Booked value vs invoiced, first invoice date and lag, as of {todayLabel}. Click a row for the account.</div></div>
+                        <div class="controls"><lightning-combobox name="bt" label="Order type" variant="label-hidden" options={typeOptions} value={bookingType} onchange={handleBookingType} class="pick"></lightning-combobox>
+                        <lightning-radio-group name="bf" label="Filter" variant="label-hidden" type="button" options={bookingFilterOptions} value={bookingFilter} onchange={handleBookingFilter}></lightning-radio-group><lightning-button-icon icon-name="utility:download" alternative-text="Download CSV" title="Download CSV" variant="border-filled" size="small" onclick={downloadBookings}></lightning-button-icon></div>
+                    </div>
+                    <template lwc:if={hasBookingRows}>
+                        <div class="table">
+                            <div class="tr th"><span class="c-doc">Order</span><span class="c-acc">Account</span><span class="c-d">Start</span><span class="c-type">Type</span><span class="num">Booked</span><span class="num">Invoiced</span><span class="c-prog">Progress</span><span class="c-d">First invoice</span><span class="c-s">Lag</span><span class="c-st">Status</span></div>
+                            <template for:each={bookingRows} for:item="b">
+                                <div key={b.recordId} class="tr click" data-id={b.accountId} data-label={b.sublabel} onclick={openAccountFromRow}>
+                                    <a class="c-doc" data-id={b.recordId} onclick={navigate}>{b.label}</a><span class="c-acc">{b.sublabel}</span><span class="c-d">{b.start}</span><span class="c-type"><span class="tpill" style={b.typeStyle}>{b.type}</span></span>
+                                    <span class="num">{b.booked}</span><span class="num">{b.billed}</span>
+                                    <span class="c-prog"><span class="ptrack"><span class="pbar" style={b.barStyle}></span></span><span class="muted">{b.pct}</span></span>
+                                    <span class="c-d">{b.first}</span><span class="c-s">{b.lag}</span><span class="c-st"><span class={b.pill}>{b.status}</span></span>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                    <template lwc:else><p class="empty">No orders in this view.</p></template>
+                </div>
+            </template>
+
+            <!-- ===================== BILLING & USAGE ===================== -->
+            <template lwc:if={is.billing}>
+                <div class="cards">
+                    <template for:each={billingCards} for:item="c">
+                        <div key={c.key} class="card kpi click" title={c.full} data-report={c.report} onclick={openReport}>
+                            <div class="kpi-head"><span class="kpi-label">{c.label}<span class="rmark">Report ↗</span></span><span class="kpi-sub">{c.sub}</span><span class="kpi-period"><lightning-icon icon-name="utility:date_input" size="xx-small" class="pi"></lightning-icon>{c.period}</span></div>
+                            <div class="kpi-body"><div><div class="kpi-value">{c.value}</div><template lwc:if={c.yoy}><div class={c.yoyCls}>{c.yoy}</div></template><div class={c.deltaCls}>{c.delta}</div></div>
+                                <svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none"><path d={c.area} style={c.areaStyle}></path><path d={c.line} style={c.lineStyle} class="spark-line"></path></svg></div>
+                        </div>
+                    </template>
+                </div>
+                <div class="grid-2-1">
+                    <div class="card">
+                        <div class="card-title">Billings by type <a class="rlink" data-report="FA Revenue by Product and Channel" onclick={openReport}>View report ↗</a></div><div class="card-sub">{stackSub}</div>
+                        <div class="legend"><template for:each={legend} for:item="l"><span key={l.key} class="leg"><i style={l.style}></i>{l.label}</span></template></div>
+                        <svg class="chart" viewBox={stack.viewBox}>
+                            <template for:each={stack.grid} for:item="g"><g key={g.key}><line x1="36" x2="560" y1={g.y} y2={g.y} class="gridline"></line><text x="0" y={g.y} class="axis">{g.label}</text></g></template>
+                            <template for:each={stack.bars} for:item="b">
+                                <g key={b.key}>
+                                    <template for:each={b.segs} for:item="s"><rect key={s.key} x={s.x} y={s.y} width={s.w} height={s.h} rx="3" style={s.style}><title>{s.title}</title></rect></template>
+                                    <text x={b.labelX} y={stack.labelY} class="axis mid">{b.label}</text><text x={b.labelX} y={b.totalY} class="val mid">{b.total}</text>
+                                </g>
+                            </template>
+                            <path d={stack.cashLine} class="cash-line"></path>
+                        </svg>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Usage and collections <a class="rlink" data-report="FA Usage vs Commitment" onclick={openReport}>View report ↗</a></div>
+                        <div class="rings">
+                            <template for:each={usageRings} for:item="r">
+                                <div key={r.key} class="ring click" data-report={r.report} onclick={openReport}><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" class="ring-bg"></circle><circle cx="42" cy="42" r="34" class="ring-fg" style={r.style} stroke-dasharray={r.dash} transform="rotate(-90 42 42)"></circle><text x="42" y="47" class="ring-pct">{r.pct}</text></svg><div class="ring-label">{r.label}</div><div class="ring-sub">{r.sub}</div></div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-head"><div><div class="card-title">Revenue at risk: {unbilledTotal} <a class="rlink" data-report="FA Unbilled: Pending Billing Schedules" onclick={openReport}>View report ↗</a></div><div class="card-sub">Schedules past their billing date and draft invoices awaiting posting · as of {todayLabel}</div></div></div>
+                    <div class="table">
+                        <template for:each={unbilledRows} for:item="r">
+                            <div key={r.uid} class="tr click" data-id={r.accountId} data-label={r.label} onclick={openAccountFromRow}>
+                                <span class="c-acc strong">{r.label}</span><a class="c-doc" data-id={r.recordId} onclick={navigate}>{r.sublabel}</a><span class="c-d">{r.date}</span><span class="num">{r.amount}</span><span class="c-st"><span class={r.pill}>{r.status}</span></span>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+            <!-- ===================== RECEIVABLES ===================== -->
+            <template lwc:if={is.receivables}>
+                <div class="cards">
+                    <template for:each={arCards} for:item="c">
+                        <div key={c.key} class="card kpi click" title={c.full} data-report={c.report} onclick={openReport}>
+                            <div class="kpi-head"><span class="kpi-label">{c.label}<span class="rmark">Report ↗</span></span><span class="kpi-sub">{c.sub}</span><span class="kpi-period"><lightning-icon icon-name="utility:date_input" size="xx-small" class="pi"></lightning-icon>{c.period}</span></div>
+                            <div class="kpi-body"><div><div class="kpi-value">{c.value}</div><template lwc:if={c.yoy}><div class={c.yoyCls}>{c.yoy}</div></template></div>
+                                <svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none"><path d={c.area} style={c.areaStyle}></path><path d={c.line} style={c.lineStyle} class="spark-line"></path></svg></div>
+                        </div>
+                    </template>
+                </div>
+                <div class="grid-1-2">
+                    <div class="card">
+                        <div class="card-head"><div><div class="card-title">AR aging as of {asOfLabel} <a class="rlink" data-report="FA AR Aging History (Month-End)" onclick={openReport}>By due date ↗</a><a class="rlink" data-report="FA AR Aging by Invoice Date (Month-End)" onclick={openReport}>By invoice date ↗</a></div><div class="card-sub">{agingBasisNote}. Point in time: invoices dated by then, less payments and credits effective by then. Click a bucket to see its invoices.</div></div><lightning-button-icon icon-name="utility:download" alternative-text="Download CSV" title="Download CSV" variant="border-filled" size="small" onclick={downloadAging}></lightning-button-icon></div>
+                        <lightning-radio-group name="ab" label="Aging basis" variant="label-hidden" type="button" options={agingBasisOptions} value={agingBasis} onchange={handleAgingBasis} class="basis"></lightning-radio-group>
+                        <div class="cols">
+                            <template for:each={agingRows} for:item="a">
+                                <div key={a.key} class={a.cls} data-key={a.key} onclick={pickBucket}>
+                                    <div class="col-val">{a.amount}</div><div class="col-bar" style={a.style}></div><div class="col-label">{a.label}</div><div class="muted small">{a.count} inv</div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">Invoices {agingBucket} <a class="rlink" data-report="FA Open AR by Partner" onclick={openReport}>View report ↗</a></div>
+                        <template lwc:if={hasAgingInvoices}>
+                            <div class="table">
+                                <template for:each={agingInvoices} for:item="r">
+                                    <div key={r.recordId} class="tr click" data-id={r.accountId} data-label={r.sublabel} onclick={openAccountFromRow}>
+                                        <a class="c-doc" data-id={r.recordId} onclick={navigate}>{r.label}</a><span class="c-acc">{r.sublabel}</span><span class="c-d">{r.when}</span><span class="num">{r.amount}</span><span class="c-s">{r.days}{agingDaysLabel}</span>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+                        <template lwc:else><p class="empty">Pick a bucket on the left.</p></template>
+                    </div>
+                </div>
+            </template>
+
+            <!-- ===================== CASH & PLANNING ===================== -->
+            <template lwc:if={is.cash}>
+                <div class="plan-bar">
+                    <lightning-combobox name="lb" label="Lookback" variant="label-hidden" options={lookbackOptions} value={lookback} onchange={handleLookback} class="pick"></lightning-combobox>
+                    <lightning-combobox name="fw" label="Projection" variant="label-hidden" options={forwardOptions} value={forward} onchange={handleForward} class="pick"></lightning-combobox>
+                    <lightning-input type="toggle" label="Include catch-up billing" checked={includeCatchUp} onchange={handleCatchUp} message-toggle-active="" message-toggle-inactive="" class="tog"></lightning-input>
+                    <span class="muted small">{goLiveNote}. Company-wide (plan and history are not split by channel).</span>
+                </div>
+                <div class="cards cards-5">
+                    <template for:each={cashCards} for:item="c">
+                        <div key={c.key} class="card kpi click" title={c.full} data-report={c.report} onclick={openReport}>
+                            <div class="kpi-head"><span class="kpi-label">{c.label}<span class="rmark">Report ↗</span></span><span class="kpi-sub">{c.sub}</span><span class="kpi-period"><lightning-icon icon-name="utility:date_input" size="xx-small" class="pi"></lightning-icon>{c.period}</span></div>
+                            <div class="kpi-body"><div><div class="kpi-value">{c.value}</div><template lwc:if={c.yoy}><div class={c.yoyCls}>{c.yoy}</div></template></div>
+                                <svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none"><path d={c.area} style={c.areaStyle}></path><path d={c.line} style={c.lineStyle} class="spark-line"></path></svg></div>
+                        </div>
+                    </template>
+                </div>
+                <div class="card">
+                    <div class="card-title">Cash flow: actual, projected and budget <a class="rlink" data-report="FA Cash Forecast (Next 6 Months)" onclick={openReport}>Forecast report ↗</a><a class="rlink" data-report="FA Cash: Actual vs Budget" onclick={openReport}>Actual vs budget ↗</a></div>
+                    <div class="card-sub">{cashChartSub}</div>
+                    <div class="legend"><span class="leg"><i class="sw-cash"></i>Cash collected (actual)</span><span class="leg"><i class="sw-fc"></i>Projected</span><template lwc:if={includeCatchUp}><span class="leg"><i class="sw-catch"></i>Catch-up billing ({catchUpTotal})</span></template><span class="leg"><i class="sw-budget"></i>Budget</span><span class="leg"><i class="sw-prior"></i>Same month last year</span></div>
+                    <svg class="chart" viewBox={cashChart.viewBox}>
+                        <template for:each={cashChart.grid} for:item="g"><g key={g.key}><line x1="44" x2="760" y1={g.y} y2={g.y} class="gridline"></line><text x="0" y={g.y} class="axis">{g.label}</text></g></template>
+                        <template lwc:if={cashChart.hasToday}><line x1={cashChart.todayX} x2={cashChart.todayX} y1="0" y2={cashChart.H} class="today-line"></line><text x={cashChart.todayLabelX} y="10" class="axis today-lbl">Today →</text></template>
+                        <template for:each={cashChart.bars} for:item="b">
+                            <g key={b.key}>
+                                <template for:each={b.segs} for:item="s"><rect key={s.key} x={s.x} y={s.y} width={s.w} height={s.h} rx="2" class={s.cls}><title>{s.title}</title></rect></template>
+                                <text x={b.cx} y={cashChart.labelY} class="axis mid">{b.label}</text><text x={b.cx} y={b.valY} class="val mid">{b.val}</text>
+                            </g>
+                        </template>
+                        <path d={cashChart.prior} class="prior-line"></path>
+                        <path d={cashChart.budget} class="budget-line"></path>
+                    </svg>
+                </div>
+                <div class="grid-2-1">
+                    <div class="card">
+                        <div class="card-head">
+                            <div><div class="card-title">{yoyYear} vs {yoyPriorYear} <a class="rlink" data-report="FA AR Month-End: Year over Year" onclick={openReport}>View report ↗</a></div><div class="card-sub">{yoySummary}</div></div>
+                            <lightning-combobox name="ym" label="Measure" variant="label-hidden" options={yoyMetricOptions} value={yoyMetric} onchange={handleYoyMetric} class="measure"></lightning-combobox>
+                        </div>
+                        <div class="legend"><span class="leg"><i class="sw-cur"></i>{yoyYear}</span><span class="leg"><i class="sw-prev"></i>{yoyPriorYear}</span></div>
+                        <svg class="chart" viewBox={yoyChart.viewBox}>
+                            <template for:each={yoyChart.grid} for:item="g"><g key={g.key}><line x1="44" x2="560" y1={g.y} y2={g.y} class="gridline"></line><text x="0" y={g.y} class="axis">{g.label}</text></g></template>
+                            <template lwc:if={yoyChart.hasGoLive}><line x1={yoyChart.goLiveX} x2={yoyChart.goLiveX} y1="0" y2={yoyChart.H} class="today-line"></line><text x={yoyChart.goLiveLabelX} y="10" class="axis today-lbl">Revenue Cloud go-live</text></template>
+                            <template for:each={yoyChart.labels} for:item="l"><text key={l.key} x={l.x} y={yoyChart.labelY} class="axis mid">{l.label}</text></template>
+                            <path d={yoyChart.prev} class="prev-line"></path>
+                            <path d={yoyChart.cur} class="cur-line"></path>
+                            <template for:each={yoyChart.dotsPrev} for:item="d"><circle key={d.key} cx={d.x} cy={d.y} r="3" class={d.cls}><title>{d.title}</title></circle></template>
+                            <template for:each={yoyChart.dotsCur} for:item="d"><circle key={d.key} cx={d.x} cy={d.y} r="3.5" class={d.cls}><title>{d.title}</title></circle></template>
+                        </svg>
+                    </div>
+                    <div class="card explain">
+                        <div class="card-title">How the projection works</div>
+                        <div class="ex-row"><b>Open AR</b> is expected on its due date (or today if past due) plus the average days late, weighted by collectability: current 98%, 1-30 days 95%, 31-60 85%, 61-90 70%, 90+ 40%.</div>
+                        <div class="ex-row"><b>Scheduled billing</b> steps each ready billing schedule forward by its term (monthly, quarterly, annual), paid after 30-day terms at 97%.</div>
+                        <div class="ex-row"><b>Usage</b> carries the trailing 3-month average forward.</div>
+                        <div class="ex-row"><b>Catch-up billing</b> is billing already past its date. It is off by default so a backlog does not swamp the run-rate.</div>
+                        <div class="ex-note">Budget is the plan loaded in Finance Monthly (editable). Each month-end the snapshot job stores actuals and the forecast made that day, so forecast accuracy can be reviewed later.</div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-head"><div class="card-title">Monthly plan <a class="rlink" data-report="FA Budget vs Actual (FY)" onclick={openReport}>Budget vs actual ↗</a></div><lightning-button-icon icon-name="utility:download" alternative-text="Download CSV" title="Download CSV" variant="border-filled" size="small" onclick={downloadPlan}></lightning-button-icon></div>
+                    <div class="card-sub">Actuals for past months, live month to date plus projection for this month, projection after that. Cash variance is against budget.</div>
+                    <div class="table plan">
+                        <div class="tr th"><span class="c-d">Month</span><span class="c-st">Source</span><span class="num">Billings</span><span class="num">Billings budget</span><span class="num">Cash</span><span class="num">Cash budget</span><span class="num">Variance</span><span class="num">Cash last year</span><span class="num">YoY</span><span class="num">AR month-end</span></div>
+                        <template for:each={planRows} for:item="r">
+                            <div key={r.key} class={r.rowCls}>
+                                <span class="c-d strong">{r.label}</span><span class="c-st"><span class={r.srcCls}>{r.src}</span></span>
+                                <span class="num">{r.bill}</span><span class="num muted">{r.billBud}</span><span class="num">{r.cash}</span><span class="num muted">{r.cashBud}</span>
+                                <span class={r.varCls}>{r.varTxt}</span><span class="num muted">{r.py}</span><span class={r.yoyCls}>{r.yoyTxt}</span><span class="num">{r.ar}</span>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+            <!-- ===================== CHANNEL ===================== -->
+            <template lwc:if={is.channel}>
+                <div class="grid-1-2">
+                    <div class="card">
+                        <div class="card-title">Channel mix <a class="rlink" data-report="FA Billings by Channel" onclick={openReport}>View report ↗</a></div><div class="card-sub">Posted billings to {todayLabel}</div>
+                        <div class="list">
+                            <template for:each={channelRows} for:item="r">
+                                <div key={r.uid} class="hrow"><span class="hlabel">{r.label}</span><div class="htrack"><div class="hbar" style={r.style}></div></div><span class="num">{r.amount}</span><span class="num muted">ARR {r.arr}</span></div>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="crumbs">
+                                <template for:each={crumbs} for:item="c">
+                                    <span key={c.key}><template lwc:if={c.last}><b>{c.label}</b></template><template lwc:else><a data-key={c.key} onclick={crumb}>{c.label}</a> ›</template></span>
+                                </template>
+                            </div>
+                            <lightning-combobox name="dm" label="Measure" variant="label-hidden" options={drillMetricOptions} value={drillMetric} onchange={handleDrillMetric} class="measure"></lightning-combobox>
+                        </div>
+                        <div class="card-sub">{drillHint}</div>
+                        <div class="list">
+                            <template for:each={drillBars} for:item="r">
+                                <div key={r.uid} class="hrow click" data-key={r.key} data-id={r.recordId} data-label={r.label} onclick={drillRow}>
+                                    <span class="hlabel">{r.label}<span class="muted small block">{r.sub}</span></span><div class="htrack"><div class="hbar" style={r.style}></div></div><span class="num">{r.amount}</span>
+                                    <lightning-icon icon-name="utility:chevronright" size="xx-small"></lightning-icon>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </template>
+
+            <!-- ===================== CLOSE & ERP ===================== -->
+            <template lwc:if={is.close}>
+                <div class="cards">
+                    <template for:each={closeCards} for:item="c">
+                        <div key={c.key} class="card kpi click" title={c.full} data-report={c.report} onclick={openReport}>
+                            <div class="kpi-head"><span class="kpi-label">{c.label}<span class="rmark">Report ↗</span></span><span class="kpi-sub">{c.sub}</span><span class="kpi-period"><lightning-icon icon-name="utility:date_input" size="xx-small" class="pi"></lightning-icon>{c.period}</span></div>
+                            <div class="kpi-body"><div><div class="kpi-value">{c.value}</div><template lwc:if={c.yoy}><div class={c.yoyCls}>{c.yoy}</div></template></div>
+                                <svg class="spark" viewBox="0 0 120 36" preserveAspectRatio="none"><path d={c.area} style={c.areaStyle}></path><path d={c.line} style={c.lineStyle} class="spark-line"></path></svg></div>
+                        </div>
+                    </template>
+                </div>
+                <div class="grid-2-1">
+                    <div class="card">
+                        <div class="card-title">ERP exceptions <a class="rlink" data-report="FA ERP Sync Exceptions" onclick={openReport}>View report ↗</a></div><div class="card-sub">Documents where Revenue Cloud and NetSuite disagree · open as of {todayLabel}</div>
+                        <div class="table">
+                            <template for:each={erpExceptionRows} for:item="r">
+                                <div key={r.uid} class="exc">
+                                    <div class="exc-top">
+                                        <a class="strong" data-id={r.recordId} onclick={navigate}>{r.label}</a>
+                                        <span class="pill pill-bad">{r.status}</span>
+                                        <span class="spacer"></span>
+                                        <span class="num">{r.amount}</span><span class="num bad">{r.variance}</span>
+                                    </div>
+                                    <div class="exc-sub">{r.sublabel}</div>
+                                    <div class="exc-memo">{r.key}</div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="rings single">
+                            <template for:each={closeRings} for:item="r">
+                                <div key={r.key} class="ring click" data-report={r.report} onclick={openReport}><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="34" class="ring-bg"></circle><circle cx="42" cy="42" r="34" class="ring-fg" style={r.style} stroke-dasharray={r.dash} transform="rotate(-90 42 42)"></circle><text x="42" y="47" class="ring-pct">{r.pct}</text></svg><div class="ring-label">{r.label}</div><div class="ring-sub">{r.sub}</div></div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-title">Invoiced AR by period: Revenue Cloud vs NetSuite <a class="rlink" data-report="FA GL Reconciliation: Salesforce vs ERP" onclick={openReport}>View report ↗</a></div><div class="card-sub">By GL posting period, through {todayLabel}</div>
+                    <div class="table">
+                        <div class="tr th"><span class="c-acc">Period</span><span class="num">Revenue Cloud</span><span class="num">NetSuite</span><span class="num">Difference</span></div>
+                        <template for:each={erpPeriodRows} for:item="r">
+                            <div key={r.key} class="tr"><span class="c-acc strong">{r.label}</span><span class="num">{r.sf}</span><span class="num">{r.erp}</span><span class={r.cls}>{r.diff}</span></div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+            <!-- ===================== REPORTS ===================== -->
+            <template lwc:if={is.reports}>
+                <div class="card-title">Dashboards</div>
+                <div class="tiles">
+                    <template for:each={dashLinks} for:item="l">
+                        <div key={l.recordId} class="card tile" data-id={l.recordId} onclick={navigate}>
+                            <lightning-icon icon-name="standard:dashboard" size="small"></lightning-icon>
+                            <div><div class="strong">{l.label}</div><div class="muted small">{l.sublabel}</div></div>
+                        </div>
+                    </template>
+                </div>
+                <div class="card-title mt">Report folders</div>
+                <div class="tiles">
+                    <template for:each={folderLinks} for:item="l">
+                        <div key={l.recordId} class="card tile" data-id={l.recordId} onclick={navigate}>
+                            <lightning-icon icon-name="standard:report" size="small"></lightning-icon>
+                            <div><div class="strong">{l.label}</div><div class="muted small">{l.countLabel}</div></div>
+                        </div>
+                    </template>
+                </div>
+            </template>
+        </main>
+
+        <!-- account drawer -->
+        <template lwc:if={drawerOpen}>
+            <div class="scrim" onclick={closeDrawer}></div>
+            <section class="drawer">
+                <div class="drawer-head"><span class="strong">{drawerLabel}</span><lightning-button-icon icon-name="utility:close" alternative-text="Close" variant="bare" onclick={closeDrawer}></lightning-button-icon></div>
+                <template lwc:if={hasCreditCheck}>
+                    <div class="cc">
+                        <div class="card-title">Changes and credits</div>
+                        <div class="card-sub">Every reduction on this account, and whether it becomes a credit. A credit only happens when the period was already invoiced.</div>
+                        <template for:each={creditCheckRows} for:item="c">
+                            <div key={c.recordId} class={c.cls}>
+                                <div class="cc-top"><span class="strong">{c.label}</span><span class="muted small">{c.sublabel} · {c.po}</span><span class="num">{c.amount}</span><span class={c.pill}>{c.status}</span></div>
+                                <div class="small">{c.type}</div>
+                            </div>
+                        </template>
+                        <template lwc:if={hasNextInvoice}>
+                            <div class="cc-next">
+                                <div class="strong">Next invoice, {nextInvoiceDate}: nets the reduction, no credit memo</div>
+                                <template for:each={nextInvoiceLines} for:item="n">
+                                    <div key={n.label} class="cc-line"><span>{n.label}</span><span class={n.cls}>{n.amount}</span></div>
+                                </template>
+                                <div class="cc-line cc-total"><span>Invoice total</span><span>{nextInvoiceTotal}</span></div>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+                <c-ad-account-billing-summary record-id={drawerAccountId}></c-ad-account-billing-summary>
+            </section>
+        </template>
+    </div>
+</template>

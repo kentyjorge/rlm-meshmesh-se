@@ -1,0 +1,159 @@
+"""RC-65 Negotiation Rounds: Round 1 quote -> deep clone -> Round 2 (deeper discount) -> sync winner.
+
+Standard platform calls only:
+  Round 1   Opportunity + Place Sales Transaction (quote + lines with a line Discount)
+  Round N   POST /connect/rev/sales-transaction/actions/clone  {salesTransactionId, recordIds:[quoteId]}
+            -> rename "<deal> - Round N", restore header fields the clone blanks (Description,
+               ExpirationDate), set the new discount through Place Sales Transaction (PATCH, priced)
+  Winner    POST /actions/standard/syncQuoteOpportunity {quoteId}  (never write SyncedQuoteId)
+
+  python3 negotiation_rounds.py --org <alias> --account "Acme" --skus QB-API,QB-FLO-STRT \
+      --discounts 5,15 [--deal-name "Acme Platform Expansion"]
+
+Adapted from the quote negotiation rounds guidance in Salesforce Revenue Cloud Base Foundations
+(Apache 2.0); reuses RC-67's helpers (build_history.py must sit next to this file).
+"""
+import argparse, datetime as dt, json, os, subprocess, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_history import apex, rest, query, poll, resolve, StepError, QUOTE_READY  # noqa: E402
+
+CLONE_BUSY = ("Clone", "Saving", "InProgress", "Pending")
+
+
+def settle(org, qid, what):
+    def fn():
+        s = query(org, f"SELECT CalculationStatus FROM Quote WHERE Id = '{qid}'")[0]["CalculationStatus"]
+        if s and "Failed" in s:
+            raise StepError(f"{what}: {s}")
+        return (s in QUOTE_READY, s)
+    return poll(fn, what, 300, 5)
+
+
+def place_round1(org, ids, args, start, end, desc, expires, discount):
+    recs = [{"referenceId": "refQuote", "record": {
+        "attributes": {"type": "Quote", "method": "POST"}, "Name": f"{args.deal_name} - Round 1",
+        "QuoteAccountId": ids["ACCOUNT"], "OpportunityId": ids["OPP"], "Pricebook2Id": ids["PRICEBOOK"],
+        "CurrencyIsoCode": ids["CURRENCY"], "Status": "Draft", "StartDate": start,
+        "Description": desc, "ExpirationDate": expires}}]
+    for i, _ in enumerate(args.skus.split(",")):
+        recs.append({"referenceId": f"refLine{i}", "record": {
+            "attributes": {"type": "QuoteLineItem", "method": "POST"}, "QuoteId": "@{refQuote.id}",
+            "Product2Id": ids[f"SKU{i}_PRODUCT"], "PricebookEntryId": ids[f"SKU{i}_PBE"],
+            "UnitPrice": float(ids[f"SKU{i}_PRICE"]), "Quantity": args.quantity, "StartDate": start,
+            "EndDate": end, "PeriodBoundary": "Anniversary", "BillingTreatmentId": ids["TREATMENT"],
+            "BillingFrequency": "Annual", "Discount": discount}})
+    resp = rest(org, "/connect/rev/sales-transaction/actions/place", "POST", {
+        "pricingPref": "System", "configurationPref": {"configurationMethod": "Skip", "configurationOptions": {
+            "validateProductCatalog": False, "validateAmendRenewCancel": False,
+            "executeConfigurationRules": False, "addDefaultConfiguration": False}},
+        "graph": {"graphId": "rc65r1", "records": recs}})
+    if isinstance(resp, dict) and (resp.get("errorResponse") or resp.get("isSuccess") is False):
+        raise StepError(f"round 1 place: {json.dumps(resp)[:400]}")
+    return query(org, f"SELECT Id FROM Quote WHERE OpportunityId = '{ids['OPP']}' ORDER BY CreatedDate DESC LIMIT 1")[0]["Id"]
+
+
+def align_attributes(org, src, dst):
+    """A clone is rebuilt from the context definition: a line with NO attribute row can come back
+    WITH a default one (validated: QB-API gained Type=Flex, which re-priced the line through
+    attribute-based pricing). Remove attribute rows the source line didn't have; report value
+    differences on rows both have."""
+    def attrs(qid):
+        out = {}
+        for r in query(org, "SELECT Id, QuoteLineItem.Product2Id, AttributeDefinitionId, AttributeValue "
+                            f"FROM QuoteLineItemAttribute WHERE QuoteLineItem.QuoteId = '{qid}'"):
+            out[(r["QuoteLineItem"]["Product2Id"], r["AttributeDefinitionId"])] = r
+        return out
+    s, d = attrs(src), attrs(dst)
+    for key, row in d.items():
+        if key not in s:
+            subprocess.run(["sf", "data", "delete", "record", "-o", org, "-s", "QuoteLineItemAttribute",
+                            "-i", row["Id"], "--json"], capture_output=True, text=True)
+            print(f"    removed clone-added attribute {row['AttributeValue']!r} on product {key[0]}")
+        elif s[key]["AttributeValue"] != row["AttributeValue"]:
+            print(f"    WARNING attribute differs on product {key[0]}: {s[key]['AttributeValue']!r} -> {row['AttributeValue']!r}")
+
+
+def clone_round(org, src, n, deal, desc, expires, discount):
+    opp = query(org, f"SELECT OpportunityId FROM Quote WHERE Id = '{src}'")[0]["OpportunityId"]
+    before = {r["Id"] for r in query(org, f"SELECT Id FROM Quote WHERE OpportunityId = '{opp}'")}
+    resp = rest(org, "/connect/rev/sales-transaction/actions/clone", "POST",
+                {"salesTransactionId": src, "recordIds": [src]})
+    if isinstance(resp, list) and resp and resp[0].get("errorCode"):
+        raise StepError(f"clone: {resp[0].get('message')}")
+
+    def fn():
+        rows = [r for r in query(org, f"SELECT Id, Name FROM Quote WHERE OpportunityId = '{opp}'")
+                if r["Id"] not in before]
+        return (bool(rows), rows[0] if rows else None)
+    new = poll(fn, "cloned quote", 300, 5)
+    settle(org, new["Id"], "clone settle")
+    align_attributes(org, src, new["Id"])
+    lines = query(org, f"SELECT Id FROM QuoteLineItem WHERE QuoteId = '{new['Id']}'")
+    recs = [{"referenceId": "refQuote", "record": {"attributes": {"type": "Quote", "method": "PATCH", "id": new["Id"]},
+             "Name": f"{deal} - Round {n}", "Description": desc, "ExpirationDate": expires}}]
+    for i, ln in enumerate(lines):
+        recs.append({"referenceId": f"refL{i}", "record": {
+            "attributes": {"type": "QuoteLineItem", "method": "PATCH", "id": ln["Id"]}, "Discount": discount}})
+    resp = rest(org, "/connect/rev/sales-transaction/actions/place", "POST", {
+        "pricingPref": "Force", "configurationPref": {"configurationMethod": "Skip"},
+        "graph": {"graphId": f"rc65r{n}", "records": recs}})
+    if isinstance(resp, dict) and (resp.get("errorResponse") or resp.get("isSuccess") is False):
+        raise StepError(f"round {n} update: {json.dumps(resp)[:400]}")
+    settle(org, new["Id"], f"round {n} reprice")
+    return new["Id"], new["Name"]
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--org", required=True)
+    ap.add_argument("--account", required=True)
+    ap.add_argument("--skus", required=True)
+    ap.add_argument("--discounts", default="5,15", help="discount %% per round, comma separated")
+    ap.add_argument("--quantity", type=int, default=1)
+    ap.add_argument("--deal-name", default=None)
+    ap.add_argument("--manifest", default="rc65-manifest.json")
+    ap.add_argument("--round1", help="resume: existing Round 1 quote id (skips creating it)")
+    a = ap.parse_args()
+    a.deal_name = a.deal_name or f"{a.account} Expansion"
+    today = dt.date.today()
+    start = today + dt.timedelta(days=14)
+    end = start.replace(year=start.year + 1) - dt.timedelta(days=1)
+    expires = str(today + dt.timedelta(days=30))
+    discounts = [float(x) for x in a.discounts.split(",")]
+    item = {"account": a.account, "skus": a.skus.split(","), "selling_model": "Term Annual", "label": "negotiation"}
+    desc = "Proposal for the customer, valid 30 days"
+    if a.round1:
+        q1 = a.round1
+        ids = {"OPP": query(a.org, f"SELECT OpportunityId FROM Quote WHERE Id = '{q1}'")[0]["OpportunityId"]}
+    else:
+        ids = resolve(a.org, item, str(start), str(end))
+        apex(a.org, f"Opportunity o = [SELECT Id FROM Opportunity WHERE Id = '{ids['OPP']}']; "
+                    f"o.Name = 'RC-65 {a.deal_name}'; update o;")
+        q1 = place_round1(a.org, ids, a, str(start), str(end), desc, expires, discounts[0])
+    out = {"org": a.org, "opportunity": ids["OPP"], "rounds": []}
+    settle(a.org, q1, "round 1 pricing")
+    rounds = [q1]
+    for n, d in enumerate(discounts[1:], start=2):
+        qn, _ = clone_round(a.org, rounds[-1], n, a.deal_name, desc, expires, d)
+        rounds.append(qn)
+    for n, qid in enumerate(rounds, start=1):
+        r = query(a.org, f"SELECT Name, Status, GrandTotal, Description, ExpirationDate FROM Quote WHERE Id = '{qid}'")[0]
+        disc = query(a.org, f"SELECT Discount FROM QuoteLineItem WHERE QuoteId = '{qid}' LIMIT 1")[0]["Discount"]
+        out["rounds"].append({"round": n, "quote": qid, "name": r["Name"], "total": r["GrandTotal"],
+                              "discount": disc, "description": r["Description"], "expires": r["ExpirationDate"]})
+        print(f"  Round {n}: {r['Name']}  discount {disc}%  total {r['GrandTotal']}")
+    # sync the winning (last) round
+    winner = rounds[-1]
+    resp = rest(a.org, "/actions/standard/syncQuoteOpportunity", "POST", {"inputs": [{"quoteId": winner}]})
+    if isinstance(resp, list) and resp and resp[0].get("isSuccess") is False:
+        raise StepError(f"sync: {resp[0].get('errors')}")
+    time.sleep(15)
+    opp = query(a.org, f"SELECT SyncedQuoteId, Amount, (SELECT Id FROM OpportunityLineItems) FROM Opportunity WHERE Id = '{ids['OPP']}'")[0]
+    out["synced_quote"] = opp["SyncedQuoteId"]
+    out["opportunity_amount"] = opp["Amount"]
+    print(f"  Synced: {opp['SyncedQuoteId'] == winner}  opportunity amount {opp['Amount']}")
+    json.dump(out, open(a.manifest, "w"), indent=1)
+
+
+if __name__ == "__main__":
+    main()

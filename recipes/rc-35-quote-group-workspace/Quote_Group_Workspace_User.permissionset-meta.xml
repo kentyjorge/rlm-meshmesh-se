@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Quote Group Workspace User</label>
+    <description>Access to the Quote Group Workspace, its Apex, objects, and session page.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <classAccesses><apexClass>QuoteGroupWorkspaceController</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>RLM_CustomPlpController</apexClass><enabled>true</enabled></classAccesses>
+    <fieldPermissions><editable>true</editable><field>Linked_Record__c.Account__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>Group_Link__c.Quote_Id__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>Group_Link__c.Quote_Line_Group_Id__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>Group_Link__c.Link_Key__c</field><readable>true</readable></fieldPermissions>
+    <fieldPermissions><editable>true</editable><field>Group_Link__c.Linked_Record__c</field><readable>true</readable></fieldPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Linked_Record__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>true</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>Group_Link__c</object><viewAllRecords>false</viewAllRecords></objectPermissions>
+    <pageAccesses><apexPage>RLM_SessionId</apexPage><enabled>true</enabled></pageAccesses>
+</PermissionSet>

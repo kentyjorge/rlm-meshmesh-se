@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>RLM_Create_Renewal_Quote_from_Opp</members>
+        <members>RLM_Asset_Default_Renewal_Term</members>
+        <name>Flow</name>
+    </types>
+    <types>
+        <members>Opportunity.Renewal_Quote</members>
+        <name>QuickAction</name>
+    </types>
+    <version>65.0</version>
+</Package>

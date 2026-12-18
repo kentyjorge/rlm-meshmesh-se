@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ClauseCatgConfiguration xmlns="http://soap.sforce.com/2006/04/metadata">
+    <masterLabel>Commercial Terms</masterLabel>
+    <usageType>ContractClauseCategory</usageType>
+    <description>Standard commercial, security, services and legal terms for quotes.</description>
+</ClauseCatgConfiguration>

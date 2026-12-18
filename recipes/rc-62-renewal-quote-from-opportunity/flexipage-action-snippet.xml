@@ -1,0 +1,13 @@
+<!-- Add inside the Opportunity record page's highlights-panel component:
+     <componentInstanceProperties><name>actionNames</name><valueList> ... </valueList>
+     Shown only when the opportunity is not New Business (renewal / existing-business opps). -->
+<valueListItems>
+    <value>Opportunity.Renewal_Quote</value>
+    <visibilityRule>
+        <criteria>
+            <leftValue>{!Record.Type}</leftValue>
+            <operator>NE</operator>
+            <rightValue>New Business</rightValue>
+        </criteria>
+    </visibilityRule>
+</valueListItems>

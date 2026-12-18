@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Guided Quote: QuantumBit guided selling. Creates an RCA quote with initial products.</description>
+    <flowDefinition>QB_Guided_Quote</flowDefinition>
+    <label>Guided Quote</label>
+    <optionsCreateFeedItem>false</optionsCreateFeedItem>
+    <type>Flow</type>
+</QuickAction>

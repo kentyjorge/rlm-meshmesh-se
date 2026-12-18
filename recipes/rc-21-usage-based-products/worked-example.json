@@ -1,0 +1,63 @@
+{
+  "_note": "Exact values from the source demo (managed print). Use as defaults or as a model when filling the recipe placeholders. Record Ids are intentionally omitted.",
+  "unitOfMeasureClass": { "Name": "Quantity", "Code": "QTY01", "Type": "Usage", "Description": "Discrete counts (meters)." },
+  "unitsOfMeasure": [
+    { "Name": "Count", "UnitCode": "COUNT", "ConversionFactor": 1, "Sequence": 1, "isBase": true },
+    { "Name": "Thousand", "UnitCode": "THOU", "ConversionFactor": 1000, "Sequence": 2 }
+  ],
+  "usageDefinitionProduct": {
+    "Name": "Black & White Copy Usage Definition",
+    "StockKeepingUnit": "VEI-BW-BLNG",
+    "ConfigureDuringSale": "NotAllowed",
+    "IsSoldOnlyWithOtherProds": true,
+    "inCatalog": false,
+    "hasPriceBookEntry": false
+  },
+  "usageResource": {
+    "Name": "Black & White Copies",
+    "Code": "VEI-UR-BW-COPY",
+    "Category": "Usage",
+    "Description": "Black-and-white copy count. Rate on monthly total."
+  },
+  "planProduct": {
+    "Name": "Black & White Cost-Per-Copy Plan",
+    "StockKeepingUnit": "VEI-CPC-BW",
+    "Family": "Usage Plans",
+    "UsageModelType": "Anchor",
+    "IsAssetizable": true,
+    "sellingModel": "Term Monthly (TermDefined, 1 Month)",
+    "monthlyFee": 30,
+    "catalogCategory": "Managed Print Services",
+    "soldInsideBundle": "TASKalfa Print Bundle (default component, not quantity-editable)"
+  },
+  "productUsageResource": { "Status": "Active", "EffectiveStartDate": "2026-01-01" },
+  "policies": {
+    "ratingFrequency": { "Name": "Monthly Rating Frequency", "RatingPeriod": "Monthly" },
+    "aggregation": { "Name": "Monthly Total", "Code": "monthlytotal", "UsageAccumulationMethod": "Sum", "UsageAccumulationPeriod": "Monthly" },
+    "overage": { "Name": "Default Usage Overage Policy", "OverageChargeable": "Yes" }
+  },
+  "grant": {
+    "Type": "Grant",
+    "Quantity": 4000,
+    "unit": "Count",
+    "ValidityPeriodTerm": 1,
+    "ValidityPeriodUnit": "Month",
+    "DrawdownOrder": "GrantedFirst",
+    "renewalPolicy": { "Name": "Black & White Copy Refresh Policy", "Code": "bwcrp", "IsRenewalAllowed": true, "RenewalFrequency": 1, "RenewalFrequencyUnit": "Month" },
+    "rolloverPolicy": { "Name": "Black & White Roll Over policy", "Code": "bwrop", "IsRolloverAllowed": true }
+  },
+  "rates": {
+    "currencyUnit": "USD",
+    "base": { "rateCard": "Base Rate Card", "Rate": 0.008, "RateNegotiation": "Negotiable" },
+    "tiers": {
+      "rateCard": "Tier Rate Card",
+      "AdjustmentType": "Override",
+      "bands": [
+        { "LowerBound": 1, "UpperBound": 2000, "AdjustmentValue": 0.008 },
+        { "LowerBound": 2001, "UpperBound": 5000, "AdjustmentValue": 0.010 },
+        { "LowerBound": 5001, "UpperBound": 10000, "AdjustmentValue": 0.012 }
+      ]
+    }
+  },
+  "verifiedResult": { "quoteLinesWithRateCardEntries": 32, "assetsWithRateCardEntries": 16 }
+}

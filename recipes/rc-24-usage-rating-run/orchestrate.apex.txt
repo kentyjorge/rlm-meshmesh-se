@@ -1,0 +1,5 @@
+// RC-24 · Start the QuantumBit usage orchestration (aggregate -> rate -> liable summary).
+// Run, wait about 2 minutes, then check progress with the read-back queries in recipe.md.
+// Repeat once only if usage journals are still Pending.
+String status = RLM_UsageOrchestrationController.startOrchestration('RLM_OrchestrateUsageManagement');
+System.debug('ORCH: ' + status);

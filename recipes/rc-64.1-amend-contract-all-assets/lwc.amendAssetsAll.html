@@ -1,0 +1,54 @@
+<template>
+    <lightning-quick-action-panel header={title}>
+        <template lwc:if={loading}>
+            <div class="spinner-box">
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </div>
+        </template>
+
+        <template lwc:if={ready}>
+            <div class="slds-p-around_x-small">
+                <p class="slds-text-title_bold">{ctx.accountName}</p>
+                <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_small">{contractDates}</p>
+
+                <template lwc:if={blockedReason}>
+                    <div class="slds-notify slds-notify_alert slds-alert_warning" role="alert">
+                        <span class="slds-assistive-text">Warning</span>
+                        <h2>{blockedReason}</h2>
+                    </div>
+                </template>
+                <template lwc:else>
+                    <p class="slds-text-body_regular">{assetSummary}</p>
+                    <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_medium">{productSummary}</p>
+                    <lightning-input
+                        type="date"
+                        label="Amendment start date"
+                        value={amendDate}
+                        min={ctx.minDate}
+                        max={ctx.maxDate}
+                        required
+                        onchange={handleDate}
+                    ></lightning-input>
+                    <p class="slds-text-body_small slds-text-color_weak slds-m-top_xx-small">
+                        Allowed: {ctx.minDate} to {ctx.maxDate}
+                    </p>
+                </template>
+            </div>
+        </template>
+
+        <template lwc:if={error}>
+            <div class="slds-notify slds-notify_alert slds-alert_error slds-m-top_small" role="alert">
+                <span class="slds-assistive-text">Error</span>
+                <h2>{error}</h2>
+            </div>
+        </template>
+
+        <div slot="footer">
+            <lightning-button label="Cancel" onclick={handleCancel} class="slds-m-right_x-small"></lightning-button>
+            <lightning-button variant="brand" label="Create Amendment" onclick={handleCreate} disabled={createDisabled}></lightning-button>
+            <template lwc:if={working}>
+                <lightning-spinner alternative-text="Creating amendment" size="small"></lightning-spinner>
+            </template>
+        </div>
+    </lightning-quick-action-panel>
+</template>

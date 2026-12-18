@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DocumentTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <documentGenerationMechanism>ServerSide</documentGenerationMechanism>
+    <extractOmniDataTransformName>QBCustomerQuoteExtract</extractOmniDataTransformName>
+    <fileExtension>docx</fileExtension>
+    <hasBatchableSection>false</hasBatchableSection>
+    <isActive>true</isActive>
+    <isSectionProcessed>false</isSectionProcessed>
+    <mapperOmniDataTransformName>QBCustomerQuoteTransform</mapperOmniDataTransformName>
+    <name>QB_Customer_Quote</name>
+    <shouldDisplayUnmappedToken>false</shouldDisplayUnmappedToken>
+    <shouldExtractEmbeddedTmplToken>false</shouldExtractEmbeddedTmplToken>
+    <status>Active</status>
+    <tokenList>QuoteNumber,ExpDate,GrandTotal,AccountName,BillingStreet,BillingCity,BillingState,BillingPostalCode,BillingCountry,ShippingStreet,ShippingCity,ShippingState,ShippingPostalCode,ShippingCountry,CreatedDate,IF_Partner:PartnerName,IF_Partner:PartnerType,IF_has_discount:QDiscount,IF_has_discount:GrandTotal,IF_no_discount:GrandTotal,IF_HasGroups:Group:GroupName,IF_HasGroups:Group:GroupStart,IF_HasGroups:Group:GroupTotal,IF_HasGroups:Group:Line:IF_Parent:ProductName,IF_HasGroups:Group:Line:IF_Parent:Quantity,IF_HasGroups:Group:Line:IF_Parent:ListPrice,IF_HasGroups:Group:Line:IF_Parent:Discount,IF_HasGroups:Group:Line:IF_Parent:NetUnitPrice,IF_HasGroups:Group:Line:IF_Parent:NetTotalPrice,IF_HasGroups:Group:Line:CQL:ProductName,IF_HasGroups:Group:Line:CQL:Quantity,IF_HasGroups:Group:Line:CQL:ListPrice,IF_HasGroups:Group:Line:CQL:Discount,IF_HasGroups:Group:Line:CQL:NetUnitPrice,IF_HasGroups:Group:Line:CQL:NetTotalPrice,IF_no_Groups:FlatLine:IF_Parent:ProductName,IF_no_Groups:FlatLine:IF_Parent:Quantity,IF_no_Groups:FlatLine:IF_Parent:ListPrice,IF_no_Groups:FlatLine:IF_Parent:Discount,IF_no_Groups:FlatLine:IF_Parent:NetUnitPrice,IF_no_Groups:FlatLine:IF_Parent:NetTotalPrice,IF_no_Groups:FlatLine:fCQL:ProductName,IF_no_Groups:FlatLine:fCQL:Quantity,IF_no_Groups:FlatLine:fCQL:ListPrice,IF_no_Groups:FlatLine:fCQL:Discount,IF_no_Groups:FlatLine:fCQL:NetUnitPrice,IF_no_Groups:FlatLine:fCQL:NetTotalPrice,Subtotal,Clause:ClauseName,Clause:ClauseContent</tokenList>
+    <tokenMappingMethodType>OmniDataTransform</tokenMappingMethodType>
+    <tokenMappingType>JSON</tokenMappingType>
+    <type>MicrosoftWord</type>
+    <uniqueName>QB_Customer_Quote_2</uniqueName>
+    <usageType>Revenue_Lifecycle_Management</usageType>
+    <versionNumber>2</versionNumber>
+</DocumentTemplate>

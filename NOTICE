@@ -1,0 +1,16 @@
+mesh-mesh-rev: Revenue Cloud demo recipes
+
+This library includes guidance adapted from:
+
+  Salesforce Revenue Cloud Base Foundations
+  https://github.com/bgaldino/rlm-base-dev
+  Copyright (c) 2026 Salesforce, Inc.
+  Licensed under the Apache License, Version 2.0
+  (http://www.apache.org/licenses/LICENSE-2.0)
+
+Adapted material is paraphrased, not copied. It includes platform behaviour and verification
+steps for asset lifecycle changes, ramped quotes, decision tables, the transaction line
+editor, constraint models, pricing procedures, document generation and advanced approvals.
+It also includes the QuantumBit catalog and load-order facts in the knowledge docs RC-K13
+to RC-K16. Each recipe that uses this material carries a "Source:" line that names the upstream
+area and the reviewed commit. The last reviewed commit is recorded in upstream/rlm-base-dev.json.

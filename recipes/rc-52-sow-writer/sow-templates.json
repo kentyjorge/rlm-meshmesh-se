@@ -1,0 +1,347 @@
+{
+ "records": [
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp0"
+   },
+   "Name": "Scope",
+   "Template_Set__c": "Field",
+   "Default_Section__c": false,
+   "Sort_Order__c": 1,
+   "Active__c": false,
+   "Body__c": "<h2>Scope</h2><p>This statement of work covers the products and services on this quote.</p><ul><li>Deliver the licensed products listed on the quote.</li><li>Provide implementation support for the initial rollout.</li></ul>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp1"
+   },
+   "Name": "Scope of Work",
+   "Template_Set__c": "Field",
+   "Default_Section__c": true,
+   "Sort_Order__c": 1,
+   "Active__c": true,
+   "Body__c": "<h1>Scope of Work</h1><p>Commercial Surveillance System — [Project Name]</p><p>Prepared for: [Customer Name] | Prepared by: [Company Name] | Date: [Quote Date]</p><h2>Project Overview</h2><p>[Company Name] is pleased to present this proposal for the design, supply, and installation of a commercial surveillance system at [Site Name / Address]. This scope of work outlines the equipment, labor, and responsibilities associated with the proposed solution.</p><p>The Provider will furnish and install all equipment identified in this proposal, perform all associated installation and programming labor, and coordinate with the customer and any identified subcontractors to deliver a fully operational system. All work will be performed in accordance with applicable industry standards, manufacturer requirements, and site-specific conditions agreed upon prior to project commencement.</p>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp2"
+   },
+   "Name": "Inclusions",
+   "Template_Set__c": "Field",
+   "Default_Section__c": true,
+   "Sort_Order__c": 2,
+   "Active__c": true,
+   "Body__c": "<h2>Inclusions</h2><p>This proposal includes equipment supply, installation labor, programming and commissioning, and project management as detailed in the line items above. All responsibilities assigned to the Provider in the Project Responsibilities section are included within this scope.</p>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp3"
+   },
+   "Name": "Exclusions",
+   "Template_Set__c": "Field",
+   "Default_Section__c": true,
+   "Sort_Order__c": 3,
+   "Active__c": true,
+   "Body__c": "<h2>Exclusions</h2><p>This proposal does not include work assigned to the customer, subcontractors, or third parties as identified in the Project Responsibilities section. Any work outside the defined scope will be subject to a separate change order.</p>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp4"
+   },
+   "Name": "Assumptions",
+   "Template_Set__c": "Field",
+   "Default_Section__c": true,
+   "Sort_Order__c": 4,
+   "Active__c": true,
+   "Body__c": "<h2>Assumptions</h2><p>This proposal is based on standard installation conditions. Conditions that may affect labor or material requirements — including but not limited to existing infrastructure, site access, ceiling height, or structural obstructions — will be reviewed prior to project kickoff and addressed via change order if applicable.</p>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp5"
+   },
+   "Name": "Standard Surveillance Installation",
+   "Template_Set__c": "Field",
+   "Default_Section__c": false,
+   "Use_For__c": "typical exterior/interior camera deployments",
+   "Sort_Order__c": 10,
+   "Active__c": true,
+   "Body__c": "<h2>Standard Surveillance Installation</h2><p>The Provider shall furnish and install all surveillance cameras, mounting hardware, and associated cabling as specified in this proposal. All cameras will be positioned to provide coverage of the areas identified during the pre-installation site walk. The Provider will configure each camera within the Video Management System (VMS), verify field of view, focus, and image quality, and confirm recording is functional prior to project closeout.</p>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp6"
+   },
+   "Name": "Headend / Infrastructure Build",
+   "Template_Set__c": "Field",
+   "Default_Section__c": false,
+   "Use_For__c": "quotes that include NVR, switching, and rack equipment",
+   "Sort_Order__c": 11,
+   "Active__c": true,
+   "Body__c": "<h2>Headend / Infrastructure Build</h2><p>The Provider shall supply, rack, and cable all headend equipment including the Network Video Recorder, PoE network switch, UPS, and server enclosure. All equipment will be installed in accordance with manufacturer specifications and industry best practices. The Provider will perform all necessary network configuration to integrate headend components with the customer&#39;s existing LAN/WAN infrastructure as identified in the Project Responsibilities section.</p>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp7"
+   },
+   "Name": "Cabling and Pathway",
+   "Template_Set__c": "Field",
+   "Default_Section__c": false,
+   "Use_For__c": "quotes where the Provider is responsible for cabling",
+   "Sort_Order__c": 12,
+   "Active__c": true,
+   "Body__c": "<h2>Cabling and Pathway</h2><p>The Provider shall furnish and install all cabling and pathways required to support the proposed system. Work includes installation of J-hook support pathway, pulling and terminating Cat6 cable to all device locations, and labeling all runs in accordance with the Provider standards. All cabling will be routed to minimize visibility and impact to finished spaces. Any existing pathways identified as usable during the site walk will be utilized where practical.</p>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp8"
+   },
+   "Name": "System Programming and Commissioning",
+   "Template_Set__c": "Field",
+   "Default_Section__c": false,
+   "Use_For__c": "any quote with P2 or P3 programming labor",
+   "Sort_Order__c": 13,
+   "Active__c": true,
+   "Body__c": "<h2>System Programming and Commissioning</h2><p>The Provider shall perform all system programming and commissioning required to deliver a fully operational system. Work includes device addressing, system configuration, access rule programming, and end-to-end functional testing of all installed equipment. Upon completion, the Provider will conduct a walkthrough with the customer&#39;s designated representative to demonstrate system operation and confirm all scoped functionality is performing as intended.</p>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp9"
+   },
+   "Name": "Customer-Furnished / Third-Party Work",
+   "Template_Set__c": "Field",
+   "Default_Section__c": false,
+   "Use_For__c": "quotes where customer or sub is handling portions of the work",
+   "Sort_Order__c": 14,
+   "Active__c": true,
+   "Body__c": "<h2>Customer-Furnished / Third-Party Work</h2><p>Certain elements of this project are designated as customer or third-party responsibilities as identified in the Project Responsibilities section. The Provider&#39;s scope and pricing are contingent upon those responsibilities being completed prior to or concurrent with the Provider&#39;s work as agreed. Delays caused by incomplete customer or third-party work may impact the project schedule and could be subject to a change order.</p>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp10"
+   },
+   "Name": "Project Management and Closeout",
+   "Template_Set__c": "Field",
+   "Default_Section__c": false,
+   "Use_For__c": "any quote with PM labor",
+   "Sort_Order__c": 15,
+   "Active__c": true,
+   "Body__c": "<h2>Project Management and Closeout</h2><p>The Provider will assign a Project Manager to oversee all phases of this engagement from kickoff through final closeout. The Project Manager will serve as the primary point of contact for scheduling, coordination, and issue resolution throughout the project. Upon completion, the Provider will provide all applicable closeout documentation including as-built drawings, O&amp;M manuals, and warranty information as identified in the Project Responsibilities section.</p>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp11"
+   },
+   "Name": "Assumptions and Site Conditions",
+   "Template_Set__c": "Field",
+   "Default_Section__c": false,
+   "Use_For__c": "any quote where site conditions could affect scope",
+   "Sort_Order__c": 16,
+   "Active__c": true,
+   "Body__c": "<h2>Assumptions and Site Conditions</h2><p>This proposal is based on standard installation conditions observed during the pre-proposal site assessment. The following assumptions apply: accessible ceiling and wall cavities for cable routing; customer-provided 120VAC power at headend and device locations where indicated; no asbestos, lead, or other hazardous materials present in work areas; and normal business-hours site access. Conditions materially different from these assumptions may require a scope and price adjustment via change order prior to proceeding.</p>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp12"
+   },
+   "Name": "Project Overview",
+   "Template_Set__c": "Standard",
+   "Section_Key__c": "OVERVIEW",
+   "Default_Section__c": false,
+   "Use_For__c": "Opening paragraph above the project facts table",
+   "Sort_Order__c": 200,
+   "Active__c": true,
+   "Body__c": "<p>This Statement of Work (SOW) describes the services that will be provided to [Customer Name] for <strong>[Project Name]</strong> under quote [Quote Number]. It defines the scope, deliverables, staffing, service levels, pricing and responsibilities for the engagement.</p>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp13"
+   },
+   "Name": "Executive Summary",
+   "Template_Set__c": "Standard",
+   "Section_Key__c": "EXEC_SUMMARY",
+   "Default_Section__c": false,
+   "Use_For__c": "Default executive summary",
+   "Sort_Order__c": 201,
+   "Active__c": true,
+   "Body__c": "<p>[Customer Name] is investing to strengthen and simplify its technology environment. The solution described in this SOW combines project services, managed services and, where quoted, partner-delivered scope and hardware, under a single accountable team.</p><p>The engagement is designed to deliver measurable outcomes:</p><ul><li>A secure, well-documented environment that is ready for growth</li><li>Reduced operational burden for the [Customer Name] IT team</li><li>Predictable costs with clear service levels</li><li>A single point of accountability through dedicated project management</li></ul>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp14"
+   },
+   "Name": "Scope Introduction",
+   "Template_Set__c": "Standard",
+   "Section_Key__c": "SCOPE",
+   "Default_Section__c": false,
+   "Use_For__c": "Lead-in above the product scope list",
+   "Sort_Order__c": 202,
+   "Active__c": true,
+   "Body__c": "<p>The services listed below will be performed, grouped by solution area. Scope is limited to the products, quantities and service tiers on quote [Quote Number]; anything not listed is out of scope unless added through a change request.</p>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp15"
+   },
+   "Name": "Deliverables and Milestones",
+   "Template_Set__c": "Standard",
+   "Section_Key__c": "DELIVERABLES",
+   "Default_Section__c": false,
+   "Use_For__c": "Default phased delivery plan",
+   "Sort_Order__c": 203,
+   "Active__c": true,
+   "Body__c": "<h3>Phase 1 – Discover</h3><ul><li>Kickoff meeting, stakeholder interviews and confirmation of success criteria</li><li>Review of the current environment, documentation and access</li></ul><h3>Phase 2 – Design</h3><ul><li>Solution design and implementation plan</li><li>Risk, dependency and cutover plan reviewed with [Customer Name]</li></ul><h3>Phase 3 – Build</h3><ul><li>Configuration, deployment and migration activities in the quoted scope</li><li>Testing and validation against the agreed success criteria</li></ul><h3>Phase 4 – Transition</h3><ul><li>Cutover, knowledge transfer and handoff documentation</li><li>Onboarding to managed services where quoted</li></ul><h3>Phase 5 – Hypercare</h3><ul><li>Two weeks of post-go-live support and issue resolution</li><li>Project closeout and acceptance</li></ul>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp16"
+   },
+   "Name": "Standard Assumptions",
+   "Template_Set__c": "Standard",
+   "Section_Key__c": "ASSUMPTIONS",
+   "Default_Section__c": false,
+   "Use_For__c": "Default assumptions",
+   "Sort_Order__c": 204,
+   "Active__c": true,
+   "Body__c": "<ul><li>[Customer Name] will provide a project sponsor and a technical point of contact who can make decisions within two business days.</li><li>[Customer Name] will provide timely remote and on-site access to systems, facilities and documentation needed to perform the work.</li><li>Work is performed during business hours (8:00 a.m. – 6:00 p.m. local time, Monday – Friday) unless after-hours work is quoted.</li><li>Existing hardware, software and licensing are supported by their vendors and are in working order.</li><li>Changes to scope, schedule or quantities will be handled through the change request process.</li></ul>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp17"
+   },
+   "Name": "Standard Exclusions",
+   "Template_Set__c": "Standard",
+   "Section_Key__c": "EXCLUSIONS",
+   "Default_Section__c": false,
+   "Use_For__c": "Default exclusions",
+   "Sort_Order__c": 205,
+   "Active__c": true,
+   "Body__c": "<ul><li>Products, services and quantities not listed on quote [Quote Number].</li><li>Third-party licensing, subscriptions or hardware not listed on the quote.</li><li>Remediation of pre-existing issues, end-of-life systems or undocumented configurations discovered during the project.</li><li>Application development, data cleansing or end-user training beyond what is described in this SOW.</li><li>Work outside the after-hours windows stated in this SOW.</li></ul>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp18"
+   },
+   "Name": "Acceptance and Signatures",
+   "Template_Set__c": "Standard",
+   "Section_Key__c": "ACCEPTANCE",
+   "Default_Section__c": false,
+   "Use_For__c": "Acceptance language and signature blocks",
+   "Sort_Order__c": 206,
+   "Active__c": true,
+   "Body__c": "<p>This Statement of Work is governed by the Master Services Agreement between the parties, or, if none is in place, by the Provider&#39;s standard terms and conditions. By signing below, the parties agree to the scope, pricing and terms of quote [Quote Number].</p><p><strong>[Customer Name]</strong><br>Signature: ______________________________<br>Name: ______________________________<br>Title: ______________________________<br>Date: ______________________________</p><p><strong>Provider</strong><br>Signature: ______________________________<br>Name: ______________________________<br>Title: ______________________________<br>Date: ______________________________</p>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp19"
+   },
+   "Name": "SLA – Essentials",
+   "Template_Set__c": "Standard",
+   "Section_Key__c": "TIER:Essentials",
+   "Default_Section__c": false,
+   "Use_For__c": "Service levels for the Essentials tier",
+   "Sort_Order__c": 210,
+   "Active__c": true,
+   "Body__c": "<ul><li>Coverage: business hours, 8:00 a.m. – 6:00 p.m. local time, Monday – Friday</li><li>Response targets: P1 within 1 hour, P2 within 4 hours, P3 next business day</li><li>Monitoring and alerting with monthly service reporting</li></ul>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp20"
+   },
+   "Name": "SLA – Standard",
+   "Template_Set__c": "Standard",
+   "Section_Key__c": "TIER:Standard",
+   "Default_Section__c": false,
+   "Use_For__c": "Service levels for the Standard tier",
+   "Sort_Order__c": 211,
+   "Active__c": true,
+   "Body__c": "<ul><li>Coverage: extended hours, 7:00 a.m. – 9:00 p.m. local time, Monday – Saturday, plus 24x7 for P1 incidents</li><li>Response targets: P1 within 30 minutes, P2 within 2 hours, P3 within 8 business hours</li><li>Monthly service reviews with trend reporting</li></ul>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp21"
+   },
+   "Name": "SLA – Premium",
+   "Template_Set__c": "Standard",
+   "Section_Key__c": "TIER:Premium",
+   "Default_Section__c": false,
+   "Use_For__c": "Service levels for the Premium tier",
+   "Sort_Order__c": 212,
+   "Active__c": true,
+   "Body__c": "<ul><li>Coverage: 24x7x365</li><li>Response targets: P1 within 15 minutes, P2 within 1 hour, P3 within 4 hours</li><li>Named service delivery manager, quarterly business reviews and proactive improvement recommendations</li></ul>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp22"
+   },
+   "Name": "Change Request Process",
+   "Template_Set__c": "Standard",
+   "Default_Section__c": false,
+   "Use_For__c": "Insert into Assumptions or Deliverables",
+   "Sort_Order__c": 220,
+   "Active__c": true,
+   "Body__c": "<p><strong>Change requests.</strong> Either party may request a change to scope, schedule or quantities in writing. The impact on cost and schedule will be provided within three business days. No change is binding until both parties approve a written change order.</p>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp23"
+   },
+   "Name": "After-Hours Work Policy",
+   "Template_Set__c": "Standard",
+   "Default_Section__c": false,
+   "Use_For__c": "Insert into Labor or Assumptions when after-hours work is quoted",
+   "Sort_Order__c": 221,
+   "Active__c": true,
+   "Body__c": "<p><strong>After-hours work.</strong> After-hours work is performed only in the windows stated in this SOW, at the after-hours rates quoted. [Customer Name] will confirm maintenance windows at least five business days in advance and provide an on-call contact for the duration of the window.</p>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp24"
+   },
+   "Name": "Partner Delivery Terms",
+   "Template_Set__c": "Standard",
+   "Default_Section__c": false,
+   "Use_For__c": "Insert into Partner-Delivered Scope",
+   "Sort_Order__c": 222,
+   "Active__c": true,
+   "Body__c": "<p><strong>Partner delivery.</strong> Pre-authorized partners may be used for portions of the scope. Partner resources are managed under this SOW, with a single point of accountability for the quality and schedule of all partner-delivered work.</p>"
+  },
+  {
+   "attributes": {
+    "type": "SOW_Template__c",
+    "referenceId": "SOWTemp25"
+   },
+   "Name": "Hardware Delivery and RMA",
+   "Template_Set__c": "Standard",
+   "Default_Section__c": false,
+   "Use_For__c": "Insert into Bill of Materials",
+   "Sort_Order__c": 223,
+   "Active__c": true,
+   "Body__c": "<p><strong>Hardware delivery.</strong> Hardware ships from the listed distributor to the [Customer Name] site. Lead times are estimates and may change based on manufacturer availability. Title passes on delivery. Defective units are handled through the manufacturer RMA process, with replacement coordinated as part of this SOW.</p>"
+  }
+ ]
+}

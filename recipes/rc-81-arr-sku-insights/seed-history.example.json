@@ -1,0 +1,46 @@
+{
+  "_about": "Input for seed-history.py (RC-70). Generic shape; the 'customers' below are a customer demo run (Dec 2026) as a worked example. Use USD (or price-book-currency) accounts and product codes with an active Term Annual price.",
+  "orgAlias": "{{ORG_ALIAS}}",
+  "apiVersion": "v65.0",
+  "pricebookId": "",
+  "sellingModelName": "Term Annual",
+  "currency": "USD",
+  "openStage": "Negotiation",
+  "paymentTermsField": "RLM_Payment_Terms__c",
+  "paymentTerms": "Net 30",
+  "executeConfigurationRules": true,
+  "stateFile": "seed_state.json",
+  "logFile": "seed.log",
+  "customers": {
+    "rocket": {
+      "accountId": "001...", "name": "Liftoff Home Loans - Platform", "start": "2025-06-01", "months": 24,
+      "lines": [["DEMO-003", 400]], "bundle": true,
+      "event": { "type": "amend", "date": "2026-03-01", "productCode": "DEMO-003", "quantityChange": 100 }
+    },
+    "globalmedia": {
+      "accountId": "001...", "name": "Global Media - Enterprise", "start": "2025-08-01", "months": 24,
+      "lines": [["DEMO-002", 600], ["DEMO-011", 600]], "bundle": false,
+      "event": { "type": "amend", "date": "2026-05-01", "productCode": "DEMO-002", "quantityChange": 0, "addProductCode": "DEMO-013", "addQuantity": 600 }
+    },
+    "infinitech": {
+      "accountId": "001...", "name": "Infinitech - Platform", "start": "2025-10-01", "months": 24,
+      "lines": [["DEMO-003", 200]], "bundle": true,
+      "event": { "type": "amend", "date": "2026-09-01", "productCode": "DEMO-003", "quantityChange": 50, "addProductCode": "DEMO-010", "addQuantity": 250 }
+    },
+    "hornerpark": {
+      "accountId": "001...", "name": "HornerPark Health - Enterprise", "start": "2025-12-01", "months": 24,
+      "lines": [["DEMO-002", 300], ["DEMO-014", 300], ["DEMO-013", 300]], "bundle": false,
+      "event": { "type": "amend", "date": "2026-08-01", "productCode": "DEMO-002", "quantityChange": -50 }
+    },
+    "doorcraft": {
+      "accountId": "001...", "name": "Doorcraft Industries - Business", "start": "2026-02-01", "months": 12,
+      "lines": [["DEMO-001", 150], ["DEMO-011", 150], ["DEMO-012", 1]], "bundle": false,
+      "event": { "type": "cancel", "date": "2026-10-01", "productCode": "DEMO-011" }
+    },
+    "westward": {
+      "accountId": "001...", "name": "Westward Financial - Platform", "start": "2026-04-01", "months": 12,
+      "lines": [["DEMO-003", 150]], "bundle": true,
+      "event": { "type": "amend", "date": "2026-10-01", "productCode": "DEMO-003", "quantityChange": 0, "addProductCode": "DEMO-010", "addQuantity": 150 }
+    }
+  }
+}

@@ -1,0 +1,1508 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OmniDataTransform xmlns="http://soap.sforce.com/2006/04/metadata">
+    <active>true</active>
+    <assignmentRulesUsed>false</assignmentRulesUsed>
+    <deletedOnSuccess>false</deletedOnSuccess>
+    <errorIgnored>false</errorIgnored>
+    <expectedInputJson>{
+  &quot;BillingCity&quot; : &quot;New York&quot;,
+  &quot;QuoteId&quot; : &quot;0Q0Ka000000EXAMPLE&quot;,
+  &quot;ShippingStreet&quot; : &quot;10 Main Rd.&quot;,
+  &quot;Line&quot; : [ {
+    &quot;NetUnitPrice&quot; : &quot;$0.00&quot;,
+    &quot;ProductName&quot; : &quot;QuantumBit Complete Solution&quot;,
+    &quot;NetTotalPrice&quot; : &quot;$0.00&quot;,
+    &quot;Quantity&quot; : 1,
+    &quot;ListPrice&quot; : &quot;$0.00&quot;,
+    &quot;CQL&quot; : [ {
+      &quot;NetUnitPrice&quot; : &quot;$0.00&quot;,
+      &quot;ProductName&quot; : &quot;QuantumBit Services Project&quot;,
+      &quot;NetTotalPrice&quot; : &quot;$0.00&quot;,
+      &quot;Quantity&quot; : 1,
+      &quot;CQL2&quot; : [ {
+        &quot;NetUnitPrice&quot; : &quot;$240.00&quot;,
+        &quot;Discount&quot; : &quot;20&quot;,
+        &quot;ProductName&quot; : &quot;Project Manager&quot;,
+        &quot;NetTotalPrice&quot; : &quot;$1,920.00&quot;,
+        &quot;Quantity&quot; : 8,
+        &quot;ListPrice&quot; : &quot;$300.00&quot;
+      }, {
+        &quot;NetUnitPrice&quot; : &quot;$300.00&quot;,
+        &quot;ProductName&quot; : &quot;Implementation Engineer&quot;,
+        &quot;NetTotalPrice&quot; : &quot;$2,400.00&quot;,
+        &quot;Quantity&quot; : 8,
+        &quot;ListPrice&quot; : &quot;$300.00&quot;
+      }, {
+        &quot;NetUnitPrice&quot; : &quot;$500.00&quot;,
+        &quot;ProductName&quot; : &quot;Solutions Architect&quot;,
+        &quot;NetTotalPrice&quot; : &quot;$4,000.00&quot;,
+        &quot;Quantity&quot; : 8,
+        &quot;ListPrice&quot; : &quot;$500.00&quot;
+      } ],
+      &quot;ListPrice&quot; : &quot;$0.00&quot;
+    }, {
+      &quot;NetUnitPrice&quot; : &quot;$45.00&quot;,
+      &quot;ProductName&quot; : &quot;API Access Requests (AEH)&quot;,
+      &quot;NetTotalPrice&quot; : &quot;$9,000.00&quot;,
+      &quot;Quantity&quot; : 100,
+      &quot;ListPrice&quot; : &quot;$45.00&quot;
+    }, {
+      &quot;NetUnitPrice&quot; : &quot;$12,000.00&quot;,
+      &quot;ProductName&quot; : &quot;QuantumBit Database&quot;,
+      &quot;NetTotalPrice&quot; : &quot;$24,000.00&quot;,
+      &quot;Quantity&quot; : 1,
+      &quot;ListPrice&quot; : &quot;$12,000.00&quot;
+    }, {
+      &quot;NetUnitPrice&quot; : &quot;$12,000.00&quot;,
+      &quot;ProductName&quot; : &quot;QB API Management Solution&quot;,
+      &quot;NetTotalPrice&quot; : &quot;$24,000.00&quot;,
+      &quot;Quantity&quot; : 1,
+      &quot;ListPrice&quot; : &quot;$12,000.00&quot;
+    }, {
+      &quot;NetUnitPrice&quot; : &quot;$250.00&quot;,
+      &quot;ProductName&quot; : &quot;Professional Services Daily Rate&quot;,
+      &quot;NetTotalPrice&quot; : &quot;$62,500.00&quot;,
+      &quot;Quantity&quot; : 250,
+      &quot;ListPrice&quot; : &quot;$250.00&quot;
+    }, {
+      &quot;NetUnitPrice&quot; : &quot;$8,500.00&quot;,
+      &quot;ProductName&quot; : &quot;QuantumBit Essentials Training&quot;,
+      &quot;NetTotalPrice&quot; : &quot;$8,500.00&quot;,
+      &quot;Quantity&quot; : 1,
+      &quot;ListPrice&quot; : &quot;$8,500.00&quot;
+    } ]
+  }, {
+    &quot;NetUnitPrice&quot; : &quot;$9,000.00&quot;,
+    &quot;Discount&quot; : &quot;10&quot;,
+    &quot;ProductName&quot; : &quot;Additional API&quot;,
+    &quot;NetTotalPrice&quot; : &quot;$9,000.00&quot;,
+    &quot;Quantity&quot; : 1,
+    &quot;ListPrice&quot; : &quot;$15,000.00&quot;
+  } ],
+  &quot;QuoteNumber&quot; : &quot;00000138&quot;,
+  &quot;ExpirationDate&quot; : &quot;02/11/2026&quot;,
+  &quot;BillingStreet&quot; : &quot;10 Main Rd.&quot;,
+  &quot;GrandTotal&quot; : &quot;$145,320.00&quot;,
+  &quot;CreatedDate&quot; : &quot;01/13/2026&quot;,
+  &quot;BillingPostalCode&quot; : &quot;31349&quot;,
+  &quot;BillingState&quot; : &quot;NY&quot;,
+  &quot;AccountName&quot; : &quot;Acme&quot;,
+  &quot;SalesRep&quot; : &quot;Sample User&quot;,
+  &quot;SellerCompanyName&quot; : &quot;Sample Company&quot;,
+  &quot;SellerStreet&quot; : &quot;100 Main St&quot;,
+  &quot;SellerCity&quot; : &quot;Chicago&quot;,
+  &quot;SellerState&quot; : &quot;IL&quot;,
+  &quot;SellerPostalCode&quot; : &quot;60601&quot;,
+  &quot;SellerPhone&quot; : &quot;312-555-0100&quot;,
+  &quot;SellerFax&quot; : &quot;312-555-0101&quot;,
+  &quot;SellerEmail&quot; : &quot;admin@example.com&quot;,
+  &quot;SellerWebsite&quot; : &quot;www.example.com&quot;,
+  &quot;SellerCountry&quot; : &quot;US&quot;
+}</expectedInputJson>
+    <expectedOutputJson>{
+  &quot;BillingCity&quot; : &quot;New York&quot;,
+  &quot;QuoteId&quot; : &quot;0Q0Ka000000EXAMPLE&quot;,
+  &quot;ShippingStreet&quot; : &quot;10 Main Rd.&quot;,
+  &quot;Line&quot; : [ {
+    &quot;NetUnitPrice&quot; : &quot;$0.00&quot;,
+    &quot;ProductName&quot; : &quot;QuantumBit Complete Solution&quot;,
+    &quot;NetTotalPrice&quot; : &quot;$0.00&quot;,
+    &quot;Quantity&quot; : 1,
+    &quot;ListPrice&quot; : &quot;$0.00&quot;,
+    &quot;CQL&quot; : [ {
+      &quot;NetUnitPrice&quot; : &quot;$0.00&quot;,
+      &quot;ProductName&quot; : &quot;QuantumBit Services Project&quot;,
+      &quot;NetTotalPrice&quot; : &quot;$0.00&quot;,
+      &quot;Quantity&quot; : 1,
+      &quot;CQL2&quot; : [ {
+        &quot;NetUnitPrice&quot; : &quot;$240.00&quot;,
+        &quot;Discount&quot; : &quot;20&quot;,
+        &quot;ProductName&quot; : &quot;Project Manager&quot;,
+        &quot;NetTotalPrice&quot; : &quot;$1,920.00&quot;,
+        &quot;Quantity&quot; : 8,
+        &quot;ListPrice&quot; : &quot;$300.00&quot;
+      }, {
+        &quot;NetUnitPrice&quot; : &quot;$300.00&quot;,
+        &quot;ProductName&quot; : &quot;Implementation Engineer&quot;,
+        &quot;NetTotalPrice&quot; : &quot;$2,400.00&quot;,
+        &quot;Quantity&quot; : 8,
+        &quot;ListPrice&quot; : &quot;$300.00&quot;
+      }, {
+        &quot;NetUnitPrice&quot; : &quot;$500.00&quot;,
+        &quot;ProductName&quot; : &quot;Solutions Architect&quot;,
+        &quot;NetTotalPrice&quot; : &quot;$4,000.00&quot;,
+        &quot;Quantity&quot; : 8,
+        &quot;ListPrice&quot; : &quot;$500.00&quot;
+      } ],
+      &quot;ListPrice&quot; : &quot;$0.00&quot;
+    }, {
+      &quot;NetUnitPrice&quot; : &quot;$45.00&quot;,
+      &quot;ProductName&quot; : &quot;API Access Requests (AEH)&quot;,
+      &quot;NetTotalPrice&quot; : &quot;$9,000.00&quot;,
+      &quot;Quantity&quot; : 100,
+      &quot;ListPrice&quot; : &quot;$45.00&quot;
+    }, {
+      &quot;NetUnitPrice&quot; : &quot;$12,000.00&quot;,
+      &quot;ProductName&quot; : &quot;QuantumBit Database&quot;,
+      &quot;NetTotalPrice&quot; : &quot;$24,000.00&quot;,
+      &quot;Quantity&quot; : 1,
+      &quot;ListPrice&quot; : &quot;$12,000.00&quot;
+    }, {
+      &quot;NetUnitPrice&quot; : &quot;$12,000.00&quot;,
+      &quot;ProductName&quot; : &quot;QB API Management Solution&quot;,
+      &quot;NetTotalPrice&quot; : &quot;$24,000.00&quot;,
+      &quot;Quantity&quot; : 1,
+      &quot;ListPrice&quot; : &quot;$12,000.00&quot;
+    }, {
+      &quot;NetUnitPrice&quot; : &quot;$250.00&quot;,
+      &quot;ProductName&quot; : &quot;Professional Services Daily Rate&quot;,
+      &quot;NetTotalPrice&quot; : &quot;$62,500.00&quot;,
+      &quot;Quantity&quot; : 250,
+      &quot;ListPrice&quot; : &quot;$250.00&quot;
+    }, {
+      &quot;NetUnitPrice&quot; : &quot;$8,500.00&quot;,
+      &quot;ProductName&quot; : &quot;QuantumBit Essentials Training&quot;,
+      &quot;NetTotalPrice&quot; : &quot;$8,500.00&quot;,
+      &quot;Quantity&quot; : 1,
+      &quot;ListPrice&quot; : &quot;$8,500.00&quot;
+    } ]
+  }, {
+    &quot;NetUnitPrice&quot; : &quot;$9,000.00&quot;,
+    &quot;Discount&quot; : &quot;10&quot;,
+    &quot;ProductName&quot; : &quot;Additional API&quot;,
+    &quot;NetTotalPrice&quot; : &quot;$9,000.00&quot;,
+    &quot;Quantity&quot; : 1,
+    &quot;ListPrice&quot; : &quot;$15,000.00&quot;
+  } ],
+  &quot;QuoteNumber&quot; : &quot;00000138&quot;,
+  &quot;ExpirationDate&quot; : &quot;02/11/2026&quot;,
+  &quot;BillingStreet&quot; : &quot;10 Main Rd.&quot;,
+  &quot;GrandTotal&quot; : &quot;$145,320.00&quot;,
+  &quot;CreatedDate&quot; : &quot;01/13/2026&quot;,
+  &quot;BillingPostalCode&quot; : &quot;31349&quot;,
+  &quot;BillingState&quot; : &quot;NY&quot;,
+  &quot;AccountName&quot; : &quot;Acme&quot;,
+  &quot;SalesRep&quot; : &quot;Sample User&quot;,
+  &quot;SellerCompanyName&quot; : &quot;Sample Company&quot;,
+  &quot;SellerStreet&quot; : &quot;100 Main St&quot;,
+  &quot;SellerCity&quot; : &quot;Chicago&quot;,
+  &quot;SellerState&quot; : &quot;IL&quot;,
+  &quot;SellerPostalCode&quot; : &quot;60601&quot;,
+  &quot;SellerPhone&quot; : &quot;312-555-0100&quot;,
+  &quot;SellerFax&quot; : &quot;312-555-0101&quot;,
+  &quot;SellerEmail&quot; : &quot;admin@example.com&quot;,
+  &quot;SellerWebsite&quot; : &quot;www.example.com&quot;,
+  &quot;SellerCountry&quot; : &quot;US&quot;
+}</expectedOutputJson>
+    <fieldLevelSecurityEnabled>false</fieldLevelSecurityEnabled>
+    <inputType>JSON</inputType>
+    <isManagedUsingStdDesigner>false</isManagedUsingStdDesigner>
+    <name>QBCustomerQuoteTransform</name>
+    <nullInputsIncludedInOutput>false</nullInputsIncludedInOutput>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>afb8fb5d-0f57-4c88-ba00-025a1b60f036</globalKey>
+        <inputFieldName>Group:Line:ProductName</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUz</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUz</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>Group:Line:ProductName</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>0936452e-08a6-436a-9b19-0e07040eea95</globalKey>
+        <inputFieldName>Group:GroupTotal</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUy</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUy</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>CurrencyRounded</outputFieldFormat>
+        <outputFieldName>Group:GroupTotal</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>cb3d4446-69fc-4240-99c8-16b664245a25</globalKey>
+        <inputFieldName>Group:Line:NetUnitPrice</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUx</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUx</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>CurrencyRounded</outputFieldFormat>
+        <outputFieldName>Group:Line:NetUnitPrice</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>6a13cd83-8d26-4f03-b157-10cf2b3f6df6</globalKey>
+        <inputFieldName>Subtotal</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVY</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVY</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>Currency</outputFieldFormat>
+        <outputFieldName>Subtotal</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>16d3c2b8-aef2-40da-9f3f-2bd94d0e5bad</globalKey>
+        <inputFieldName>QuoteNumber</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUw</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUw</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>QuoteNumber</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>ac4b92dc-2acd-4c37-a2a1-0e55cbe27b3f</globalKey>
+        <inputFieldName>ShippingCountry</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVX</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVX</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>String</outputFieldFormat>
+        <outputFieldName>ShippingCountry</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>1ab7ff9c-2757-484d-a84a-2c820d905bd0</globalKey>
+        <inputFieldName>FlatLine:fCQL:Discount</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUv</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUv</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>FlatLine:fCQL:Discount</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>c17b31d5-b77b-4d45-8ce7-40f760519a91</globalKey>
+        <inputFieldName>ShippingPostalCode</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVW</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVW</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>String</outputFieldFormat>
+        <outputFieldName>ShippingPostalCode</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>b51f8f18-c514-438a-bf14-7f0bd89dba7b</globalKey>
+        <inputFieldName>GrandTotal</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUu</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUu</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>Currency</outputFieldFormat>
+        <outputFieldName>GrandTotal</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>2182329b-a85c-4631-b399-888fd670b3b5</globalKey>
+        <inputFieldName>ShippingState</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVV</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVV</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>String</outputFieldFormat>
+        <outputFieldName>ShippingState</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>aa6c642a-0eb4-4657-a4db-1682d13ec49c</globalKey>
+        <inputFieldName>IF_no_Groups</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUt</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUt</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>Boolean</outputFieldFormat>
+        <outputFieldName>IF_no_Groups</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>30e4e8c4-6b85-41a6-9c27-41f7ec3c698b</globalKey>
+        <inputFieldName>ShippingCity</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVU</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVU</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>String</outputFieldFormat>
+        <outputFieldName>ShippingCity</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>911420f0-3315-4279-a892-1016d60e656a</globalKey>
+        <inputFieldName>ExpirationDate</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUs</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUs</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>ExpDate</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>3f1d09a9-a66d-42e4-a07b-96e743353db9</globalKey>
+        <inputFieldName>ShippingStreet</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVT</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVT</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>String</outputFieldFormat>
+        <outputFieldName>ShippingStreet</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>6794cf7e-701b-4889-85a2-7156fc30746e</globalKey>
+        <inputFieldName>FlatLine:fCQL:ProductName</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUr</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUr</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>FlatLine:fCQL:ProductName</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>0c044371-d178-4212-a971-0293aaa3076f</globalKey>
+        <inputFieldName>BillingCountry</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVS</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVS</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>String</outputFieldFormat>
+        <outputFieldName>BillingCountry</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>04d8d6cd-3985-4ad7-8264-776a36b00b6d</globalKey>
+        <inputFieldName>FlatLine:NetUnitPrice</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUV2</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUV2</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>CurrencyRounded</outputFieldFormat>
+        <outputFieldName>FlatLine:NetUnitPrice</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>7c18ab0f-aa81-4b87-8189-442038f8d986</globalKey>
+        <inputFieldName>Group:Line:Quantity</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUV1</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUV1</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>Group:Line:Quantity</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <formulaConverted>| | var:Group:GroupName ISNOTBLANK true false IF</formulaConverted>
+        <formulaExpression>IF(ISNOTBLANK(Group:GroupName),true,false)</formulaExpression>
+        <formulaResultPath>IF_HasGroups</formulaResultPath>
+        <formulaSequence>2.0</formulaSequence>
+        <globalKey>79d4c046-f03b-4d4a-9f95-d589f1fe05af</globalKey>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUV0</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUV0</omniDataTransformationId>
+        <outputCreationSequence>0.0</outputCreationSequence>
+        <outputFieldName>Formula</outputFieldName>
+        <outputObjectName>Formula</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>dd294cd2-213a-4594-b2ab-e7a022c37ac8</globalKey>
+        <inputFieldName>Group:Line:CQL:Discount</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUa</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUa</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>Group:Line:CQL:Discount</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>2417bf0f-335f-42a5-916b-14ae3d9b1c22</globalKey>
+        <inputFieldName>Group:GroupStart</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVB</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVB</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>Group:GroupStart</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>e8ea1d47-5f94-4af8-bd3d-a544171e5e59</globalKey>
+        <inputFieldName>FlatLine:ListPrice</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVA</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVA</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>CurrencyRounded</outputFieldFormat>
+        <outputFieldName>FlatLine:ListPrice</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>b6129a19-9491-49af-a17b-b2dc5e4604f4</globalKey>
+        <inputFieldName>Clause:ClauseName</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUZ</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUZ</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>String</outputFieldFormat>
+        <outputFieldName>Clause:ClauseName</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>d080d83c-d1aa-4a17-9da6-ab25b57046c0</globalKey>
+        <inputFieldName>Group:Line:pDiscount</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUY</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUY</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>Group:Line:pDiscount</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>b94c42d4-a197-4ebe-8c4b-23ab89378169</globalKey>
+        <inputFieldName>Group:Line:ParentId</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUX</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUX</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>Group:Line:ParentId</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>9e0eb594-c423-4626-a5cb-b91cab9a706b</globalKey>
+        <inputFieldName>BillingPostalCode</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUV9</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUV9</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>BillingPostalCode</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>b5b90d6a-c6c8-4436-a795-e429a716171c</globalKey>
+        <inputFieldName>Group:Line:CQL:pDiscount</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUW</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUW</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>Group:Line:CQL:pDiscount</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>c4f2ffc0-8a81-4cec-a3d5-df7fbb975d08</globalKey>
+        <inputFieldName>BillingCity</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUV8</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUV8</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>BillingCity</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>e48edef3-ed52-4865-9a43-3d949021c03f</globalKey>
+        <inputFieldName>Group:Line:CQL:ProductName</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUV</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUV</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>Group:Line:CQL:ProductName</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>9bc3798c-5961-4af8-8cd0-4d9d8bf8a8ba</globalKey>
+        <inputFieldName>FlatLine:fCQL:NetUnitPrice</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUV7</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUV7</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>FlatLine:fCQL:NetUnitPrice</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>cfb15f23-9352-42fb-969c-8b142d55284c</globalKey>
+        <inputFieldName>CreatedDate</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUU</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUU</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>CreatedDate</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>1b19a4db-dc01-429d-8a9a-29fbb23d918b</globalKey>
+        <inputFieldName>BillingStreet</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUV6</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUV6</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>BillingStreet</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <formulaConverted>| | var:PartnerName ISNOTBLANK true false IF</formulaConverted>
+        <formulaExpression>IF(ISNOTBLANK(PartnerName),true,false)</formulaExpression>
+        <formulaResultPath>IF_Partner</formulaResultPath>
+        <formulaSequence>4.0</formulaSequence>
+        <globalKey>adc1ee2d-8166-42cf-9f2c-407fc0c91ce7</globalKey>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUT</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUT</omniDataTransformationId>
+        <outputCreationSequence>0.0</outputCreationSequence>
+        <outputFieldName>Formula</outputFieldName>
+        <outputObjectName>Formula</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>065509f8-4bd1-4f8e-8e27-34185619fc9f</globalKey>
+        <inputFieldName>Group:GroupName</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUV5</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUV5</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>Group:GroupName</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <formulaConverted>| | var:Group:Line:ParentId ISBLANK true false IF</formulaConverted>
+        <formulaExpression>IF(ISBLANK(Group:Line:ParentId),true,false)</formulaExpression>
+        <formulaResultPath>Group:Line:IF_Parent</formulaResultPath>
+        <formulaSequence>1.0</formulaSequence>
+        <globalKey>1ccadd85-0cf2-475e-9a7e-94fd39d39ebf</globalKey>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUV4</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUV4</omniDataTransformationId>
+        <outputCreationSequence>0.0</outputCreationSequence>
+        <outputFieldName>Formula</outputFieldName>
+        <outputObjectName>Formula</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>34a43009-078d-4bb2-99fa-c322837d121b</globalKey>
+        <inputFieldName>Group:Line:ListPrice</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUV3</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUV3</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>CurrencyRounded</outputFieldFormat>
+        <outputFieldName>Group:Line:ListPrice</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>7fbbb1e2-2b50-4e13-8724-ba143bda601a</globalKey>
+        <inputFieldName>FlatLine:fCQL:NetTotalPrice</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUq</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUq</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>FlatLine:fCQL:NetTotalPrice</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>08845b83-08b6-405d-adc5-ab8addd078a0</globalKey>
+        <inputFieldName>IF_Partner</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVR</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVR</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>Boolean</outputFieldFormat>
+        <outputFieldName>IF_Partner</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>a4efcfb2-f4c6-473d-a7e7-3c92a1fb0b3f</globalKey>
+        <inputFieldName>IF_has_discount</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUp</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUp</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>Boolean</outputFieldFormat>
+        <outputFieldName>IF_has_discount</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>0c19eccf-fd19-4b6d-a6a2-16b58f559e14</globalKey>
+        <inputFieldName>FlatLine:Quantity</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVQ</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVQ</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>FlatLine:Quantity</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <formulaConverted>| | var:PartnerName ISNOTBLANK false true IF</formulaConverted>
+        <formulaExpression>IF(ISNOTBLANK(PartnerName),false,true)</formulaExpression>
+        <formulaResultPath>IF_no_Partner</formulaResultPath>
+        <formulaSequence>5.0</formulaSequence>
+        <globalKey>af94b96d-20ac-437d-bbcb-91f1b7b6d2bd</globalKey>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUo</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUo</omniDataTransformationId>
+        <outputCreationSequence>0.0</outputCreationSequence>
+        <outputFieldName>Formula</outputFieldName>
+        <outputObjectName>Formula</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>c5aa0096-1161-40aa-9cf6-f53d5007939e</globalKey>
+        <inputFieldName>Group:Line:IF_Parent</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVP</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVP</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>Boolean</outputFieldFormat>
+        <outputFieldName>Group:Line:IF_Parent</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>9bb3a718-2a82-4944-a46c-d5368cd9d5cb</globalKey>
+        <inputFieldName>FlatLine:fCQL:Quantity</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUn</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUn</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>FlatLine:fCQL:Quantity</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>d9c4a81d-474d-4e76-9231-8017ad2dfd32</globalKey>
+        <inputFieldName>Group:Line:CQL:Quantity</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVO</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVO</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>Group:Line:CQL:Quantity</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>a801596b-0164-4141-a511-3aa031025c07</globalKey>
+        <inputFieldName>FlatLine:Discount</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUm</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUm</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>FlatLine:Discount</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>03856473-11ac-48a5-981e-50f8e816bec4</globalKey>
+        <inputFieldName>FlatLine:NetTotalPrice</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVN</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVN</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>CurrencyRounded</outputFieldFormat>
+        <outputFieldName>FlatLine:NetTotalPrice</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>f843f801-2dc8-460a-aacb-ce4c0bc820a1</globalKey>
+        <inputFieldName>Group:Line:Discount</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUl</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUl</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>Group:Line:Discount</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>6c262877-5a6a-41a2-a341-c4b3ce75465a</globalKey>
+        <inputFieldName>Group:Line:CQL:ListPrice</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVM</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVM</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>CurrencyRounded</outputFieldFormat>
+        <outputFieldName>Group:Line:CQL:ListPrice</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>7ff532ad-1d36-41fe-a698-f1d1599c536f</globalKey>
+        <inputFieldName>PartnerType</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUk</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUk</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>PartnerType</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>446c5ff0-41de-483c-8a28-79cbae178b43</globalKey>
+        <inputFieldName>AccountName</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVL</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVL</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>AccountName</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>44648a34-92e1-4ccf-93cf-955d3ab09a20</globalKey>
+        <inputFieldName>IF_HasGroups</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUj</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUj</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>Boolean</outputFieldFormat>
+        <outputFieldName>IF_HasGroups</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <formulaConverted>| | var:FlatLine:ParentId ISBLANK true false IF</formulaConverted>
+        <formulaExpression>IF(ISBLANK(FlatLine:ParentId),true,false)</formulaExpression>
+        <formulaResultPath>FlatLine:IF_Parent</formulaResultPath>
+        <formulaSequence>8.0</formulaSequence>
+        <globalKey>37b2cbb0-06d4-4e40-a25c-f1e39cb814d6</globalKey>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVK</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVK</omniDataTransformationId>
+        <outputCreationSequence>0.0</outputCreationSequence>
+        <outputFieldName>Formula</outputFieldName>
+        <outputObjectName>Formula</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <formulaConverted>| | var:QDiscount ISNOTBLANK true false IF</formulaConverted>
+        <formulaExpression>IF(ISNOTBLANK(QDiscount),true,false)</formulaExpression>
+        <formulaResultPath>IF_has_discount</formulaResultPath>
+        <formulaSequence>6.0</formulaSequence>
+        <globalKey>b204b6ac-1901-4588-9733-833b8c0df01b</globalKey>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUi</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUi</omniDataTransformationId>
+        <outputCreationSequence>0.0</outputCreationSequence>
+        <outputFieldName>Formula</outputFieldName>
+        <outputObjectName>Formula</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <formulaConverted>| | var:Group:GroupName ISNOTBLANK false true IF</formulaConverted>
+        <formulaExpression>IF(ISNOTBLANK(Group:GroupName),false,true)</formulaExpression>
+        <formulaResultPath>IF_no_Groups</formulaResultPath>
+        <formulaSequence>3.0</formulaSequence>
+        <globalKey>ab720f15-6e27-4bd6-9292-67c3d20cdb7e</globalKey>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVJ</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVJ</omniDataTransformationId>
+        <outputCreationSequence>0.0</outputCreationSequence>
+        <outputFieldName>Formula</outputFieldName>
+        <outputObjectName>Formula</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>c1875509-6af3-48d2-9868-b656a02d20ba</globalKey>
+        <inputFieldName>FlatLine:fCQL:ListPrice</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUh</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUh</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>FlatLine:fCQL:ListPrice</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>09d22a95-449b-4bbf-81da-df9566fb9bf3</globalKey>
+        <inputFieldName>FlatLine:ParentId</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVI</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVI</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>FlatLine:ParentId</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>e7dbe5a7-4c90-424e-b3cb-f2fb22be0bf2</globalKey>
+        <inputFieldName>PartnerName</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUg</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUg</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>PartnerName</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <formulaConverted>| | var:QDiscount ISNOTBLANK false true IF</formulaConverted>
+        <formulaExpression>IF(ISNOTBLANK(QDiscount),false,true)</formulaExpression>
+        <formulaResultPath>IF_no_discount</formulaResultPath>
+        <formulaSequence>7.0</formulaSequence>
+        <globalKey>86a0147f-f585-4c66-8338-a32359f2e124</globalKey>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVH</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVH</omniDataTransformationId>
+        <outputCreationSequence>0.0</outputCreationSequence>
+        <outputFieldName>Formula</outputFieldName>
+        <outputObjectName>Formula</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>1d669ba4-d6b0-4d3f-a2ab-b842ba879122</globalKey>
+        <inputFieldName>IF_no_Partner</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUf</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUf</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>Boolean</outputFieldFormat>
+        <outputFieldName>IF_no_Partner</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>4e2042de-a1e0-45cd-824f-be3eb0bb931a</globalKey>
+        <inputFieldName>QDiscount</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVG</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVG</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>QDiscount</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>6eedf769-2223-4c36-b626-473f2acca4ad</globalKey>
+        <inputFieldName>Group:Line:CQL:NetUnitPrice</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUe</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUe</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>CurrencyRounded</outputFieldFormat>
+        <outputFieldName>Group:Line:CQL:NetUnitPrice</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>fec82e19-8d96-43ce-a8bd-8d6ae1e89308</globalKey>
+        <inputFieldName>Group:Line:CQL:NetTotalPrice</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVF</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVF</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>CurrencyRounded</outputFieldFormat>
+        <outputFieldName>Group:Line:CQL:NetTotalPrice</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>f40882ff-63e0-4eca-bc76-7435eb1ef7be</globalKey>
+        <inputFieldName>FlatLine:ProductName</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUd</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUd</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>FlatLine:ProductName</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>c4c8337d-f694-4e48-b233-e2588a879117</globalKey>
+        <inputFieldName>Group:Line:NetTotalPrice</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVE</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVE</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>CurrencyRounded</outputFieldFormat>
+        <outputFieldName>Group:Line:NetTotalPrice</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>022a51bb-6076-44bf-9a3a-a75610cf95e9</globalKey>
+        <inputFieldName>FlatLine:IF_Parent</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUc</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUc</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>Boolean</outputFieldFormat>
+        <outputFieldName>FlatLine:IF_Parent</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>53494821-2977-4240-9975-e50e17791f80</globalKey>
+        <inputFieldName>BillingState</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVD</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVD</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>BillingState</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>c6b0b04a-6b5f-4342-8c7f-df9bceda10de</globalKey>
+        <inputFieldName>Clause:ClauseContent</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUUb</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUUb</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>String</outputFieldFormat>
+        <outputFieldName>Clause:ClauseContent</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>7c8e5e38-8d15-4f73-b2b9-5e8a5bed5138</globalKey>
+        <inputFieldName>IF_no_discount</inputFieldName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>QBCustomerQuoteTransform</name>
+        <omniDataTransformation>0kdaj000002FUVC</omniDataTransformation>
+        <omniDataTransformationId>0kdaj000002FUVC</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldFormat>Boolean</outputFieldFormat>
+        <outputFieldName>IF_no_discount</outputFieldName>
+        <outputObjectName>json</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <transformValuesMappings>{ }</transformValuesMappings>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <outputType>JSON</outputType>
+    <previewJsonData>{
+  &quot;BillingCity&quot; : &quot;New York&quot;,
+  &quot;QuoteId&quot; : &quot;0Q0Ka000000EXAMPLE&quot;,
+  &quot;ShippingStreet&quot; : &quot;10 Main Rd.&quot;,
+  &quot;Line&quot; : [ {
+    &quot;NetUnitPrice&quot; : &quot;$0.00&quot;,
+    &quot;ProductName&quot; : &quot;QuantumBit Complete Solution&quot;,
+    &quot;NetTotalPrice&quot; : &quot;$0.00&quot;,
+    &quot;Quantity&quot; : 1,
+    &quot;ListPrice&quot; : &quot;$0.00&quot;,
+    &quot;CQL&quot; : [ {
+      &quot;NetUnitPrice&quot; : &quot;$0.00&quot;,
+      &quot;ProductName&quot; : &quot;QuantumBit Services Project&quot;,
+      &quot;NetTotalPrice&quot; : &quot;$0.00&quot;,
+      &quot;Quantity&quot; : 1,
+      &quot;CQL2&quot; : [ {
+        &quot;NetUnitPrice&quot; : &quot;$240.00&quot;,
+        &quot;Discount&quot; : &quot;20&quot;,
+        &quot;ProductName&quot; : &quot;Project Manager&quot;,
+        &quot;NetTotalPrice&quot; : &quot;$1,920.00&quot;,
+        &quot;Quantity&quot; : 8,
+        &quot;ListPrice&quot; : &quot;$300.00&quot;
+      }, {
+        &quot;NetUnitPrice&quot; : &quot;$300.00&quot;,
+        &quot;ProductName&quot; : &quot;Implementation Engineer&quot;,
+        &quot;NetTotalPrice&quot; : &quot;$2,400.00&quot;,
+        &quot;Quantity&quot; : 8,
+        &quot;ListPrice&quot; : &quot;$300.00&quot;
+      }, {
+        &quot;NetUnitPrice&quot; : &quot;$500.00&quot;,
+        &quot;ProductName&quot; : &quot;Solutions Architect&quot;,
+        &quot;NetTotalPrice&quot; : &quot;$4,000.00&quot;,
+        &quot;Quantity&quot; : 8,
+        &quot;ListPrice&quot; : &quot;$500.00&quot;
+      } ],
+      &quot;ListPrice&quot; : &quot;$0.00&quot;
+    }, {
+      &quot;NetUnitPrice&quot; : &quot;$45.00&quot;,
+      &quot;ProductName&quot; : &quot;API Access Requests (AEH)&quot;,
+      &quot;NetTotalPrice&quot; : &quot;$9,000.00&quot;,
+      &quot;Quantity&quot; : 100,
+      &quot;ListPrice&quot; : &quot;$45.00&quot;
+    }, {
+      &quot;NetUnitPrice&quot; : &quot;$12,000.00&quot;,
+      &quot;ProductName&quot; : &quot;QuantumBit Database&quot;,
+      &quot;NetTotalPrice&quot; : &quot;$24,000.00&quot;,
+      &quot;Quantity&quot; : 1,
+      &quot;ListPrice&quot; : &quot;$12,000.00&quot;
+    }, {
+      &quot;NetUnitPrice&quot; : &quot;$12,000.00&quot;,
+      &quot;ProductName&quot; : &quot;QB API Management Solution&quot;,
+      &quot;NetTotalPrice&quot; : &quot;$24,000.00&quot;,
+      &quot;Quantity&quot; : 1,
+      &quot;ListPrice&quot; : &quot;$12,000.00&quot;
+    }, {
+      &quot;NetUnitPrice&quot; : &quot;$250.00&quot;,
+      &quot;ProductName&quot; : &quot;Professional Services Daily Rate&quot;,
+      &quot;NetTotalPrice&quot; : &quot;$62,500.00&quot;,
+      &quot;Quantity&quot; : 250,
+      &quot;ListPrice&quot; : &quot;$250.00&quot;
+    }, {
+      &quot;NetUnitPrice&quot; : &quot;$8,500.00&quot;,
+      &quot;ProductName&quot; : &quot;QuantumBit Essentials Training&quot;,
+      &quot;NetTotalPrice&quot; : &quot;$8,500.00&quot;,
+      &quot;Quantity&quot; : 1,
+      &quot;ListPrice&quot; : &quot;$8,500.00&quot;
+    } ]
+  }, {
+    &quot;NetUnitPrice&quot; : &quot;$9,000.00&quot;,
+    &quot;Discount&quot; : &quot;10&quot;,
+    &quot;ProductName&quot; : &quot;Additional API&quot;,
+    &quot;NetTotalPrice&quot; : &quot;$9,000.00&quot;,
+    &quot;Quantity&quot; : 1,
+    &quot;ListPrice&quot; : &quot;$15,000.00&quot;
+  } ],
+  &quot;QuoteNumber&quot; : &quot;00000138&quot;,
+  &quot;ExpirationDate&quot; : &quot;02/11/2026&quot;,
+  &quot;BillingStreet&quot; : &quot;10 Main Rd.&quot;,
+  &quot;GrandTotal&quot; : &quot;$145,320.00&quot;,
+  &quot;CreatedDate&quot; : &quot;01/13/2026&quot;,
+  &quot;BillingPostalCode&quot; : &quot;31349&quot;,
+  &quot;BillingState&quot; : &quot;NY&quot;,
+  &quot;AccountName&quot; : &quot;Acme&quot;,
+  &quot;SalesRep&quot; : &quot;Sample User&quot;,
+  &quot;SellerCompanyName&quot; : &quot;Sample Company&quot;,
+  &quot;SellerStreet&quot; : &quot;100 Main St&quot;,
+  &quot;SellerCity&quot; : &quot;Chicago&quot;,
+  &quot;SellerState&quot; : &quot;IL&quot;,
+  &quot;SellerPostalCode&quot; : &quot;60601&quot;,
+  &quot;SellerPhone&quot; : &quot;312-555-0100&quot;,
+  &quot;SellerFax&quot; : &quot;312-555-0101&quot;,
+  &quot;SellerEmail&quot; : &quot;admin@example.com&quot;,
+  &quot;SellerWebsite&quot; : &quot;www.example.com&quot;,
+  &quot;SellerCountry&quot; : &quot;US&quot;
+}</previewJsonData>
+    <processSuperBulk>false</processSuperBulk>
+    <responseCacheTtlMinutes>0.0</responseCacheTtlMinutes>
+    <rollbackOnError>false</rollbackOnError>
+    <sourceObjectDefault>false</sourceObjectDefault>
+    <synchronousProcessThreshold>0.0</synchronousProcessThreshold>
+    <targetOutputFileName>Quote_Document(Version 1)</targetOutputFileName>
+    <type>Transform</type>
+    <uniqueName>QBCustomerQuoteTransform_1</uniqueName>
+    <versionNumber>1.0</versionNumber>
+    <xmlDeclarationRemoved>false</xmlDeclarationRemoved>
+</OmniDataTransform>

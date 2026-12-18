@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <label>Group Link</label>
+    <pluralLabel>Group Links</pluralLabel>
+    <nameField><label>Group Link Number</label><type>AutoNumber</type><displayFormat>GL-{00000}</displayFormat></nameField>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <sharingModel>ReadWrite</sharingModel>
+    <enableReports>true</enableReports>
+    <description>Junction between a QuoteLineGroup (stored as text Id) and a Linked Record.</description>
+</CustomObject>

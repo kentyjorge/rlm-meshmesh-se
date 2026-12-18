@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<DocumentTemplate xmlns="http://soap.sforce.com/2006/04/metadata">
+    <documentGenerationMechanism>ServerSide</documentGenerationMechanism>
+    <extractOmniDataTransformName>QLMCustomerQuoteExtract</extractOmniDataTransformName>
+    <fileExtension>docx</fileExtension>
+    <hasBatchableSection>false</hasBatchableSection>
+    <isActive>true</isActive>
+    <isSectionProcessed>false</isSectionProcessed>
+    <mapperOmniDataTransformName>QLMCustomerQuoteTransform</mapperOmniDataTransformName>
+    <name>QLM_Customer_Quote</name>
+    <shouldDisplayUnmappedToken>false</shouldDisplayUnmappedToken>
+    <shouldExtractEmbeddedTmplToken>false</shouldExtractEmbeddedTmplToken>
+    <status>Active</status>
+    <tokenList>AccountName,BillingCity,BillingCountry,BillingFrequency,BillingState,BillingStreet,BillingZip,CompanyAddress,CompanyCity,CompanyEmail,CompanyPhone,CompanyState,CompanyZip,ContactEmail,ContactName,ContactPhone,ContactTitle,ExpirationDate,GrandTotal,Group:GroupHeader,Group:GroupName,Group:GroupProperties,Group:GroupTotal,Group:GroupUnits,Group:Line:NetTotalPrice,Group:Line:NetUnitPrice,Group:Line:ProductName,Group:Line:Quantity,OpportunityName,PaymentTerms,PreparedBy,QuoteDate,QuoteNotes,QuoteNumber,RenewalTerms,SubscriptionTerm,Subtotal,TotalDiscount,mergedLine:NetTotal,mergedLine:ProductName,mergedLine:Quantity,mergedLine:lineCount</tokenList>
+    <tokenMappingMethodType>OmniDataTransform</tokenMappingMethodType>
+    <tokenMappingType>JSON</tokenMappingType>
+    <type>MicrosoftWord</type>
+    <uniqueName>QLM_Customer_Quote_1</uniqueName>
+    <usageType>Revenue_Lifecycle_Management</usageType>
+    <versionNumber>1</versionNumber>
+</DocumentTemplate>

@@ -1,0 +1,630 @@
+{
+  "_about": "Single input for the Revenue Cloud Demo Orchestrator. A0 copies this to /workspace/shared/revcloud-demo/demo-spec.json, fills it during Wave 0, then freezes it (ledger spec.frozenAt). Every specialist agent reads ONLY this file plus its brief. Keys starting with _ are comments. Placeholder \u2192 spec mappings are in recipe-registry.json and placeholder-map.md.",
+  "demo": {
+    "name": "<<Demo name>>",
+    "customer": "<<Customer / brand>>",
+    "industry": "<<Industry>>",
+    "presenter": "<<Presenter>>",
+    "demoDate": "YYYY-MM-DD",
+    "startDate": "YYYY-MM-DD",
+    "type": "standard",
+    "standardPrefill": "RC-K7 quantumbit-demo-spec.json (A0 merges when type = standard)",
+    "_typeNote": "standard = QuantumBit demo org (catalog, branding from the active theme); custom = customer catalog/branding"
+  },
+  "org": {
+    "alias": "<<literal org alias>>",
+    "myDomainUrl": "https://<domain>.my.salesforce.com",
+    "adminUsername": "<<admin username>>",
+    "adminEmail": "<<admin email>>",
+    "apiVersion": "66.0",
+    "isProduction": false,
+    "multiCurrency": false,
+    "sourceOrgAlias": null
+  },
+  "prefixes": {
+    "_rules": "Must be unique in the org (checked in W0). product = ProductCode prefix (e.g. ACM \u2192 ACM-001). record = Code prefix for attributes/classifications/categories (e.g. AC \u2192 AC_SUPPORT_LEVEL). apex = prefix for custom guided-selling Apex (e.g. AC_). Level rules are named ABA_<product>_...",
+    "product": "ACM",
+    "record": "AC",
+    "apex": "AC_",
+    "lwc": "ac",
+    "testQuote": "ZZ-TEST"
+  },
+  "modules": {
+    "RC-01": false,
+    "RC-10": false,
+    "RC-11": false,
+    "RC-20": false,
+    "RC-20B": false,
+    "RC-21": false,
+    "RC-22": false,
+    "RC-30": false,
+    "RC-31": false,
+    "RC-32": false,
+    "RC-33": false,
+    "RC-34": false,
+    "RC-35": false,
+    "RC-50": false,
+    "RC-51": false,
+    "RC-52": false,
+    "RC-61": false,
+    "RC-60": false,
+    "RC-62": false,
+    "RC-40": false,
+    "RC-41": false,
+    "RC-63": false,
+    "RC-64": false,
+    "RC-43": false,
+    "RC-80": false,
+    "RC-81": false,
+    "RC-82": false,
+    "RC-83": false,
+    "RC-02": false,
+    "RC-64.1": false,
+    "RC-36": false,
+    "RC-42": false,
+    "RC-23": false,
+    "RC-67": false,
+    "RC-84": false,
+    "RC-24": false,
+    "RC-65": false,
+    "RC-85": false,
+    "RC-66": false,
+    "RC-70": false
+  },
+  "sellingModels": {
+    "_rules": "Looked up BY NAME in the org during W0; ids land in ledger ids.psm.*",
+    "term": "Term Annual",
+    "termMonthly": "Term Monthly",
+    "oneTime": "One-Time"
+  },
+  "catalog": {
+    "_schema": "Identical to .refs/rca-catalog-products-attributes-pricing/catalog-spec.example.json (prefix, codePrefix, catalog, attributeCategory, attributes, classifications, products, levelAdjustments, expectedResults). prefix/codePrefix must equal prefixes.product/prefixes.record.",
+    "prefix": "ACM",
+    "codePrefix": "AC",
+    "catalog": {
+      "name": "",
+      "code": "AC_CATALOG",
+      "description": "",
+      "categories": []
+    },
+    "attributeCategory": {
+      "name": "",
+      "code": ""
+    },
+    "attributes": [],
+    "classifications": [],
+    "products": [],
+    "levelAdjustments": {
+      "rules": []
+    }
+  },
+  "bundles": [
+    {
+      "_schema": "Knowledge-guided (no tested recipe). Product2.Type='Bundle' on insert. No MinQuantity on components. Never list a bundle in catalog.products; the bundles step creates it.",
+      "code": "ACM-BNDL-1",
+      "name": "",
+      "category": "",
+      "prices": {
+        "TERM": 0
+      },
+      "configureDuringSale": "Allowed",
+      "groups": [
+        {
+          "code": "AC_GRP_CORE",
+          "name": "Core",
+          "min": 1,
+          "max": 10,
+          "sequence": 1
+        }
+      ],
+      "components": [
+        {
+          "productCode": "ACM-001",
+          "group": "AC_GRP_CORE",
+          "required": true,
+          "default": true,
+          "quantity": 1,
+          "quantityEditable": true,
+          "includedInBundlePrice": false,
+          "quantityScaleMethod": null,
+          "sequence": 1
+        }
+      ],
+      "cmlRules": {
+        "modelName": "",
+        "cml": "",
+        "portRelations": []
+      }
+    }
+  ],
+  "usageProducts": [
+    {
+      "_schema": "Same shape as .refs/rlm-usage-based-product-setup/worked-example.json, plus category (catalog category name)."
+    }
+  ],
+  "guidedSelling": {
+    "brandLabel": "<<Brand>> Guided Quote",
+    "dealTypes": [
+      {
+        "value": "New",
+        "label": "New customer",
+        "description": "First purchase for this account.",
+        "icon": "utility:new"
+      }
+    ],
+    "needs": [
+      {
+        "value": "",
+        "label": "",
+        "description": "",
+        "icon": "utility:",
+        "products": [
+          {
+            "code": "",
+            "qty": "1 | <formula over volume inputs>"
+          }
+        ],
+        "requiresVolume": []
+      }
+    ],
+    "volumeInputs": [
+      {
+        "name": "",
+        "label": "",
+        "default": 0
+      }
+    ],
+    "terms": [
+      {
+        "value": "12",
+        "label": "12 months"
+      },
+      {
+        "value": "36",
+        "label": "36 months",
+        "badge": "Standard"
+      }
+    ],
+    "defaultTerm": "36",
+    "alwaysAdd": [
+      {
+        "code": "",
+        "qty": "1",
+        "when": "any"
+      }
+    ],
+    "bundleRule": {
+      "bundleCode": "",
+      "whenNeedsAll": []
+    },
+    "variant": "qb-flow",
+    "_variantNote": "qb-flow = QuantumBit Guided Quote flow (RC-30). For another catalog, adapt the flow lookups and builder constants (RC-30 section 8).",
+    "flowApiName": "QB_Guided_Quote",
+    "actionLabel": "Guided Quote",
+    "products": {
+      "bundle": "QB-COMPLETE",
+      "automation": "QB-FLO-STRT",
+      "api": "QB-API",
+      "apiGov": "QB-API-GOVT"
+    },
+    "apiQtyByUsage": {
+      "High": 10,
+      "Medium": 5,
+      "Low": 1
+    },
+    "defaultTermMonths": 12,
+    "approvalNote": {
+      "manager": 15,
+      "director": 25,
+      "vp": 35,
+      "financeUnlessNet30": true
+    },
+    "pricingMode": "in-org",
+    "_pricingModeNote": "in-org = QB_SalesTransactionService (default, no RC-10); callout = label QB_Pricing_Use_Callout true (needs RC-10)",
+    "deployBuilder": true
+  },
+  "quoteExperience": {
+    "lineEditor": {
+      "host": "RC-35",
+      "hostController": "QuoteGroupWorkspaceController",
+      "hostLwc": "quoteGroupWorkspace"
+    }
+  },
+  "lifecycle": {
+    "upsellStage": "<orgTruth.firstOpenStage>",
+    "upsellType": "Add-On Business",
+    "renewalTerm": 12,
+    "renewalTermUnit": "Months",
+    "renewalTermBySellingModel": {
+      "Term Annual": {
+        "RenewalTerm": 1,
+        "RenewalTermUnit": "Annual"
+      },
+      "Term Monthly": {
+        "RenewalTerm": 12,
+        "RenewalTermUnit": "Months"
+      }
+    },
+    "_upsellStageNote": "A0 replaces <orgTruth.*> values after the Wave 0 org check; must be an active open stage"
+  },
+  "storyline": {
+    "accounts": [
+      {
+        "key": "acct1",
+        "name": "",
+        "opportunity": {
+          "name": "",
+          "closeDateOffsetDays": 30
+        },
+        "scenes": [
+          {
+            "id": "S1",
+            "type": "guidedQuote",
+            "inputs": {}
+          },
+          {
+            "id": "S2",
+            "type": "ramp",
+            "useSpec": "$.ramp"
+          },
+          {
+            "id": "S3",
+            "type": "clauses",
+            "paymentTerms": "Net 45",
+            "autoRenew": true,
+            "limitation": false
+          },
+          {
+            "id": "S4",
+            "type": "approval",
+            "preview": true,
+            "explain": true,
+            "submit": true
+          },
+          {
+            "id": "S5",
+            "type": "contractActivate",
+            "_rule": "must precede the order; with RC-60 selected it runs inside S6 (one click)"
+          },
+          {
+            "id": "S6",
+            "type": "closeWonCreateOrder"
+          },
+          {
+            "id": "S7",
+            "type": "activateOrderAssets"
+          },
+          {
+            "id": "S8",
+            "type": "amend",
+            "addProducts": [
+              {
+                "code": "",
+                "qty": 1
+              }
+            ]
+          },
+          {
+            "id": "S9",
+            "type": "renew"
+          }
+        ]
+      }
+    ]
+  },
+  "expectedResults": {
+    "_note": "Copied from catalog.expectedResults plus totals for storyline scenes",
+    "productsInBrowse": 0,
+    "priceBookEntries": 0,
+    "productAttributeDefinitions": 0,
+    "levelRules": 0,
+    "spotChecks": [],
+    "guidedQuoteTotal": null
+  },
+  "_aboutModules": "Filled by the run-time menu (menu.md). Keys are rcIds; RC-20B = bundles & configuration rules.",
+  "seed": {
+    "includeCustomFields": false,
+    "relabelSite": true,
+    "demoScenarioTag": "DEMO-STORY"
+  },
+  "partnerPricing": {
+    "partners": [
+      {
+        "name": "",
+        "percent": 0
+      }
+    ],
+    "defaultPercent": 20,
+    "includeTypePartner": false,
+    "wirePricing": true,
+    "demoPartnerNoBillingAddress": null,
+    "_demoPartnerNote": "optional (RC-22 Step 1b): only if the UI path routes partner quotes to RLM_PRM_DISTI_Pricing_Procedure"
+  },
+  "ramp": {
+    "segmentType": "Yearly",
+    "segments": [
+      {
+        "name": "Year 1",
+        "startOffsetMonths": 0,
+        "months": 12,
+        "uplift": null,
+        "discount": null
+      },
+      {
+        "name": "Year 2",
+        "startOffsetMonths": 12,
+        "months": 12,
+        "uplift": 5,
+        "discount": null
+      },
+      {
+        "name": "Year 3",
+        "startOffsetMonths": 24,
+        "months": 12,
+        "uplift": 10,
+        "discount": null
+      }
+    ],
+    "expected": {
+      "termMonths": 36
+    },
+    "actionLabel": "Build Ramp Schedule"
+  },
+  "clauses": {
+    "category": {
+      "masterLabel": "",
+      "developerName": "",
+      "description": ""
+    },
+    "clauseSetName": "",
+    "paymentTermsField": "RLM_Payment_Terms__c",
+    "limitationField": "Include_Limitation_Clause__c",
+    "autoRenewField": "Auto_Renewal_Clause__c",
+    "clauses": [
+      {
+        "Name": "",
+        "Description": "",
+        "Content": "",
+        "addedWhen": ""
+      }
+    ],
+    "permissionSetUsers": []
+  },
+  "approvals": {
+    "flowApiName": "",
+    "dataFlowApiName": null,
+    "deployExplain": false,
+    "rulesDigest": "",
+    "headerFields": [
+      "RLM_Payment_Terms__c",
+      "Auto_Renewal_Clause__c",
+      "Include_Limitation_Clause__c",
+      "RLM_TermMonths__c"
+    ],
+    "exposeVia": [],
+    "newChain": {
+      "approverGroup": "",
+      "trigger": "",
+      "_note": "RC-42 (draft) only"
+    }
+  },
+  "closeWon": {
+    "closedWonStage": "Closed Won",
+    "quoteAcceptedStatus": "Accepted",
+    "approvalField": null,
+    "oppFlexipage": "RLM_Opportunity_Record_Page",
+    "anchorAction": "",
+    "alignFlow": "<prefix>_Order_Align_To_Quote_Contract",
+    "appName": ""
+  },
+  "workspace": {
+    "linkedObjectLabel": "",
+    "renameObject": false
+  },
+  "proposal": {
+    "mode": "template | merged | merged-customer | sow",
+    "merged": {
+      "mergeKey": "Product2Id|NetUnitPrice(4dp)",
+      "productNameField": "Product2.Name",
+      "customerQuote": {
+        "enabled": false,
+        "templateName": "",
+        "extractName": "",
+        "transformName": "",
+        "companyBlock": "",
+        "renewalTermsText": ""
+      },
+      "groupLinkSource": "RC-35 | none"
+    },
+    "sow": {
+      "templateSet": "Standard",
+      "adaptConstants": true,
+      "servicesProducts": [
+        {
+          "productCode": "",
+          "sowScope": ""
+        }
+      ],
+      "laborFamily": "Labor"
+    },
+    "branding": {
+      "source": "org-theme | provided | website",
+      "_rule": "standard demo -> org-theme (active Lightning theme BrandingSet brandColor/primaryColor/headerLogo); custom demo -> provided or website (confirm with user)",
+      "provided": {
+        "logoFile": "",
+        "brandColor": "",
+        "lightColor": ""
+      },
+      "websiteUrl": "",
+      "resolved": {
+        "logoFile": "",
+        "brandColor": "",
+        "primaryColor": "",
+        "lightColor": ""
+      },
+      "logoMode": "light"
+    },
+    "legacyClone": {
+      "sourceTemplate": "",
+      "useShippedTemplate": true,
+      "targetTemplate": "",
+      "targetExtract": "",
+      "targetTransform": "",
+      "_note": "RC-50 Appendix A only (copying a non-QB template from another org)"
+    },
+    "template": {
+      "base": "QB_Customer_Quote",
+      "extract": "QBCustomerQuoteExtract",
+      "transform": "QBCustomerQuoteTransform",
+      "expectedItems": {
+        "extract": 70,
+        "transform": 68
+      },
+      "path": "auto",
+      "_pathNote": "auto = decide in RC-50 Step 1: A new org, B overwrite (rekey), C Word file only, current = byte-identical, nothing to deploy",
+      "stage2": {
+        "enabled": false,
+        "prefix": "",
+        "brandFile": "/workspace/A3/doc/brand.json",
+        "sellerText": {
+          "QuantumBit Solutions": ""
+        },
+        "replaceLegalText": false
+      },
+      "testQuotes": {
+        "bundleClausesDiscount": "ledger:phases.A4-storyline.outputs.quotes[0]",
+        "partner": null
+      }
+    }
+  },
+  "orgTruth": {
+    "_about": "Filled by A0 in Wave 0 from org_truth.py (read-only). Recipes read these instead of assuming values.",
+    "firstOpenStage": null,
+    "openStages": [],
+    "closedWonStage": null,
+    "opportunityTypes": [],
+    "corporateCurrency": null,
+    "userDefaultCurrency": null,
+    "currencyTrap": null,
+    "productFamilies": [],
+    "hasLaborFamily": null,
+    "catalogs": [],
+    "clauseCategories": [],
+    "templateMappers": {},
+    "activeProcedureVersions": {},
+    "approvalFlowsActive": [],
+    "testsEnforced": null,
+    "credentialWrites": {
+      "connectedApp": null,
+      "authProvider": null
+    },
+    "multiCurrency": null,
+    "revSalesTrxnAvailable": null,
+    "createContractActionAvailable": null,
+    "renewalTermUnits": [],
+    "qbCustomerQuote": {
+      "activeVersion": null,
+      "extractItems": null,
+      "transformItems": null
+    },
+    "slackRecordLayouts": [],
+    "calloutPrincipal": {
+      "status": null,
+      "grantingPermissionSets": []
+    },
+    "syncQuoteActionAvailable": null,
+    "createOrdersActionAvailable": null,
+    "pricingProcedureRouting": [],
+    "leftoverRuntimeVersions": [],
+    "defaultProcedureActiveVersion": null,
+    "rampMultiSchedule": null,
+    "activePricingProcedure": null,
+    "_v29": "rampMultiSchedule: Settings:RevenueManagement enableGroupRampMultiSchedulePref (RC-31 expects a RampScheduleGroup parent when true). activePricingProcedure: DeveloperName + active version from Revenue Settings (RC-22 Step 0)."
+  },
+  "orgDefaults": {
+    "apply": [
+      "D-01",
+      "D-02",
+      "D-03",
+      "D-06",
+      "D-04",
+      "D-05"
+    ],
+    "_note": "RC-02 defaults; D-04/D-05 run in Wave 4. Remove an id to skip it."
+  },
+  "assetGroups": {
+    "relatedObjectAddon": false,
+    "backfill": true,
+    "contractFlexipage": null
+  },
+  "slackApprove": {
+    "workspaceConnected": null,
+    "approverProfiles": [
+      "System Administrator"
+    ],
+    "_note": "workspace install is a Slack admin task; false -> talk track"
+  },
+  "billing": {
+    "invoiceApprover": null,
+    "_note": "RC-82 approver on both invoice approval processes; null = the deploying user",
+    "runPlan": ""
+  },
+  "assetTimeline": {
+    "accountFlexipage": "RLM_Account_Record_Page",
+    "permset": null,
+    "_note": "RC-83; permset null = admins only (add class access to a permission set for other users)"
+  },
+  "dashboards": {
+    "runningUser": null,
+    "permissionSetUsers": [],
+    "rc81": {
+      "seedHistory": false,
+      "_seedNote": "only in a disposable org or on the capture set"
+    }
+  },
+  "usage": {
+    "ratingRun": {
+      "asset": "",
+      "months": 0
+    }
+  },
+  "aiTools": {
+    "serverName": "",
+    "playbooks": []
+  },
+  "negotiation": {
+    "deals": []
+  },
+  "collections": {
+    "runPlan": ""
+  },
+  "fulfillment": {
+    "planToComplete": ""
+  },
+  "history": {
+    "plan": ""
+  },
+  "clickPath": {
+    "enabled": true,
+    "presenterUser": null,
+    "_presenterUserNote": "null = the admin user of the connection",
+    "accountSets": {
+      "rehearsalPattern": "ZZ Rehearsal {name} {n}",
+      "capturePattern": "ZZ Capture {name} {n}"
+    },
+    "outputName": null,
+    "_outputNameNote": "null = \"<demo.name> Click Path\"",
+    "includeNotesColumn": true,
+    "expected": {
+      "fresh": {
+        "openOpps": 1,
+        "quotes": 0,
+        "orders": 0,
+        "assets": 0
+      },
+      "established": {
+        "orders": 1
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "repo": "https://github.com/bgaldino/rlm-base-dev",
+  "name": "Salesforce Revenue Cloud Base Foundations",
+  "license": "Apache-2.0",
+  "branch": "main",
+  "release": "264 (Winter '27) / API 68.0",
+  "reviewed": "05fd64ac",
+  "reviewed_on": "2026-12-17",
+  "access": "pull-only; never push"
+}

@@ -1,0 +1,41 @@
+{
+  "_note": "Variables the approval tools rely on, read from the source org on 2026-11-30 (RLM_Quote_Smart_Approval v8, RLM_Quote_Approval_Data v12). If your org's flows use other names, change the constants in QuoteApprovalService (FLOW_API_NAME) and ExplainQuoteApprovalsAction (DATA_FLOW and the getVariableValue names). GetQuoteApprovalContextAction does not depend on the data subflow at all.",
+  "approvalOrchestration": {
+    "constant": "QuoteApprovalService.FLOW_API_NAME",
+    "exampleApiName": "RLM_Quote_Smart_Approval",
+    "processType": "ApprovalWorkflow",
+    "triggerObject": "Quote",
+    "usedBy": ["PreviewQuoteApprovalsAction (Preview Approval API: flowApiName + objectApiName + recordId)", "SubmitQuoteForApprovalAction (Flow.Interview.createInterview)", "GetQuoteApprovalContextAction (preview)"],
+    "inputVariables": [
+      { "name": "recordId", "dataType": "String", "required": true, "value": "Quote Id" },
+      { "name": "submitter", "dataType": "String", "required": true, "value": "UserInfo.getUserId()" },
+      { "name": "submissionComments", "dataType": "String", "required": false, "value": "comments passed to Submit, or a default sentence" },
+      { "name": "firstApprover", "dataType": "String", "required": false, "value": "not set by the tools" }
+    ]
+  },
+  "approvalDataSubflow": {
+    "constant": "ExplainQuoteApprovalsAction.DATA_FLOW",
+    "exampleApiName": "RLM_Quote_Approval_Data",
+    "processType": "AutoLaunchedFlow",
+    "usedBy": ["ExplainQuoteApprovalsAction only (run inside a savepoint and rolled back)"],
+    "inputVariables": [ { "name": "QuoteId", "dataType": "String" } ],
+    "outputsReadByExplain": [
+      { "name": "DiscountApprovalLevel", "dataType": "Number", "presentInSourceOrgV12": true },
+      { "name": "PaymentTerms", "dataType": "String", "presentInSourceOrgV12": true },
+      { "name": "IsRuleRouted", "dataType": "Boolean", "presentInSourceOrgV12": false },
+      { "name": "RuleApprovalLevel", "dataType": "Number", "presentInSourceOrgV12": false },
+      { "name": "DealDeskRequired", "dataType": "Boolean", "presentInSourceOrgV12": false },
+      { "name": "AnnualSubscription", "dataType": "Currency", "presentInSourceOrgV12": false },
+      { "name": "RuleReasons", "dataType": "String", "presentInSourceOrgV12": false }
+    ],
+    "otherOutputsInSourceOrgV12": ["AutoRenewalClause (Boolean)", "LimitationClause (Boolean)", "OriginalActionType (String)"],
+    "consequence": "With v12, ExplainQuoteApprovalsAction still runs but its 'why' only reflects the discount level; reasons and what-if approvers for payment terms and clauses come back empty. Use GetQuoteApprovalContextAction for explanations that follow whatever the approval process does."
+  },
+  "previewApprovalApi": {
+    "method": "POST",
+    "path": "/services/data/v67.0/connect/advanced-approvals/approval-submission/preview",
+    "body": { "flowApiName": "<approval orchestration API name>", "objectApiName": "Quote", "recordId": "<Quote Id>" },
+    "responseShape": "approvalChainItems[].approvalChainName, approvalItems[].stepApiName, approvalConditionName, assigneeType, assignedTo, assigneeDetails.name/email, status, stage.label",
+    "notes": ["Evaluates the SAVED quote only.", "Called through Named Credential SelfOrgNC (loopback to the org's own REST API).", "Must run before any DML in the same transaction (no callouts after uncommitted work)."]
+  }
+}

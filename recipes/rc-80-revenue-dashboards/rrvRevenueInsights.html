@@ -1,0 +1,148 @@
+<template>
+    <div class="wrap">
+        <!-- Header -->
+        <div class="slds-card slds-p-around_medium header">
+            <div class="slds-grid slds-wrap slds-grid_vertical-align-center slds-gutters_small">
+                <div class="slds-col slds-size_1-of-1 slds-large-size_4-of-12">
+                    <h1 class="slds-text-heading_large title">Revenue Insights</h1>
+                    <p class="slds-text-body_small slds-text-color_weak">ARR movement from asset actions, ramp years from asset state periods, ACV from quote lines, forecast from opportunities. Last recalculated: {lastRunText}</p>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-large-size_5-of-12 slds-text-align_center">
+                    <lightning-button-group>
+                        <template for:each={periodButtons} for:item="p">
+                            <lightning-button key={p.value} label={p.label} data-value={p.value} variant={p.variant} onclick={handlePeriod}></lightning-button>
+                        </template>
+                    </lightning-button-group>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_2-of-3 slds-large-size_2-of-12">
+                    <lightning-record-picker label="Account" placeholder="All accounts" object-api-name="Account" variant="label-hidden" onchange={handleAccount}></lightning-record-picker>
+                </div>
+                <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3 slds-large-size_1-of-12 slds-text-align_right">
+                    <lightning-button-icon icon-name="utility:refresh" alternative-text="Recalculate" title="Recalculate ARR movements" onclick={handleRefresh} disabled={refreshing}></lightning-button-icon>
+                </div>
+            </div>
+            <template lwc:if={refreshing}><lightning-spinner alternative-text="Recalculating" size="small"></lightning-spinner></template>
+            <template lwc:if={error}><div class="slds-text-color_error slds-m-top_small">{error}</div></template>
+        </div>
+
+        <!-- KPI cards -->
+        <div class="kpis">
+            <template for:each={kpis} for:item="k">
+                <div key={k.label} class={k.cls} title={k.full}>
+                    <div class="kpi-label">{k.label}</div>
+                    <div class="kpi-value">{k.value}</div>
+                    <div class="kpi-sub">{k.sub}</div>
+                </div>
+            </template>
+        </div>
+
+        <div class="slds-card slds-p-horizontal_medium slds-p-bottom_medium">
+            <lightning-tabset>
+                <!-- ARR movement -->
+                <lightning-tab label="ARR Movement">
+                    <div class="slds-grid slds-wrap slds-gutters">
+                        <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+                            <h2 class="slds-text-heading_small section">ARR Bridge by Motion</h2>
+                            <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_small">Renewals count only the increase or decrease ({renewalFlatCount} flat renewals add 0). Ramp years 2-3 count as upsell.</p>
+                            <template for:each={bridge} for:item="b">
+                                <div key={b.key} class="brow">
+                                    <div class="blabel">{b.label}</div>
+                                    <div class="btrack">
+                                        <div class="bhalf left"><template lwc:if={b.isNeg}><div class={b.cls} style={b.barStyle}></div></template></div>
+                                        <div class="bhalf right"><template lwc:if={b.isPos}><div class={b.cls} style={b.barStyle}></div></template></div>
+                                    </div>
+                                    <div class="bval">{b.value}</div>
+                                </div>
+                            </template>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+                            <h2 class="slds-text-heading_small section">Growth: New Logo vs Existing Customers</h2>
+                            <template lwc:if={newVsExisting}>
+                                <div class="slds-grid slds-m-bottom_small legend">
+                                    <span class="dot new"></span><span class="slds-m-right_medium">New logo {newVsExisting.n} ({newVsExisting.nPct}%)</span>
+                                    <span class="dot ex"></span><span>Existing customers {newVsExisting.e} ({newVsExisting.ePct}%)</span>
+                                </div>
+                            </template>
+                            <template lwc:if={hasMonths}>
+                                <div class="cols">
+                                    <template for:each={months} for:item="m">
+                                        <div key={m.key} class="colwrap" title={m.tip}>
+                                            <div class="coltot">{m.total}</div>
+                                            <div class="colbar">
+                                                <div class="seg ex" style={m.exStyle}></div>
+                                                <div class="seg new" style={m.newStyle}></div>
+                                            </div>
+                                            <div class="collabel">{m.label}</div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                            <template lwc:else><p class="slds-text-color_weak">No movement in this period.</p></template>
+                        </div>
+                    </div>
+                </lightning-tab>
+
+                <!-- Deals -->
+                <lightning-tab label="By Deal">
+                    <p class="slds-text-body_small slds-text-color_weak slds-m-bottom_small">Upsell, downsell, new logo and renewal delta per opportunity, sorted by size of net ARR change.</p>
+                    <div class="tbl">
+                        <lightning-datatable key-field="key" data={deals} columns={dealCols} hide-checkbox-column></lightning-datatable>
+                    </div>
+                </lightning-tab>
+
+                <!-- Year by year -->
+                <lightning-tab label="Year-by-Year ACV & Commission">
+                    <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_small">
+                        <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2">
+                            <lightning-combobox label="Quote" value={quoteId} options={quoteOptions} onchange={handleQuote}></lightning-combobox>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-2 slds-align-bottom">
+                            <span class="slds-badge slds-theme_success">Commissionable: Net Annualized ACV {commissionTotals.net}</span>
+                            <span class="slds-badge">Prorated booked {commissionTotals.pro}</span>
+                            <span class="slds-badge">Discount impact {commissionTotals.disc}</span>
+                        </div>
+                    </div>
+                    <template lwc:if={hasLines}>
+                        <div class="years">
+                            <template for:each={yearSummary} for:item="y">
+                                <div key={y.key} class="year">
+                                    <div class="year-h">{y.label}</div>
+                                    <dl class="kv">
+                                        <dt>List annual</dt><dd>{y.list}</dd>
+                                        <dt>Discount (bundle, manual, partner)</dt><dd>-{y.disc} ({y.discPct})</dd>
+                                        <dt class="strong">Net annualized ACV <span class="slds-badge slds-theme_success">Commissionable</span></dt><dd class="strong">{y.net}</dd>
+                                        <dt>Prorated booked</dt><dd>{y.pro}</dd>
+                                    </dl>
+                                    <template lwc:if={y.hasPartial}><span class="slds-badge slds-theme_warning">{y.partialText}</span></template>
+                                    <template lwc:else><span class="slds-badge">{y.partialText}</span></template>
+                                </div>
+                            </template>
+                        </div>
+                        <div class="tbl slds-m-top_medium">
+                            <lightning-datatable key-field="key" data={lines} columns={lineCols} hide-checkbox-column></lightning-datatable>
+                        </div>
+                    </template>
+                    <template lwc:else><p class="slds-text-color_weak">Select a quote to see ACV by contract year.</p></template>
+                </lightning-tab>
+
+                <!-- Forecast -->
+                <lightning-tab label="Forecast">
+                    <template lwc:if={hasForecast}>
+                        <h2 class="slds-text-heading_small section">Open Pipeline Net New ARR by Close Quarter</h2>
+                        <template for:each={forecastByQuarter} for:item="q">
+                            <div key={q.key} class="brow">
+                                <div class="blabel">{q.label} ({q.n})</div>
+                                <div class="ftrack"><div class="bar pos-bar" style={q.barStyle}></div></div>
+                                <div class="bval">{q.value}</div>
+                            </div>
+                        </template>
+                        <div class="tbl slds-m-top_medium">
+                            <lightning-datatable key-field="key" data={forecast} columns={fcCols} hide-checkbox-column></lightning-datatable>
+                        </div>
+                    </template>
+                    <template lwc:else><p class="slds-text-color_weak">No open opportunities.</p></template>
+                </lightning-tab>
+            </lightning-tabset>
+        </div>
+    </div>
+</template>

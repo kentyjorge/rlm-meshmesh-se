@@ -1,0 +1,30 @@
+{
+  "_note": "Worked example from the customer demo org (Nov 2026). Rows are keyed by the partner Account Id (18 characters, exactly as stored in Quote.PartnerAccountId). Replace names and Ids for a new org.",
+  "matrix": {
+    "label": "Partner Price Adjustment Matrix",
+    "uniqueName": "Partner_Price_Adjustment_Matrix",
+    "processType": "Bre",
+    "type": "Standard",
+    "version": { "apiName": "Partner_Price_Adjustment_Matrix_V1", "versionNumber": 1, "rank": 1, "createAs": "Draft", "thenSet": "IsEnabled = true", "startDate": "required, e.g. 2026-01-01T00:00:00.000Z" },
+    "columns": [
+      { "name": "PartnerAccount", "columnType": "Input", "dataType": "Text", "displaySequence": 2 },
+      { "name": "AdjustmentType", "columnType": "Output", "dataType": "Text", "displaySequence": 3 },
+      { "name": "AdjustmentValue", "columnType": "Output", "dataType": "Number", "displaySequence": 4 }
+    ]
+  },
+  "rows": [
+    { "partner": "Summit Ridge Security Partners", "accountId": "001Wt00001bDnehIAC", "AdjustmentType": "Percent", "AdjustmentValue": 30, "originalPartner": "Robot Resellers (pre-release org)" },
+    { "partner": "Foster Partners", "accountId": "001Wt00001pCsmuIAC", "AdjustmentType": "Percent", "AdjustmentValue": 35, "originalPartner": "Cloud Distributors (pre-release org)" }
+  ],
+  "rowRecordShape": {
+    "sobject": "CalculationMatrixRow",
+    "CalculationMatrixVersionId": "<version Id, prefix 0lN>",
+    "InputData": "{\"PartnerAccount\": \"<partner Account Id>\"}",
+    "OutputData": "{\"AdjustmentValue\": 30, \"AdjustmentType\": \"Percent\"}"
+  },
+  "pricingProcedureResult": {
+    "lookupOutput": "AdjustmentValue -> PartnerDiscountPercent (line)",
+    "formula": "PartnerUnitPrice = NetUnitPrice * (1 - PartnerDiscountPercent / 100)",
+    "example": "NetUnitPrice 104,000.00 with Summit Ridge (30%) -> PartnerDiscountPercent 30, PartnerUnitPrice 72,800.00; the customer net price is unchanged"
+  }
+}

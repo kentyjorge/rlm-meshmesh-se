@@ -1,0 +1,278 @@
+<template>
+    <div class="kp-shell" style={brandStyle}>
+        <!-- Header band -->
+        <div class="kp-hero">
+            <div class="kp-hero-left">
+                <template lwc:if={hasLogo}><img src={logoUrl} alt={dashboardTitle} class="kp-logo" /></template>
+                <div>
+                    <p class="kp-eyebrow">{eyebrow}</p>
+                    <h1 class="kp-title">{dashboardTitle}</h1>
+                    <p class="kp-subtitle">{subtitle}</p>
+                </div>
+            </div>
+            <div class="kp-hero-right">
+                <span class="kp-pill">{filterLabel}</span>
+                <lightning-button-icon icon-name="utility:refresh" variant="border-inverse" alternative-text="Refresh"
+                    title="Refresh" onclick={handleRefresh}></lightning-button-icon>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="kp-filters">
+            <lightning-combobox class="kp-f" label="Product" value={productCode} options={productOptions}
+                onchange={handleProduct}></lightning-combobox>
+            <lightning-combobox class="kp-f" label="Product family" value={family} options={familyOptions}
+                onchange={handleFamily}></lightning-combobox>
+            <lightning-combobox class="kp-f kp-f-sm" label="Period" value={monthsValue} options={monthOptions}
+                onchange={handleMonths}></lightning-combobox>
+            <div class="kp-toggle">
+                <span class="kp-toggle-label">Show</span>
+                <lightning-button-group>
+                    <lightning-button label="ARR" variant={arrVariant} onclick={showArr}></lightning-button>
+                    <lightning-button label="MRR" variant={mrrVariant} onclick={showMrr}></lightning-button>
+                </lightning-button-group>
+            </div>
+            <template lwc:if={hasFilter}>
+                <lightning-button class="kp-clear" label="Clear filters" variant="base" icon-name="utility:close"
+                    onclick={clearFilters}></lightning-button>
+            </template>
+        </div>
+
+        <template lwc:if={error}>
+            <div class="slds-notify slds-notify_alert slds-alert_error kp-alert" role="alert">
+                <h2>Couldn't load dashboard data: {error}</h2>
+            </div>
+        </template>
+
+        <template lwc:if={isLoading}>
+            <div class="kp-spinner-holder"><lightning-spinner alternative-text="Loading" size="medium"></lightning-spinner></div>
+        </template>
+        <template lwc:else>
+            <!-- KPI tiles -->
+            <div class="kp-kpis">
+                <template for:each={kpis} for:item="k">
+                    <div key={k.key} class={k.cls}>
+                        <p class="kp-kpi-label">{k.label}</p>
+                        <p class="kp-kpi-value">{k.value}</p>
+                        <p class="kp-kpi-sub">{k.sub}</p>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Row 1: trend + bridge -->
+            <div class="kp-row">
+                <div class="kp-panel kp-wide">
+                    <div class="kp-panel-head">
+                        <div>
+                            <h2 class="kp-panel-title">
+                                <template lwc:if={isArr}>ARR trend</template>
+                                <template lwc:else>MRR trend</template>
+                            </h2>
+                            <p class="kp-panel-sub">Point-in-time recurring revenue at each month end (asset state periods)</p>
+                        </div>
+                    </div>
+                    <svg class="kp-chart" viewBox={trend.viewBox} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Recurring revenue trend">
+                        <defs>
+                            <linearGradient id="kpArea" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#fec62e" stop-opacity="0.55"></stop>
+                                <stop offset="100%" stop-color="#fec62e" stop-opacity="0.04"></stop>
+                            </linearGradient>
+                        </defs>
+                        <template for:each={trend.grid} for:item="g">
+                            <g key={g.key}>
+                                <line class="kp-grid" x1={trend.left} y1={g.y} x2={trend.right} y2={g.y}></line>
+                                <text class="kp-axis-label" x="6" y={g.ly}>{g.label}</text>
+                            </g>
+                        </template>
+                        <path class="kp-area" d={trend.area}></path>
+                        <path class="kp-line" d={trend.line}></path>
+                        <template for:each={trend.dots} for:item="d">
+                            <circle key={d.key} class="kp-dot" cx={d.cx} cy={d.cy} r="3.5"><title>{d.title}</title></circle>
+                        </template>
+                        <text class="kp-end-label" x={trend.endX} y={trend.endY} text-anchor="end">{trend.endLabel}</text>
+                        <template for:each={trend.labels} for:item="l">
+                            <text key={l.key} class="kp-axis-label" x={l.x} y="222" text-anchor="middle">{l.label}</text>
+                        </template>
+                    </svg>
+                </div>
+
+                <div class="kp-panel kp-narrow">
+                    <div class="kp-panel-head">
+                        <div>
+                            <h2 class="kp-panel-title">ARR bridge</h2>
+                            <p class="kp-panel-sub">Last {months} months, by motion</p>
+                        </div>
+                    </div>
+                    <div class="kp-wf">
+                        <template for:each={bridge} for:item="b">
+                            <div key={b.key} class="kp-wf-row">
+                                <span class="kp-wf-label">{b.label}</span>
+                                <div class="kp-wf-track"><div class={b.cls} style={b.style}></div></div>
+                                <span class="kp-wf-value">{b.value}</span>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Row 2: growth by motion + top products -->
+            <div class="kp-row">
+                <div class="kp-panel kp-wide">
+                    <div class="kp-panel-head">
+                        <div>
+                            <h2 class="kp-panel-title">
+                                <template lwc:if={isArr}>ARR growth by motion</template>
+                                <template lwc:else>MRR growth by motion</template>
+                            </h2>
+                            <p class="kp-panel-sub">Month-over-month change per asset, classified like the asset actions</p>
+                        </div>
+                        <div class="kp-legend">
+                            <template for:each={legend} for:item="m">
+                                <span key={m.key} class="kp-legend-item"><span class={m.cls}></span>{m.label}</span>
+                            </template>
+                        </div>
+                    </div>
+                    <template lwc:if={growth.hasData}>
+                        <svg class="kp-chart" viewBox={growth.viewBox} preserveAspectRatio="xMidYMid meet" role="img" aria-label="Growth by motion">
+                            <template for:each={growth.ticks} for:item="t">
+                                <g key={t.key}>
+                                    <line class="kp-grid" x1={growth.left} y1={t.y} x2={growth.right} y2={t.y}></line>
+                                    <text class="kp-axis-label" x="6" y={t.ly}>{t.label}</text>
+                                </g>
+                            </template>
+                            <line class="kp-zero" x1={growth.left} y1={growth.zeroY} x2={growth.right} y2={growth.zeroY}></line>
+                            <template for:each={growth.bars} for:item="b">
+                                <rect key={b.key} class={b.cls} x={b.x} y={b.y} width={b.w} height={b.h} rx="2"><title>{b.title}</title></rect>
+                            </template>
+                            <template for:each={growth.labels} for:item="l">
+                                <text key={l.key} class="kp-axis-label" x={l.x} y="232" text-anchor="middle">{l.label}</text>
+                            </template>
+                        </svg>
+                    </template>
+                    <template lwc:else>
+                        <p class="kp-empty">No recurring revenue changes in this period.</p>
+                    </template>
+                </div>
+
+                <div class="kp-panel kp-narrow">
+                    <div class="kp-panel-head">
+                        <div>
+                            <h2 class="kp-panel-title">Products with the most growth</h2>
+                            <p class="kp-panel-sub">ARR change over the period · click to filter</p>
+                        </div>
+                    </div>
+                    <template lwc:if={hasTopProducts}>
+                        <template for:each={topProducts} for:item="p">
+                            <div key={p.key} class={p.rowCls} data-code={p.code} onclick={handleProductClick}>
+                                <div class="kp-hbar-top">
+                                    <span class="kp-hbar-name">{p.name}</span>
+                                    <span class="kp-hbar-val">{p.change} <span class="kp-muted">· {p.pct}</span></span>
+                                </div>
+                                <div class="kp-hbar-track"><div class={p.barCls} style={p.style}></div></div>
+                                <p class="kp-hbar-foot">Now {p.endArr} ARR</p>
+                            </div>
+                        </template>
+                    </template>
+                    <template lwc:else>
+                        <p class="kp-empty">No product growth in this period.</p>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Row 3: pipeline -->
+            <div class="kp-row">
+                <div class="kp-panel kp-half">
+                    <div class="kp-panel-head">
+                        <div>
+                            <h2 class="kp-panel-title">Pipeline by stage</h2>
+                            <p class="kp-panel-sub">Open opportunities</p>
+                        </div>
+                    </div>
+                    <template for:each={stageBars} for:item="s">
+                        <div key={s.key} class="kp-pbar-row">
+                            <span class="kp-pbar-label">{s.label}<span class="kp-muted"> · {s.count}</span></span>
+                            <div class="kp-pbar-track"><div class="kp-pbar-fill kp-fill-stage" style={s.style}></div></div>
+                            <span class="kp-pbar-val">{s.value}</span>
+                        </div>
+                    </template>
+                </div>
+                <div class="kp-panel kp-half">
+                    <div class="kp-panel-head">
+                        <div>
+                            <h2 class="kp-panel-title">Pipeline by product</h2>
+                            <p class="kp-panel-sub">{productPanelSubtitle} · {productPipeTotal}</p>
+                        </div>
+                    </div>
+                    <template lwc:if={hasProductPipe}>
+                        <template for:each={productPipeBars} for:item="s">
+                            <div key={s.key} class="kp-pbar-row">
+                                <span class="kp-pbar-label">{s.label}</span>
+                                <div class="kp-pbar-track"><div class="kp-pbar-fill kp-fill-product" style={s.style}></div></div>
+                                <span class="kp-pbar-val">{s.value}</span>
+                            </div>
+                        </template>
+                    </template>
+                    <template lwc:else>
+                        <p class="kp-empty">No product lines on open pipeline for this filter.</p>
+                    </template>
+                    <template lwc:if={noProductsNote}>
+                        <p class="kp-note"><lightning-icon icon-name="utility:info" size="xx-small"></lightning-icon> {noProductsNote}</p>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Row 4: asset actions + top opps -->
+            <div class="kp-row">
+                <div class="kp-panel kp-wide">
+                    <div class="kp-panel-head">
+                        <div>
+                            <h2 class="kp-panel-title">Recent asset actions</h2>
+                            <p class="kp-panel-sub">The platform's record of each recurring revenue change</p>
+                        </div>
+                        <div class="kp-legend">
+                            <template for:each={actionSummary} for:item="a">
+                                <span key={a.key} class={a.cls}>{a.label} {a.value}</span>
+                            </template>
+                        </div>
+                    </div>
+                    <template lwc:if={hasActions}>
+                        <table class="kp-tbl">
+                            <thead><tr><th>Customer</th><th>Product</th><th>Motion</th><th class="kp-r">Qty</th><th class="kp-r">ARR change</th></tr></thead>
+                            <tbody>
+                                <template for:each={actions} for:item="a">
+                                    <tr key={a.id}>
+                                        <td>{a.accountName}</td>
+                                        <td>{a.productName}</td>
+                                        <td><span class={a.badge}>{a.motionLabel}</span></td>
+                                        <td class="kp-r">{a.qty}</td>
+                                        <td class="kp-r"><span class={a.arrCls}>{a.arr}</span></td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </template>
+                    <template lwc:else>
+                        <p class="kp-empty">No asset actions for this filter.</p>
+                    </template>
+                </div>
+                <div class="kp-panel kp-narrow">
+                    <div class="kp-panel-head">
+                        <div>
+                            <h2 class="kp-panel-title">Largest open deals</h2>
+                            <p class="kp-panel-sub">Click to open</p>
+                        </div>
+                    </div>
+                    <template for:each={topOpps} for:item="o">
+                        <div key={o.id} class="kp-opp kp-clickable" data-id={o.id} onclick={openRecord}>
+                            <div>
+                                <p class="kp-opp-name">{o.name}</p>
+                                <p class="kp-muted kp-small">{o.accountName} · {o.stage} · {o.close}</p>
+                            </div>
+                            <span class="kp-opp-val">{o.value}</span>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </template>
+    </div>
+</template>

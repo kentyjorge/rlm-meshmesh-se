@@ -1,0 +1,107 @@
+# RC-60 v5 generator: "Close Won & Create Order" (contract dated to the quote) + the order-alignment flow.
+# Reads Close_Won_Create_Order.flow-meta.xml (v5: v4 + re-sync before the order) and Order_Align_To_Quote_Contract.flow-meta.xml (v2),
+# both verified in the source demo org (Dec 15, 2026), from the folder next to this script, and writes
+# <PREFIX>_Close_Won_Create_Order and <PREFIX>_Order_Align_To_Quote_Contract for one org.
+# Usage: save as gen.py, edit the config block, run `python3 gen.py [template_dir]`.
+import html, os, re, sys
+
+# ---------------- configure per org ----------------
+PREFIX = 'QB'                 # flow / action name prefix
+CLOSED_WON = 'Closed Won'     # Opportunity StageName that is Won
+ACCEPTED = 'Accepted'         # Quote Status value for accepted
+APPROVAL_FIELD = None         # OFF by default (v3/v4 have no approval gate). Set to e.g. 'RLM_Approval_Status__c'
+                              # to stop quotes whose approval is Pending/Rejected (or Status Rejected,
+                              # Denied, Needs Review, In Review) before anything changes.
+API_VERSION = None            # keep None (68.0): the syncQuoteOpportunity action in both flows needs API 68.0+
+# ----------------------------------------------------
+FLOW = f'{PREFIX}_Close_Won_Create_Order'
+ALIGN = f'{PREFIX}_Order_Align_To_Quote_Contract'
+OUT = f'force-app/main/default/flows/{FLOW}.flow-meta.xml'
+OUT_ALIGN = f'force-app/main/default/flows/{ALIGN}.flow-meta.xml'
+TOKEN = '__PREFIX___Order_Align_To_Quote_Contract'
+
+here = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__))
+s = open(os.path.join(here, 'Close_Won_Create_Order.flow-meta.xml')).read().replace(TOKEN, ALIGN)
+align = open(os.path.join(here, 'Order_Align_To_Quote_Contract.flow-meta.xml')).read().replace(TOKEN, ALIGN)
+esc = lambda v: html.escape(v, quote=True)
+
+def sub_once(a, b):
+    global s
+    assert s.count(a) >= 1, 'template changed: ' + a[:60]
+    s = s.replace(a, b)
+
+# Stage and status values (assignment values and the confirm-screen text)
+sub_once('<stringValue>Closed Won</stringValue>', f'<stringValue>{esc(CLOSED_WON)}</stringValue>')
+sub_once('<stringValue>Accepted</stringValue>', f'<stringValue>{esc(ACCEPTED)}</stringValue>')
+sub_once('&lt;b&gt;Closed Won&lt;/b&gt;', '&lt;b&gt;' + esc(esc(CLOSED_WON)) + '&lt;/b&gt;')
+sub_once('&lt;b&gt;Accepted&lt;/b&gt;', '&lt;b&gt;' + esc(esc(ACCEPTED)) + '&lt;/b&gt;')
+
+if APPROVAL_FIELD:
+    # 1) query the field on Get_Quote
+    m = re.search(r'(<recordLookups>\s*<name>Get_Quote</name>.*?)(\s*<queriedFields>Id</queriedFields>)', s, re.S)
+    assert m, 'Get_Quote not found'
+    s = s[:m.end(1)] + f'\n        <queriedFields>{APPROVAL_FIELD}</queriedFields>' + s[m.end(1):]
+    # 2) Get_Quote -> Dec_Approval (instead of Get_Activated_Contract)
+    blk = re.search(r'<recordLookups>\s*<name>Get_Quote</name>.*?</recordLookups>', s, re.S)
+    nxt = re.search(r'<connector>\s*<targetReference>([^<]+)</targetReference>', blk.group(0)).group(1)   # v4: Get_Latest_Ending_Line
+    b = blk.group(0).replace(f'<targetReference>{nxt}</targetReference>', '<targetReference>Dec_Approval</targetReference>', 1)
+    s = s[:blk.start()] + b + s[blk.end():]
+    def c(left, val):
+        return f'''            <conditions>
+                <leftValueReference>{left}</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>{val}</stringValue>
+                </rightValue>
+            </conditions>
+'''
+    conds = c(f'Get_Quote.{APPROVAL_FIELD}', 'Pending') + c(f'Get_Quote.{APPROVAL_FIELD}', 'Rejected') + ''.join(
+        c('Get_Quote.Status', v) for v in ('Rejected', 'Denied', 'Needs Review', 'In Review'))
+    dec = f'''    <decisions>
+        <name>Dec_Approval</name>
+        <label>Quote approved?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>{nxt}</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Approved</defaultConnectorLabel>
+        <rules>
+            <name>Not_Approved</name>
+            <conditionLogic>or</conditionLogic>
+{conds}            <connector>
+                <targetReference>Scr_Not_Approved</targetReference>
+            </connector>
+            <label>Not Approved</label>
+        </rules>
+    </decisions>
+'''
+    scr = f'''    <screens>
+        <name>Scr_Not_Approved</name>
+        <label>Quote not approved</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <allowBack>false</allowBack>
+        <allowFinish>true</allowFinish>
+        <allowPause>false</allowPause>
+        <fields>
+            <name>Txt_Not_Approved</name>
+            <fieldText>&lt;p&gt;&lt;b&gt;{{!Get_Quote.Name}}&lt;/b&gt; can&apos;t be accepted yet. Quote status: &lt;b&gt;{{!Get_Quote.Status}}&lt;/b&gt;. Approval status: &lt;b&gt;{{!Get_Quote.{APPROVAL_FIELD}}}&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;Finish the approval, then run Close Won &amp;amp; Create Order again. Nothing was changed.&lt;/p&gt;</fieldText>
+            <fieldType>DisplayText</fieldType>
+        </fields>
+        <showFooter>true</showFooter>
+        <showHeader>true</showHeader>
+    </screens>
+'''
+    # keep element groups together (Metadata API schema order)
+    i = s.index('    <decisions>'); s = s[:i] + dec + s[i:]
+    i = s.index('    <screens>'); s = s[:i] + scr + s[i:]
+
+if API_VERSION:
+    s = re.sub(r'<apiVersion>[^<]*</apiVersion>', f'<apiVersion>{API_VERSION}</apiVersion>', s, count=1)
+    align = re.sub(r'<apiVersion>[^<]*</apiVersion>', f'<apiVersion>{API_VERSION}</apiVersion>', align, count=1)
+
+os.makedirs(os.path.dirname(OUT), exist_ok=True)
+open(OUT, 'w').write(s)
+open(OUT_ALIGN, 'w').write(align)
+print('wrote', OUT, 'and', OUT_ALIGN, '| approval gate:', 'ON (' + APPROVAL_FIELD + ')' if APPROVAL_FIELD else 'off')

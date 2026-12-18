@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<AuthProvider xmlns="http://soap.sforce.com/2006/04/metadata">
+    <authorizeUrl>__MY_DOMAIN_URL__/services/oauth2/authorize</authorizeUrl>
+    <consumerKey>__CONSUMER_KEY__</consumerKey>
+    <consumerSecret>__CONSUMER_SECRET__</consumerSecret>
+    <defaultScopes>api refresh_token</defaultScopes>
+    <friendlyName>RevCloud</friendlyName>
+    <includeOrgIdInIdentifier>true</includeOrgIdInIdentifier>
+    <isPkceEnabled>true</isPkceEnabled>
+    <providerType>Salesforce</providerType>
+    <requireMfa>false</requireMfa>
+    <sendAccessTokenInHeader>false</sendAccessTokenInHeader>
+    <sendClientCredentialsInHeader>false</sendClientCredentialsInHeader>
+    <sendSecretInApis>true</sendSecretInApis>
+    <tokenUrl>__MY_DOMAIN_URL__/services/oauth2/token</tokenUrl>
+</AuthProvider>

@@ -1,0 +1,266 @@
+"""RC-67 Transaction & Renewal History: drive quote -> order -> activated asset for a demo history.
+
+Uses only standard platform paths (no configuration changes):
+  1. Opportunity insert (anonymous Apex) + id resolution (price book entry by selling model,
+     billing treatment by name).
+  2. Place Sales Transaction  POST /connect/rev/sales-transaction/actions/place  (quote + lines).
+  3. Wait for Quote.CalculationStatus to settle.
+  4. createOrdersFromQuote invocable (the same action as the Create Order button); wait for the order.
+  5. Activate: Order.Status Draft -> Activated (the same as the UI button); wait for the Asset.
+
+Assets are back-dated so their end dates fall in the four renewal windows (<=30, 31-60, 61-90,
+91+ days from today), plus optional "new business" assets that started recently.
+
+Every record is tagged "RC-67" in the Opportunity name so the run can be found and cleaned up.
+Writes a manifest (JSON) of every id created. Dry-run first:
+
+  python3 build_history.py --org <alias> --plan plan.json --dry-run
+  python3 build_history.py --org <alias> --plan plan.json
+
+Adapted from the approach in Salesforce Revenue Cloud Base Foundations (Apache 2.0,
+scripts/build_quote_to_asset.py and renewal_assets), rewritten for this recipe.
+"""
+import argparse, datetime as dt, json, os, subprocess, sys, tempfile, time
+
+API = "v68.0"
+QUOTE_READY = {"CompletedWithPricing", "CompletedWithTax", "TaxCalculationSuccess", "CompletedWithoutPricing"}
+ORDER_READY = {"CompletedWithPricing", "CompletedWithTax", "CompletedWithoutPricing"}
+FAILED_HINTS = ("Failed", "Incomplete")
+WINDOWS = {"<=30": 15, "31-60": 45, "61-90": 75, "91+": 150}  # days from today to asset end
+
+
+class StepError(RuntimeError):
+    pass
+
+
+def run(args, timeout=300):
+    r = subprocess.run(args, capture_output=True, text=True, timeout=timeout)
+    return r.stdout
+
+
+def query(org, soql):
+    out = json.loads(run(["sf", "data", "query", "-o", org, "-q", soql, "--json"]) or "{}")
+    if out.get("status") != 0:
+        raise StepError(f"query failed: {out.get('message')}")
+    return out["result"]["records"]
+
+
+def apex(org, code):
+    with tempfile.NamedTemporaryFile("w", suffix=".apex", delete=False) as fh:
+        fh.write(code)
+        path = fh.name
+    out = json.loads(run(["sf", "apex", "run", "-o", org, "-f", path, "--json"]) or "{}")
+    os.unlink(path)
+    res = out.get("result", {})
+    if not res.get("success"):
+        raise StepError(f"apex failed: {res.get('compileProblem') or res.get('exceptionMessage') or out.get('message')}")
+    vals = {}
+    for line in res.get("logs", "").splitlines():
+        if "|USER_DEBUG|" in line:
+            msg = line.split("|DEBUG|", 1)[-1]
+            if "=" in msg:
+                k, v = msg.split("=", 1)
+                vals[k.strip()] = v.strip()
+    return vals
+
+
+def rest(org, path, method="GET", body=None):
+    args = ["sf", "api", "request", "rest", f"/services/data/{API}{path}", "-o", org, "-X", method]
+    data = None
+    if body is not None:
+        args += ["-b", "-", "-H", "Content-Type:application/json"]
+        data = json.dumps(body)
+    r = subprocess.run(args, input=data, capture_output=True, text=True, timeout=300)
+    out = r.stdout
+    try:
+        return json.loads(out)
+    except json.JSONDecodeError:
+        raise StepError(f"non-JSON response from {path}: {(out or r.stderr)[:300]}")
+
+
+def poll(fn, what, timeout=300, interval=5):
+    deadline, last = time.time() + timeout, None
+    while time.time() < deadline:
+        done, last = fn()
+        if done:
+            return last
+        time.sleep(interval)
+    raise StepError(f"timed out waiting for {what} (last: {last})")
+
+
+def esc(s):
+    return s.replace("\\", "\\\\").replace("'", "\\'")
+
+
+def resolve(org, item, start, end):
+    skus = ", ".join(f"'{esc(s)}'" for s in item["skus"])
+    code = f"""
+Account a = [SELECT Id, Name, CurrencyIsoCode, ShippingCity, (SELECT Id FROM Contacts LIMIT 1) FROM Account WHERE Name = '{esc(item['account'])}' LIMIT 1];
+if (a.ShippingCity == null || a.Contacts.isEmpty()) {{ throw new HandledException('Account ' + a.Name + ' needs a shipping address and at least one contact, or order activation fails (FAILED_ACTIVATION)'); }}
+Pricebook2 pb = [SELECT Id FROM Pricebook2 WHERE IsStandard = true LIMIT 1];
+List<String> skus = new List<String>{{{skus}}};
+Integer i = 0;
+for (String sku : skus) {{
+    List<PricebookEntry> e = [SELECT Id, UnitPrice, Product2Id, ProductSellingModel.SellingModelType
+        FROM PricebookEntry WHERE Product2.StockKeepingUnit = :sku AND Pricebook2Id = :pb.Id
+        AND CurrencyIsoCode = :a.CurrencyIsoCode AND IsActive = true
+        AND ProductSellingModel.Name = '{esc(item['selling_model'])}' LIMIT 1];
+    if (e.isEmpty()) {{ throw new HandledException('No active ' + a.CurrencyIsoCode + ' entry for ' + sku + ' / {esc(item['selling_model'])}'); }}
+    System.debug('SKU' + i + '_PRODUCT=' + e[0].Product2Id);
+    System.debug('SKU' + i + '_PBE=' + e[0].Id);
+    System.debug('SKU' + i + '_PRICE=' + e[0].UnitPrice);
+    System.debug('SKU' + i + '_MODEL=' + e[0].ProductSellingModel.SellingModelType);
+    i++;
+}}
+List<BillingTreatment> t = [SELECT Id FROM BillingTreatment WHERE Status = 'Active'
+    AND CurrencyIsoCode = :a.CurrencyIsoCode AND Name LIKE '%{esc(item.get('treatment', 'Advance'))}%' LIMIT 1];
+if (t.isEmpty()) {{ throw new HandledException('No active billing treatment like {esc(item.get('treatment', 'Advance'))} for ' + a.CurrencyIsoCode); }}
+Opportunity o = new Opportunity(AccountId = a.Id, Name = 'RC-67 ' + a.Name + ' {item['label']}',
+    StageName = 'Proposal/Quote', CloseDate = Date.valueOf('{start}'), Pricebook2Id = pb.Id,
+    CurrencyIsoCode = a.CurrencyIsoCode);
+insert o;
+System.debug('ACCOUNT=' + a.Id);
+System.debug('CURRENCY=' + a.CurrencyIsoCode);
+System.debug('PRICEBOOK=' + pb.Id);
+System.debug('TREATMENT=' + t[0].Id);
+System.debug('OPP=' + o.Id);
+"""
+    return apex(org, code)
+
+
+def place(org, ids, item, start, end):
+    recs = [{"referenceId": "refQuote", "record": {
+        "attributes": {"type": "Quote", "method": "POST"},
+        "Name": f"RC-67 {item['account']} {item['label']}", "QuoteAccountId": ids["ACCOUNT"],
+        "OpportunityId": ids["OPP"], "Pricebook2Id": ids["PRICEBOOK"], "CurrencyIsoCode": ids["CURRENCY"],
+        "Status": "Draft", "StartDate": start}}]
+    for i, _ in enumerate(item["skus"]):
+        model = ids[f"SKU{i}_MODEL"]
+        line = {"attributes": {"type": "QuoteLineItem", "method": "POST"}, "QuoteId": "@{refQuote.id}",
+                "Product2Id": ids[f"SKU{i}_PRODUCT"], "PricebookEntryId": ids[f"SKU{i}_PBE"],
+                "UnitPrice": float(ids[f"SKU{i}_PRICE"]), "Quantity": item.get("quantity", 1), "StartDate": start}
+        if model == "TermDefined":
+            line["EndDate"] = end
+        if model != "OneTime":
+            line.update(PeriodBoundary="Anniversary", BillingTreatmentId=ids["TREATMENT"],
+                        BillingFrequency=item.get("billing_frequency", "Annual"))
+        recs.append({"referenceId": f"refLine{i}", "record": line})
+    body = {"pricingPref": "System",
+            "configurationPref": {"configurationMethod": "Skip", "configurationOptions": {
+                "validateProductCatalog": False, "validateAmendRenewCancel": False,
+                "executeConfigurationRules": False, "addDefaultConfiguration": False}},
+            "graph": {"graphId": "rc67", "records": recs}}
+    resp = rest(org, "/connect/rev/sales-transaction/actions/place", "POST", body)
+    if isinstance(resp, list) and resp and "errorCode" in resp[0]:
+        raise StepError(f"place: {resp[0].get('message')}")
+    if isinstance(resp, dict) and (resp.get("errorResponse") or resp.get("isSuccess") is False):
+        raise StepError(f"place failed: {json.dumps(resp.get('errorResponse') or resp)[:400]}")
+    rows = query(org, f"SELECT Id FROM Quote WHERE OpportunityId = '{ids['OPP']}' ORDER BY CreatedDate DESC LIMIT 1")
+    if not rows:
+        raise StepError(f"no quote created: {json.dumps(resp)[:300]}")
+    qid = rows[0]["Id"]
+    if not query(org, f"SELECT Id FROM QuoteLineItem WHERE QuoteId = '{qid}' LIMIT 1"):
+        raise StepError(f"quote {qid} has no lines")
+    return qid
+
+
+def status_check(org, obj, rec_id, ready):
+    def fn():
+        r = query(org, f"SELECT CalculationStatus FROM {obj} WHERE Id = '{rec_id}'")[0]["CalculationStatus"]
+        if r and any(h in r for h in FAILED_HINTS):
+            raise StepError(f"{obj} calculation failed: {r}")
+        return (r in ready), r
+    return fn
+
+
+def create_order(org, qid):
+    resp = rest(org, "/actions/standard/createOrdersFromQuote", "POST", {"inputs": [{"quoteId": qid}]})
+    if isinstance(resp, list) and resp and resp[0].get("isSuccess") is False:
+        raise StepError(f"createOrdersFromQuote: {resp[0].get('errors')}")
+
+    def fn():
+        rows = query(org, f"SELECT Id FROM Order WHERE QuoteId = '{qid}' ORDER BY CreatedDate DESC LIMIT 1")
+        return (bool(rows), rows[0]["Id"] if rows else None)
+    return poll(fn, "order from quote", 300, 5)
+
+
+def activate(org, oid, effective):
+    vals = apex(org, f"""
+Order o = [SELECT Id FROM Order WHERE Id = '{oid}'];
+o.Status = 'Activated';
+o.EffectiveDate = Date.valueOf('{effective}');
+update o;
+System.debug('STATUS=' + [SELECT Status FROM Order WHERE Id = '{oid}'].Status);
+""")
+    if vals.get("STATUS") != "Activated":
+        raise StepError(f"order {oid} did not activate ({vals})")
+
+
+def wait_assets(org, account_id, product_ids, since):
+    plist = ", ".join(f"'{p}'" for p in product_ids)
+    def fn():
+        rows = query(org, "SELECT Id, Name, LifecycleStartDate, LifecycleEndDate FROM Asset "
+                          f"WHERE AccountId = '{account_id}' AND Product2Id IN ({plist}) "
+                          f"AND CreatedDate >= {since}")
+        return (len(rows) >= len(product_ids), rows)
+    return poll(fn, "asset after activation", 300, 10)
+
+
+def dates(item, today):
+    if item.get("window") in WINDOWS:
+        end = today + dt.timedelta(days=WINDOWS[item["window"]])
+    else:  # new business: started N days ago
+        start = today - dt.timedelta(days=int(item.get("started_days_ago", 30)))
+        end = start.replace(year=start.year + 1) - dt.timedelta(days=1)
+        return start, end
+    try:
+        start = end.replace(year=end.year - 1) + dt.timedelta(days=1)
+    except ValueError:  # 29 Feb
+        start = end - dt.timedelta(days=364)
+    return start, end
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--org", required=True)
+    ap.add_argument("--plan", required=True)
+    ap.add_argument("--manifest", default="rc67-manifest.json")
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+    plan = json.load(open(a.plan))
+    today = dt.date.today()
+    results, ok = [], True
+    for item in plan["items"]:
+        start, end = dates(item, today)
+        print(f"- {item['label']:<14} {item['account']:<22} {','.join(item['skus']):<24} {start} -> {end}")
+        if a.dry_run:
+            continue
+        rec = {"label": item["label"], "account": item["account"], "skus": item["skus"],
+               "start": str(start), "end": str(end)}
+        try:
+            ids = resolve(a.org, item, str(start), str(end))
+            rec["opportunity"] = ids["OPP"]
+            qid = place(a.org, ids, item, str(start), str(end)); rec["quote"] = qid
+            rec["quote_status"] = poll(status_check(a.org, "Quote", qid, QUOTE_READY), "quote pricing")
+            rec["quote_total"] = query(a.org, f"SELECT GrandTotal FROM Quote WHERE Id = '{qid}'")[0]["GrandTotal"]
+            oid = create_order(a.org, qid); rec["order"] = oid
+            rec["order_status"] = poll(status_check(a.org, "Order", oid, ORDER_READY), "order pricing")
+            since = dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
+            activate(a.org, oid, str(start))
+            assets = wait_assets(a.org, ids["ACCOUNT"], [ids[f"SKU{i}_PRODUCT"] for i in range(len(item["skus"]))], since)
+            rec["assets"] = [{"id": x["Id"], "name": x["Name"], "end": x["LifecycleEndDate"]} for x in assets]
+            rec["result"] = "ok"
+            print(f"    ok: quote {qid} ({rec['quote_total']}) order {oid} assets {len(assets)}")
+        except Exception as e:  # keep going; record the failure
+            ok = False
+            rec["result"] = f"FAILED: {e}"
+            print(f"    FAILED: {e}")
+        results.append(rec)
+        json.dump({"org": a.org, "run_on": str(today), "items": results}, open(a.manifest, "w"), indent=1)
+    if not a.dry_run:
+        print(f"\nmanifest: {a.manifest}")
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

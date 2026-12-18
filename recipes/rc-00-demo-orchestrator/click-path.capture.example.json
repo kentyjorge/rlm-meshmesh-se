@@ -1,0 +1,53 @@
+{
+  "_about": "Example capture used to test build_click_path.py. The values are illustrative (shaped like a QuantumBit run); a real run writes observed values from the A0 browser walk on the ZZ Capture accounts.",
+  "meta": {
+    "demoName": "QuantumBit Revenue Cloud Demo",
+    "capturedAt": "2026-12-12T15:00:00Z",
+    "presenter": "Demo Admin",
+    "presenterDir": "/workspace/shared/revcloud-demo/presenter"
+  },
+  "accounts": {
+    "fresh": {"live": "Coralbay Technologies", "rehearsal": "ZZ Rehearsal Coralbay Technologies 1", "capture": "ZZ Capture Coralbay Technologies 1"},
+    "established": {"live": "Sakura Systems", "rehearsal": "ZZ Rehearsal Sakura Systems 1", "capture": "ZZ Capture Sakura Systems 1"}
+  },
+  "steps": [
+    {"scene": "catalog", "step": 1, "observed": "A new quote named after the opportunity opens on the line editor with 0 lines.", "waitSeconds": 9, "status": "ok"},
+    {"scene": "catalog", "step": 2, "observed": "QuantumBit Software with categories Bundle, API, Licenses, Training, Maintenance, Subscription; Bundle lists 4 products.", "waitSeconds": 4, "status": "ok"},
+    {"scene": "catalog", "step": 3, "observed": "QuantumBit Database, Term Annual, $12,000.00.", "waitSeconds": 3, "status": "ok"},
+
+    {"scene": "guided-quote", "step": 1, "observed": "Guided Quote opens: 'Building a quote for Coralbay Technologies - QuantumBit Platform.'", "waitSeconds": 3, "status": "ok"},
+    {"scene": "guided-quote", "step": 2, "observed": "Guided Quote: Scope.", "waitSeconds": 1, "status": "ok"},
+    {"scene": "guided-quote", "step": 3, "observed": "Guided Quote: API Usage.", "waitSeconds": 1, "status": "ok"},
+    {"scene": "guided-quote", "step": 4, "observed": "API quantity defaults to 10.", "waitSeconds": 1, "status": "ok"},
+    {"scene": "guided-quote", "step": 5, "observed": "End date reads 36 months after the start date, minus one day.", "waitSeconds": 1, "status": "ok"},
+    {"scene": "guided-quote", "step": 6, "observed": "QuantumBit Complete Solution x 1; Additional Flows - QB Starter x 1 at $24,000.00 / yr; Additional API x 10 at $15,000.00 / yr = $150,000.00 / yr. Estimated total $443,700.00. Note: a discount of 15% or more needs Manager approval.", "waitSeconds": 1, "status": "ok"},
+    {"scene": "guided-quote", "step": 7, "observed": "Quote created: Coralbay Technologies - QuantumBit Platform - Guided Quote (00000312), grand total $347,962.50. No 'Some steps need attention'.", "waitSeconds": 38, "status": "slow"},
+    {"scene": "guided-quote", "step": 8, "observed": "6 lines: QuantumBit Complete Solution $0.00, API Access Requests (AEH) 100, QuantumBit Database 1, QB API Management Solution 1, Additional Flows - QB Starter 1, Additional API 10. Grand total $347,962.50.", "waitSeconds": 5, "status": "ok"},
+
+    {"scene": "ramp", "step": 1, "observed": "Build Ramp Schedule dialog, segment type Yearly.", "waitSeconds": 2, "status": "ok"},
+    {"scene": "ramp", "step": 2, "observed": "Year 1, Year 2, Year 3 with continuous dates; 'Ramp schedule created.'", "waitSeconds": 21, "status": "slow"},
+    {"scene": "ramp", "step": 3, "observed": "Year 1 $115,987.50, Year 2 $121,786.88, Year 3 $127,586.25; term 36 months; grand total $365,360.63.", "waitSeconds": 6, "status": "ok"},
+
+    {"scene": "partner", "step": 1, "observed": "Partner Account reads Robot Resellers; toast 'Quote was saved.'", "waitSeconds": 2, "status": "ok"},
+    {"scene": "partner", "step": 2, "observed": "The reprice did not finish: 'The pricing request failed: Invalid tag attribute name key'.", "waitSeconds": 12, "status": "failed", "cause": "The partner attribute was missing its context tag in this run.", "fix": "Add the tag to the sales transaction context (RC-K8) and run refresh_pricing.py, then reprice."},
+
+    {"scene": "clauses", "step": 1, "observed": "Payment Terms Net 45 and Auto Renewal ticked after save.", "waitSeconds": 2, "status": "ok"},
+    {"scene": "clauses", "step": 2, "observed": "Quote Terms: Automatic Renewal, Data Security and Protection, Payment Terms - Net 45. No Net 30 clause.", "waitSeconds": 3, "status": "ok"},
+
+    {"scene": "approval", "step": 1, "observed": "The agent names Manager approval (discount level 1) and Payment Terms approval (Net 45) and says it used Get Quote Approval Context.", "waitSeconds": 8, "status": "ok"},
+    {"scene": "approval", "step": 2, "observed": "'Submitted for approval. Status: Pending.'", "waitSeconds": 4, "status": "ok"},
+    {"scene": "approval", "step": 3, "click": "Sign in as Avery Manager, open the quote, Approvals tab, approve both work items.", "observed": "Avery Manager approves Manager Approver and Payment Terms; quote status Approved.", "waitSeconds": 6, "status": "ok"},
+
+    {"scene": "proposal", "step": 1, "observed": "QB_Customer_Quote is in the list; generation took 18 seconds; Coralbay Technologies - Quote 00000312.pdf, 4 pages.", "waitSeconds": 18, "status": "slow"},
+    {"scene": "proposal", "step": 2, "observed": "QuantumBit logo and blue headings, customer name, Year 1-3 sections, grand total $365,360.63, Special Terms with three clauses.", "waitSeconds": 2, "status": "ok"},
+    {"scene": "proposal", "step": 3, "observed": "12 sections load; the AI draft fills the Executive Summary in 6 seconds; Export PDF adds Statement of Work - 00000312.pdf to Files.", "waitSeconds": 6, "status": "ok"},
+
+    {"scene": "contract-order", "step": 1, "observed": "Contract 00000101, status Activated, start 2027-01-01, term 36 months.", "waitSeconds": 7, "status": "ok"},
+    {"scene": "contract-order", "step": 2, "observed": "Opportunity Closed Won, quote Accepted, order 00000210 for $365,360.63, Draft.", "waitSeconds": 11, "status": "slow"},
+    {"scene": "contract-order", "step": 3, "observed": "Order Activated; the account shows 6 assets.", "waitSeconds": 9, "status": "ok"},
+
+    {"scene": "lifecycle", "step": 1, "observed": "6 assets: QuantumBit Complete Solution and its 3 components, Additional Flows, Additional API x 10; end date 2027-12-31.", "waitSeconds": 4, "status": "ok"},
+    {"scene": "lifecycle", "step": 2, "observed": "Amendment Quote on 'Sakura Systems - Upsell - 2026-12-12', end date 2027-12-31.", "waitSeconds": 14, "status": "slow"},
+    {"scene": "lifecycle", "step": 3, "observed": "4 assets offered (3 bundle children shown under the bundle); renewal quote with 7 Renew lines, 12 months, grand total $131,840.00.", "waitSeconds": 16, "status": "slow"}
+  ]
+}

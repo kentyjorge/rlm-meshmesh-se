@@ -1,0 +1,51 @@
+{
+  "_about": "Slack Record Layouts captured from a customer demo org on 2026-12-11 (read in Setup; not a Metadata API type). Replace {{PREFIX}} and the profiles for a new org.",
+  "slackAppsSetup": {
+    "termsAgreed": true,
+    "salesCloudForSlack": false,
+    "permissionsAssigned": false,
+    "linkUnfurling": "Show Buttons Only",
+    "salesforceForSlackInstalled": false
+  },
+  "layouts": [
+    {
+      "object": "ApprovalWorkItem",
+      "layoutName": "{{PREFIX}}_ApprovalWorkItem_Slack",
+      "sourceName": "APWISlackOne",
+      "layoutType": "Record CRUD",
+      "viewMode": "recordcrud",
+      "fields": [
+        { "label": "Approval Chain Name", "create": false, "edit": true, "view": true, "required": false, "readOnly": true, "locked": true },
+        { "label": "Approval Condition Name", "create": false, "edit": true, "view": true, "required": false, "readOnly": true, "locked": true },
+        { "label": "Approval Submission", "create": false, "edit": true, "view": true, "required": false, "readOnly": true, "locked": true },
+        { "label": "Assigned To", "create": false, "edit": true, "view": true, "required": false, "readOnly": true, "locked": true },
+        { "label": "Comments", "create": false, "edit": true, "view": true, "required": false, "readOnly": true, "locked": true },
+        { "label": "Parent Work Item", "create": false, "edit": true, "view": true, "required": false, "readOnly": true, "locked": true },
+        { "label": "Status", "create": false, "edit": true, "view": true, "required": false, "readOnly": true, "locked": true },
+        { "label": "Related Record", "create": false, "edit": true, "view": true, "required": false, "readOnly": true, "locked": true }
+      ],
+      "actions": [],
+      "profiles": ["System Administrator", "RLM Sales Operations"]
+    },
+    {
+      "object": "Quote",
+      "layoutName": "{{PREFIX}}_Quote_Slack",
+      "sourceName": "QuoteSlackOne",
+      "layoutType": "Record CRUD",
+      "viewMode": "recordcrud",
+      "fields": [
+        { "label": "Quote Name", "create": true, "edit": true, "view": true, "required": true, "readOnly": false, "locked": true },
+        { "label": "Quote Currency", "create": true, "edit": true, "view": true, "required": true, "readOnly": false, "locked": true },
+        { "label": "Account Name", "create": false, "edit": true, "view": true, "required": false, "readOnly": true, "locked": true },
+        { "label": "Approval Level", "create": false, "edit": true, "view": true, "required": false, "readOnly": true, "locked": true },
+        { "label": "Discount Percent", "create": false, "edit": true, "view": true, "required": false, "readOnly": true, "locked": true },
+        { "label": "Payment Terms", "create": true, "edit": true, "view": true, "required": false, "readOnly": false, "locked": false },
+        { "label": "Start Date", "create": true, "edit": true, "view": true, "required": false, "readOnly": false, "locked": false },
+        { "label": "Status", "create": true, "edit": true, "view": true, "required": false, "readOnly": false, "locked": false }
+      ],
+      "optionalFields": ["Grand Total", "{{PREFIX}}_Max_Line_Discount__c", "{{PREFIX}}_Approval_Band__c", "{{PREFIX}}_Deal_Type__c"],
+      "actions": [],
+      "profiles": ["System Administrator", "RLM Sales Operations"]
+    }
+  ]
+}

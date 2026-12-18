@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Access to the quote clause checkboxes used by the automatic clause rules.</description>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote.Auto_Renewal_Clause__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Quote.Include_Limitation_Clause__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>QC Quote Terms</label>
+</PermissionSet>

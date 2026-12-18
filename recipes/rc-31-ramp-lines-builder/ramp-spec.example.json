@@ -1,0 +1,46 @@
+{
+  "_about": "Worked example for the RLM Ramp Lines recipe (customer demo, Dec 2026). Replace the quote and dates for a new org.",
+  "orgAlias": "{{ORG_ALIAS}}",
+  "quoteId": "{{QUOTE_ID}}",
+  "segmentType": "Yearly",
+  "segments": [
+    {
+      "name": "Year 1",
+      "segmentType": "Yearly",
+      "startDate": "2026-12-01",
+      "endDate": "2027-11-30",
+      "uplift": null,
+      "discount": null
+    },
+    {
+      "name": "Year 2",
+      "segmentType": "Yearly",
+      "startDate": "2027-12-01",
+      "endDate": "2028-11-30",
+      "uplift": 5,
+      "discount": null
+    },
+    {
+      "name": "Year 3",
+      "segmentType": "Yearly",
+      "startDate": "2028-12-01",
+      "endDate": "2029-11-30",
+      "uplift": 10,
+      "discount": null
+    }
+  ],
+  "additionalSegmentLines": {},
+  "expected": {
+    "rampedGroups": 3,
+    "RLM_TermMonths__c": 36,
+    "RLM_EndDate__c": "2029-11-30",
+    "standardQuoteEndDate": null,
+    "upliftBehaviour": "Each segment's uplift applies to the base price (non-compounding); stored on QuoteLineGroup.UnitPriceUplift",
+    "tests": "QuoteRampControllerTest 15/15"
+  },
+  "applyGroupRampArgs": {
+    "quoteId": "{{QUOTE_ID}}",
+    "segmentsJson": "JSON array of the segments above",
+    "additionalSegmentLinesJson": "Map as JSON, keys are 1-based segment numbers 2..N: {\"2\": [\"<QuoteLineItemId>\"], \"3\": [\"<id1>\",\"<id2>\"]}; {} when none"
+  }
+}

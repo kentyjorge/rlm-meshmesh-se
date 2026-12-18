@@ -1,0 +1,57 @@
+{
+ "items": [
+  {
+   "label": "acme-preprod",
+   "schedule": "<BillingScheduleId>",
+   "pay": "full"
+  },
+  {
+   "label": "apex-msgs-overdue",
+   "schedule": "<BillingScheduleId>",
+   "pay": "none"
+  },
+  {
+   "label": "apex-gov-current",
+   "schedule": "<BillingScheduleId>",
+   "pay": "none"
+  },
+  {
+   "label": "gm-apiprod-partial",
+   "schedule": "<BillingScheduleId>",
+   "pay": "partial:1500"
+  },
+  {
+   "label": "gm-flows-credit",
+   "schedule": "<BillingScheduleId>",
+   "pay": "full",
+   "credit": 0
+  },
+  {
+   "label": "infi-graph-paid",
+   "schedule": "<BillingScheduleId>",
+   "pay": "full"
+  },
+  {
+   "label": "infi-api-overdue",
+   "schedule": "<BillingScheduleId>",
+   "pay": "none"
+  },
+  {
+   "label": "infi-msgs-overdue",
+   "schedule": "<BillingScheduleId>",
+   "pay": "none",
+   "credit": 2000
+  },
+  {
+   "label": "infi-graph2-paid",
+   "schedule": "<BillingScheduleId>",
+   "pay": "full"
+  },
+  {
+   "label": "sfdc-api-paid",
+   "schedule": "<BillingScheduleId>",
+   "pay": "full"
+  }
+ ],
+ "_note": "Fill schedule ids from: SELECT Id, BillingAccount.Name, NextBillingDate, TotalAmount FROM BillingSchedule WHERE Status='ReadyForInvoicing'"
+}

@@ -1,0 +1,12 @@
+<!-- Insert inside the Opportunity record page highlights panel:
+     componentInstanceProperties name=actionNames -> valueList. Place it after the existing quote buttons. -->
+<valueListItems>
+    <value>Opportunity.{{PREFIX}}_Close_Won_Create_Order</value>
+    <visibilityRule>
+        <criteria>
+            <leftValue>{!Record.IsClosed}</leftValue>
+            <operator>EQUAL</operator>
+            <rightValue>false</rightValue>
+        </criteria>
+    </visibilityRule>
+</valueListItems>

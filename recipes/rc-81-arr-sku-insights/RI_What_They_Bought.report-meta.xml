@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Report xmlns="http://soap.sforce.com/2006/04/metadata">
+    <columns>
+        <field>Asset$Name</field>
+    </columns>
+    <columns>
+        <field>Asset$Product2.ProductCode</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Asset$CurrentQuantity</field>
+    </columns>
+    <columns>
+        <field>Asset$LifecycleStartDate</field>
+    </columns>
+    <columns>
+        <field>Asset$LifecycleEndDate</field>
+    </columns>
+    <columns>
+        <aggregateTypes>Sum</aggregateTypes>
+        <field>Asset$CurrentMrr</field>
+    </columns>
+    <description>What did they buy, when: SKUs per customer with term dates and MRR.</description>
+    <filter>
+        <criteriaItems>
+            <column>Asset.AssetActions$CategoryEnum</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value>Initial Sale</value>
+        </criteriaItems>
+        <criteriaItems>
+            <column>Asset$Parent.Name</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>equals</operator>
+            <value></value>
+        </criteriaItems>
+    </filter>
+    <format>Summary</format>
+    <groupingsDown>
+        <dateGranularity>Day</dateGranularity>
+        <field>Asset$Account.Name</field>
+        <sortOrder>Asc</sortOrder>
+    </groupingsDown>
+    <name>What They Bought</name>
+    <reportType>RI_Assets_with_Asset_Actions__c</reportType>
+    <scope>organization</scope>
+    <showDetails>true</showDetails>
+    <timeFrameFilter>
+        <dateColumn>Asset$LifecycleStartDate</dateColumn>
+        <interval>INTERVAL_CUSTOM</interval>
+    </timeFrameFilter>
+</Report>

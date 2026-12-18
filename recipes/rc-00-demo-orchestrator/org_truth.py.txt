@@ -1,0 +1,121 @@
+"""
+RC-00 Wave 0 org check (A0). READ-ONLY: queries and describes only, changes nothing.
+Rename to org_truth.py and run:  python3 -I org_truth.py --org <literal alias> --out /workspace/shared/revcloud-demo/org-truth.json
+A0 copies the result into spec.orgTruth. Recipes and briefs read these values instead of assuming
+(stage 'Prospecting', USD, clause category names, mapper names, Labor family ...).
+Test enforcement and credential-write permissions can't be read without deploying; A0 records them
+from the first real deploy (testsEnforced) and from RC-10 (credentialWrites).
+"""
+import argparse, json, re, subprocess
+from collections import Counter
+
+def sf_json(args):
+    r = subprocess.run(['sf'] + args + ['--json'], capture_output=True, text=True)
+    s = r.stdout[r.stdout.find('{'):] if '{' in r.stdout else ''
+    try: return json.loads(s)
+    except Exception: return {'status': 1, 'message': (r.stderr or r.stdout)[-300:]}
+
+def query(org, soql, tooling=False):
+    d = sf_json(['data', 'query', '-o', org, '-q', soql] + (['--use-tooling-api'] if tooling else []))
+    if d.get('status') != 0: raise RuntimeError(d.get('message', '')[:200])
+    return d['result']['records']
+
+def picklist(org, obj, field):
+    d = sf_json(['sobject', 'describe', '-s', obj, '-o', org])
+    for f in d.get('result', {}).get('fields', []):
+        if f['name'] == field:
+            return [p['value'] for p in f.get('picklistValues', []) if p.get('active')]
+    return []
+
+def safe(fn, default=None):
+    try: return fn()
+    except Exception as e: return {'error': str(e)[:160]} if default is None else default
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--org', required=True)
+    ap.add_argument('--out', required=True)
+    a = ap.parse_args()
+    org = a.org
+    t = {}
+    stages = safe(lambda: query(org, 'SELECT ApiName, IsClosed, IsWon, SortOrder FROM OpportunityStage WHERE IsActive = true ORDER BY SortOrder'), [])
+    t['openStages'] = [s['ApiName'] for s in stages if not s['IsClosed']]
+    t['firstOpenStage'] = t['openStages'][0] if t['openStages'] else None
+    t['closedWonStage'] = next((s['ApiName'] for s in stages if s['IsWon']), None)
+    t['hasProspecting'] = 'Prospecting' in t['openStages']
+    t['opportunityTypes'] = safe(lambda: picklist(org, 'Opportunity', 'Type'), [])
+    cur = safe(lambda: query(org, 'SELECT IsoCode, IsCorporate FROM CurrencyType WHERE IsActive = true'), [])
+    t['currencies'] = [c['IsoCode'] for c in cur]
+    t['corporateCurrency'] = next((c['IsoCode'] for c in cur if c['IsCorporate']), None)
+    who = safe(lambda: sf_json(['org', 'display', '-o', org])['result'].get('username'))
+    t['userDefaultCurrency'] = safe(lambda: query(org, f"SELECT DefaultCurrencyIsoCode FROM User WHERE Username = '{who}'")[0]['DefaultCurrencyIsoCode'])
+    if len(t['currencies']) > 1:
+        accs = safe(lambda: query(org, 'SELECT CurrencyIsoCode FROM Account ORDER BY CreatedDate DESC LIMIT 50'), [])
+        opps = safe(lambda: query(org, 'SELECT CurrencyIsoCode FROM Opportunity ORDER BY CreatedDate DESC LIMIT 50'), [])
+        t['recentAccountCurrency'] = Counter(r['CurrencyIsoCode'] for r in accs).most_common(1)[0][0] if accs else None
+        t['recentOpportunityCurrency'] = Counter(r['CurrencyIsoCode'] for r in opps).most_common(1)[0][0] if opps else None
+        t['currencyTrap'] = any(x and x != t['corporateCurrency'] for x in (t.get('recentAccountCurrency'), t.get('recentOpportunityCurrency'), t['userDefaultCurrency'] if isinstance(t['userDefaultCurrency'], str) else None))
+    t['productFamilies'] = safe(lambda: picklist(org, 'Product2', 'Family'), [])
+    t['hasLaborFamily'] = 'Labor' in t['productFamilies']
+    t['catalogs'] = [r['Code'] for r in safe(lambda: query(org, 'SELECT Code FROM ProductCatalog'), [])]
+    t['clauseCategories'] = [r['DeveloperName'] for r in safe(lambda: query(org, 'SELECT DeveloperName FROM ClauseCatgConfiguration'), [])]
+    tmpl = safe(lambda: query(org, "SELECT Name, Status, ExtractOmniDataTransformName, MapperOmniDataTransformName FROM DocumentTemplate WHERE Name LIKE 'RLM%' AND IsActive = true"), [])
+    maps = {r['Name']: r['IsActive'] for r in safe(lambda: query(org, 'SELECT Name, IsActive FROM OmniDataTransform'), [])}
+    t['templateMappers'] = {r['Name']: {'extract': r['ExtractOmniDataTransformName'], 'extractActive': maps.get(r['ExtractOmniDataTransformName']),
+                                        'transform': r['MapperOmniDataTransformName'], 'transformActive': maps.get(r['MapperOmniDataTransformName'])} for r in tmpl}
+    pp = safe(lambda: query(org, "SELECT ApiName, ExpressionSet.ApiName FROM ExpressionSetVersion WHERE IsActive = true AND ExpressionSet.ApiName LIKE 'RLM_Default%'"), [])
+    t['activeProcedureVersions'] = {r['ExpressionSet']['ApiName']: r['ApiName'] for r in pp}
+    t['approvalFlowsActive'] = [r['Definition']['DeveloperName'] for r in safe(lambda: query(org, "SELECT Definition.DeveloperName FROM Flow WHERE ProcessType = 'ApprovalWorkflow' AND Status = 'Active'", True), [])]
+    t['screenFlows'] = {n: bool(safe(lambda n=n: query(org, f"SELECT Id FROM Flow WHERE Definition.DeveloperName = '{n}' AND Status = 'Active' AND ProcessType = 'Flow'", True), []))
+                        for n in ('RLM_CreateContractFromQuote', 'RLM_CreateOrdersFromQuote')}
+    t['multiCurrency'] = len(t['currencies']) > 1
+    # v2.2 probes (all read-only)
+    def apex_probe():
+        import tempfile, os
+        code = "System.debug('PROBE_PST=' + (Type.forName('RevSalesTrxn', 'PlaceSalesTransactionExecutor') != null));"
+        with tempfile.NamedTemporaryFile('w', suffix='.apex', delete=False) as f: f.write(code); path = f.name
+        r = subprocess.run(['sf', 'apex', 'run', '-o', org, '-f', path], capture_output=True, text=True); os.unlink(path)
+        return 'PROBE_PST=true' in (r.stdout + r.stderr)
+    t['revSalesTrxnAvailable'] = safe(apex_probe, False)
+    t['createContractActionAvailable'] = safe(lambda: sf_json(['api', 'request', 'rest', '/services/data/v66.0/actions/standard/createContract', '-o', org]).get('name') == 'createContract'
+                                              or 'createContract' in json.dumps(sf_json(['api', 'request', 'rest', '/services/data/v66.0/actions/standard', '-o', org])), False)
+    def std_action(name):
+        r = subprocess.run(['sf', 'api', 'request', 'rest', f'/services/data/v66.0/actions/standard/{name}', '-o', org], capture_output=True, text=True)
+        out = r.stdout
+        return '"inputs"' in out and 'NOT_FOUND' not in out   # a describe lists inputs; a missing action returns NOT_FOUND
+    # syncQuoteOpportunity is a flow-only action type (not listed by /actions/standard); a validate-only deploy is its check
+    t['syncQuoteActionAvailable'] = 'flow-only: check with a validate-only deploy (RC-60 Step 3)'
+    t['createOrdersActionAvailable'] = safe(lambda: std_action('createOrdersFromQuote'), False)
+    t['pricingProcedureRouting'] = safe(lambda: [f"{r['ProcedurePlanOption']['ExpressionSetApiName']}: {r['FieldPath']} {r['Operator']}" for r in query(org, 'SELECT ProcedurePlanOption.ExpressionSetApiName, FieldPath, Operator FROM ProcedurePlanCriterion')], [])
+    def leftover():
+        rt = query(org, "SELECT Name, VersionNumber, IsEnabled FROM CalculationProcedureVersion WHERE CalculationProcedure.Name LIKE '%Default Pricing Procedure%'")
+        dt = query(org, "SELECT ApiName, IsActive FROM ExpressionSetVersion WHERE ApiName LIKE 'RLM_DefaultPricingProcedure%'")
+        nums = {int(re.search(r'_V(\d+)$', r['ApiName']).group(1)) for r in dt if re.search(r'_V(\d+)$', r['ApiName'])}
+        t['defaultProcedureActiveVersion'] = next((r['ApiName'] for r in dt if r['IsActive']), None)
+        return [f"v{int(r['VersionNumber'])} {r['Name']} enabled={r['IsEnabled']}" for r in rt if int(r['VersionNumber']) not in nums]
+    t['leftoverRuntimeVersions'] = safe(leftover, [])
+    t['renewalTermUnits'] = safe(lambda: picklist(org, 'Contract', 'RenewalTermUnit'), [])
+    qb = safe(lambda: query(org, "SELECT VersionNumber, Status FROM DocumentTemplate WHERE Name = 'QB_Customer_Quote' AND IsActive = true"), [])
+    cnt = {r['n']: r['expr0'] for r in safe(lambda: [{'n': x['Name'], 'expr0': x['expr0']} for x in query(org,
+           "SELECT OmniDataTransformation.Name Name, COUNT(Id) FROM OmniDataTransformItem WHERE OmniDataTransformation.Name IN ('QBCustomerQuoteExtract','QBCustomerQuoteTransform') GROUP BY OmniDataTransformation.Name")], [])}
+    t['qbCustomerQuote'] = {'activeVersion': qb[0]['VersionNumber'] if qb else None, 'extractItems': cnt.get('QBCustomerQuoteExtract'), 'transformItems': cnt.get('QBCustomerQuoteTransform')}
+    def callout_principal():
+        r = subprocess.run(['sf', 'api', 'request', 'rest', '/services/data/v66.0/named-credentials/external-credentials/SelfOrgOAuthEC', '-o', org], capture_output=True, text=True)
+        txt = r.stdout[r.stdout.find('{'):] if '{' in r.stdout else '{}'
+        ec = json.loads(txt)
+        pr = (ec.get('principals') or [{}])[0] if isinstance(ec, dict) else {}
+        pid = pr.get('id')
+        sets = [r['Parent']['Name'] for r in query(org, f"SELECT Parent.Name FROM SetupEntityAccess WHERE SetupEntityType = 'ExternalCredentialParameter' AND SetupEntityId = '{pid}'")] if pid else []
+        return {'status': pr.get('authenticationStatus'), 'grantingPermissionSets': sets}
+    t['calloutPrincipal'] = safe(callout_principal, {'status': None, 'grantingPermissionSets': []})
+    t['slackRecordLayouts'] = [f"{r.get('SobjectType')}:{r.get('DeveloperName')}" for r in safe(lambda: query(org, 'SELECT DeveloperName, SobjectType FROM SlackRecordLayout', True), [])]
+    t['isSandbox'] = safe(lambda: query(org, 'SELECT IsSandbox, OrganizationType FROM Organization')[0])
+    t['testsEnforced'] = None
+    t['credentialWrites'] = {'connectedApp': None, 'authProvider': None}
+    t['notBaseline'] = {'qbdCatalog': 'QBD_CAT' in t['catalogs'], 'qbdClauseCategory': 'QBD_Commercial_Terms' in t['clauseCategories']}
+    json.dump(t, open(a.out, 'w'), indent=2)
+    print(json.dumps({k: t[k] for k in ('firstOpenStage', 'hasProspecting', 'corporateCurrency', 'currencyTrap', 'multiCurrency', 'hasLaborFamily', 'catalogs', 'clauseCategories', 'revSalesTrxnAvailable', 'createContractActionAvailable', 'renewalTermUnits', 'qbCustomerQuote', 'slackRecordLayouts', 'calloutPrincipal', 'syncQuoteActionAvailable', 'createOrdersActionAvailable', 'pricingProcedureRouting', 'leftoverRuntimeVersions', 'defaultProcedureActiveVersion') if k in t}))
+    print('WROTE', a.out)
+
+if __name__ == '__main__':
+    main()

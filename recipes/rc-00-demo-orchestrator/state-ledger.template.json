@@ -1,0 +1,780 @@
+{
+  "_about": "Shared ledger. Live path: /workspace/shared/revcloud-demo/state.json. WRITE PROTOCOL: (1) re-read immediately before writing; (2) change only keys you own (your phases.*, gates you own, your locks entry, ids you discovered) and APPEND to requests/decisions/issues/log; (3) write atomically: write state.json.tmp then mv to state.json; (4) every write sets updatedAt and appends one log line. Never store secrets.",
+  "schemaVersion": "2.0",
+  "status": "initialising",
+  "createdAt": null,
+  "updatedAt": null,
+  "org": {
+    "alias": null,
+    "myDomainUrl": null,
+    "isProduction": null
+  },
+  "spec": {
+    "path": "/workspace/shared/revcloud-demo/demo-spec.json",
+    "frozenAt": null,
+    "sha256": null
+  },
+  "modules": {},
+  "agents": {
+    "A0": {
+      "name": "Orchestrator",
+      "taskId": null,
+      "folder": "/workspace/Atlas"
+    },
+    "A1": {
+      "name": "Foundation",
+      "taskId": null,
+      "folder": "/workspace/A1"
+    },
+    "A2": {
+      "name": "Catalog & Pricing",
+      "taskId": null,
+      "folder": "/workspace/A2"
+    },
+    "A3": {
+      "name": "Quote Experience",
+      "taskId": null,
+      "folder": "/workspace/A3"
+    },
+    "A4": {
+      "name": "Lifecycle",
+      "taskId": null,
+      "folder": "/workspace/A4"
+    },
+    "A5": {
+      "name": "Deal Desk",
+      "taskId": null,
+      "folder": "/workspace/A5"
+    }
+  },
+  "gates": {
+    "G0": {
+      "status": "closed",
+      "openedBy": null,
+      "openedAt": null,
+      "evidence": []
+    },
+    "G1": {
+      "status": "closed",
+      "openedBy": null,
+      "openedAt": null,
+      "evidence": []
+    },
+    "G2": {
+      "status": "closed",
+      "openedBy": null,
+      "openedAt": null,
+      "evidence": []
+    },
+    "G2b": {
+      "status": "closed",
+      "openedBy": null,
+      "openedAt": null,
+      "evidence": []
+    },
+    "G2c": {
+      "status": "closed",
+      "openedBy": null,
+      "openedAt": null,
+      "evidence": []
+    },
+    "G4": {
+      "status": "closed",
+      "openedBy": null,
+      "openedAt": null,
+      "evidence": []
+    },
+    "G3": {
+      "status": "closed",
+      "openedBy": null,
+      "openedAt": null,
+      "evidence": []
+    },
+    "DONE": {
+      "status": "closed",
+      "openedBy": null,
+      "openedAt": null,
+      "evidence": []
+    }
+  },
+  "phases": {
+    "A0-intake": {
+      "owner": "A0",
+      "rcId": null,
+      "wave": 0,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A4-seed-baseline": {
+      "owner": "A4",
+      "rcId": "RC-01",
+      "wave": 1,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A1-oauth": {
+      "owner": "A1",
+      "rcId": "RC-10",
+      "wave": 1,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A1-pst": {
+      "owner": "A1",
+      "rcId": "RC-11",
+      "wave": 1,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A2-catalog": {
+      "owner": "A2",
+      "rcId": "RC-20",
+      "wave": 1,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A2-bundles": {
+      "owner": "A2",
+      "rcId": "RC-20B",
+      "wave": 1,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A2-usage": {
+      "owner": "A2",
+      "rcId": "RC-21",
+      "wave": 1,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A2-partner-pricing": {
+      "owner": "A2",
+      "rcId": "RC-22",
+      "wave": 1,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A2-pricing-sync": {
+      "owner": "A2",
+      "rcId": "RC-20S",
+      "wave": 1,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A3-guided-selling": {
+      "owner": "A3",
+      "rcId": "RC-30",
+      "wave": 2,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A3-ramp": {
+      "owner": "A3",
+      "rcId": "RC-31",
+      "wave": 2,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A3-plp": {
+      "owner": "A3",
+      "rcId": "RC-32",
+      "wave": 2,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A3-reconfigure": {
+      "owner": "A3",
+      "rcId": "RC-33",
+      "wave": 2,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A3-row-actions": {
+      "owner": "A3",
+      "rcId": "RC-34",
+      "wave": 2,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A3-workspace": {
+      "owner": "A3",
+      "rcId": "RC-35",
+      "wave": 2,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A3-template-clone": {
+      "owner": "A3",
+      "rcId": "RC-50",
+      "wave": 2,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A3-merged-lines": {
+      "owner": "A3",
+      "rcId": "RC-51",
+      "wave": 2,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A3-sow": {
+      "owner": "A3",
+      "rcId": "RC-52",
+      "wave": 2,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A4-lifecycle-flows": {
+      "owner": "A4",
+      "rcId": "RC-61",
+      "wave": 1,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A4-close-won-action": {
+      "owner": "A4",
+      "rcId": "RC-60",
+      "wave": 1,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A4-renewal-quote": {
+      "owner": "A4",
+      "rcId": "RC-62",
+      "wave": 1,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A4-storyline": {
+      "owner": "A4",
+      "rcId": "RC-00S",
+      "wave": 3,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A5-clauses": {
+      "owner": "A5",
+      "rcId": "RC-40",
+      "wave": 2,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A5-approvals": {
+      "owner": "A5",
+      "rcId": "RC-41",
+      "wave": 2,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A4-asset-groups": {
+      "owner": "A4",
+      "rcId": "RC-63",
+      "wave": 1,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A4-amend-groups": {
+      "owner": "A4",
+      "rcId": "RC-64",
+      "wave": 1,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A5-slack-approve": {
+      "owner": "A5",
+      "rcId": "RC-43",
+      "wave": 2,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A4-revenue-dashboards": {
+      "owner": "A4",
+      "rcId": "RC-80",
+      "wave": 3,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A4-arr-sku-insights": {
+      "owner": "A4",
+      "rcId": "RC-81",
+      "wave": 3,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A4-billing-cockpit": {
+      "owner": "A4",
+      "rcId": "RC-82",
+      "wave": 3,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A4-asset-portfolio": {
+      "owner": "A4",
+      "rcId": "RC-83",
+      "wave": 3,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A1-org-defaults": {
+      "owner": "A1",
+      "rcId": "RC-02",
+      "wave": 1,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A4-amend-all": {
+      "owner": "A4",
+      "rcId": "RC-64.1",
+      "wave": 1,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A3-ai-quoting-tools": {
+      "owner": "A3",
+      "rcId": "RC-36",
+      "wave": 2,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A5-approval-orchestration": {
+      "owner": "A5",
+      "rcId": "RC-42",
+      "wave": 2,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A2-bundles-rules": {
+      "owner": "A2",
+      "rcId": "RC-23",
+      "wave": 1,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A4-txn-history": {
+      "owner": "A4",
+      "rcId": "RC-67",
+      "wave": 3,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A4-billing-run": {
+      "owner": "A4",
+      "rcId": "RC-84",
+      "wave": 3,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A4-usage-rating": {
+      "owner": "A4",
+      "rcId": "RC-24",
+      "wave": 3,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A5-negotiation-rounds": {
+      "owner": "A5",
+      "rcId": "RC-65",
+      "wave": 3,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A4-collections-run": {
+      "owner": "A4",
+      "rcId": "RC-85",
+      "wave": 3,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A4-fulfillment-run": {
+      "owner": "A4",
+      "rcId": "RC-66",
+      "wave": 3,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A0-call-guide": {
+      "owner": "A0",
+      "rcId": "RC-70",
+      "wave": 4,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A0-e2e": {
+      "owner": "A0",
+      "rcId": null,
+      "wave": 4,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    },
+    "A0-click-path": {
+      "owner": "A0",
+      "rcId": null,
+      "wave": 4,
+      "status": "pending",
+      "startedAt": null,
+      "finishedAt": null,
+      "mode": null,
+      "fallback": null,
+      "outputs": {},
+      "notes": []
+    }
+  },
+  "ids": {
+    "standardPricebook": null,
+    "psm": {
+      "term": null,
+      "termMonthly": null,
+      "oneTime": null
+    },
+    "prorationPolicy": null,
+    "taxPolicy": null,
+    "billingPolicy": {
+      "advance": null,
+      "arrears": null
+    },
+    "priceAdjustmentSchedule": {
+      "attribute": null,
+      "bundle": null,
+      "volume": null
+    },
+    "catalog": null,
+    "categories": {},
+    "rateCard": {
+      "base": null,
+      "tier": null
+    },
+    "uomCurrency": null,
+    "pricingProcedure": {
+      "apiName": null,
+      "activeVersionId": null
+    },
+    "contextDefinition": {
+      "salesTransaction": null
+    },
+    "partnerMatrix": null,
+    "approvalFlow": null,
+    "clauseSet": null,
+    "clauseCategory": null
+  },
+  "locks": {
+    "browser": {
+      "holder": null,
+      "since": null,
+      "purpose": null
+    },
+    "pricingSync": {
+      "holder": "A2",
+      "since": null
+    }
+  },
+  "requests": [],
+  "decisions": [],
+  "issues": [],
+  "log": [],
+  "_enums": {
+    "phase.status": [
+      "pending",
+      "running",
+      "blocked",
+      "done",
+      "failed",
+      "skipped"
+    ],
+    "phase.mode": [
+      "recipe",
+      "knowledge-guided",
+      "fallback-native",
+      "manual-user"
+    ],
+    "gate.status": [
+      "closed",
+      "open"
+    ],
+    "request.type": [
+      "pricingSync",
+      "indexRebuild",
+      "browser",
+      "userInput",
+      "decision"
+    ],
+    "issue.severity": [
+      "info",
+      "warning",
+      "blocker"
+    ],
+    "example.request": {
+      "id": "R1",
+      "from": "A3",
+      "to": "A2",
+      "type": "pricingSync",
+      "reason": "new PBE for guided bundle component",
+      "createdAt": "ISO-8601",
+      "doneAt": null
+    },
+    "example.issue": {
+      "id": "I1",
+      "by": "A1",
+      "phase": "A1-pst",
+      "severity": "blocker",
+      "text": "Production org: PST classes lack test coverage (G-01)",
+      "resolution": null
+    },
+    "example.decision": {
+      "id": "D1",
+      "by": "A4",
+      "text": "Quote.RLM_EndDate__c deployed (Date)",
+      "at": "ISO-8601"
+    },
+    "example.log": "2026-12-01T10:02:11Z A2 A2-catalog done: 11 products, 14 PBE, 17 PAD, 17 rules"
+  },
+  "storyline": {
+    "_about": "Written by A4 when clickPath.enabled. One entry per account kind and set: accountId, opportunityId, quoteId, contractId, orderId, assetCount.",
+    "sets": {
+      "fresh": {
+        "live": null,
+        "rehearsal": null,
+        "capture": null
+      },
+      "established": {
+        "live": null,
+        "rehearsal": null,
+        "capture": null
+      }
+    },
+    "setNumber": null
+  },
+  "clickPath": {
+    "captureFile": null,
+    "workbook": null,
+    "preflight": null,
+    "failedSteps": [],
+    "capturedAt": null
+  },
+  "selection": {
+    "preset": null,
+    "selected": [],
+    "added": [],
+    "removed": [],
+    "confirmedAt": null
+  }
+}

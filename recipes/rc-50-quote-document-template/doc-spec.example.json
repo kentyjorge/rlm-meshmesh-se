@@ -1,0 +1,54 @@
+{
+  "_about": "Input for the cross-org clone flow (appendix). Fictional example values; replace them for a new customer. In the Revenue Cloud Demo Orchestrator this block lives at $.quoteExperience.proposal (mode = \"clone\").",
+  "sourceOrgAlias": "<source-org-alias>",
+  "targetOrgAlias": "<target-org-alias>",
+  "source": {
+    "templateName": "SRC_Customer_Quote",
+    "templateVersion": 1,
+    "extractMapper": "SRCCustomerQuoteExtract",
+    "transformMapper": "SRCCustomerQuoteTransform"
+  },
+  "target": {
+    "templateName": "AC_Customer_Quote",
+    "extractMapper": "ACCustomerQuoteExtract",
+    "transformMapper": "ACCustomerQuoteTransform",
+    "renameMap": {
+      "SRCCustomerQuoteExtract": "ACCustomerQuoteExtract",
+      "SRCCustomerQuoteTransform": "ACCustomerQuoteTransform",
+      "SRC_Customer_Quote": "AC_Customer_Quote",
+      "Source Brand": "Acme Corp"
+    }
+  },
+  "branding": {
+    "logoFile": "<path>/acme_logo.png",
+    "logoMode": "light",
+    "logoHeightEmu": 365760,
+    "headerLogoMedia": "word/media/image2.png",
+    "iconMedia": [
+      "word/media/image1.png",
+      "word/media/image3.png"
+    ],
+    "colorMap": {
+      "FB5F27": "1F6FEB",
+      "FFE1D6": "DCE9FD"
+    },
+    "themeAccent1": "1F6FEB"
+  },
+  "demoData": {
+    "partnerQuoteId": "<0Q0 quote id>",
+    "partnerAccountId": "<001 account id>",
+    "expirationDate": "2026-12-30",
+    "bundleQuoteId": "<0Q0 quote id>"
+  },
+  "expected": {
+    "partnerQuote": {
+      "partnerName": "<partner account>",
+      "discount": "<partner %>",
+      "grandTotal": "<amount>"
+    },
+    "bundleQuote": {
+      "layout": "IF_HasGroups (Year 1-3 groups)",
+      "includedEntitlementsAtZero": true
+    }
+  }
+}

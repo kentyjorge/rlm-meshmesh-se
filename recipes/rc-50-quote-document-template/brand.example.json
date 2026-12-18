@@ -1,0 +1,27 @@
+{
+  "prefix": "AC",
+  "source": {
+    "docx": "golden-QB_Customer_Quote.docx",
+    "meta": "golden-QB_Customer_Quote.dt-meta.xml",
+    "extract": "golden-QBCustomerQuoteExtract_1.rpt-meta.xml",
+    "transform": "golden-QBCustomerQuoteTransform_1.rpt-meta.xml"
+  },
+  "out": "force-app/main/default",
+  "logo": "acme-logo.png",
+  "logoDescription": "Acme Corp logo",
+  "colors": {
+    "primary": "1F6FEB",
+    "accent": "1F6FEB",
+    "dark": "111111",
+    "light": null,
+    "neutral": null
+  },
+  "text": {
+    "QuantumBit Solutions": "Acme Corp",
+    "A Smartbyte Company": "Example tagline",
+    "Techno Drive": "",
+    "Suite 800, 250 2nd Street SW": "100 Main Street",
+    "Chicago, IL 60640": "San Francisco, CA 94105",
+    "Business #: 834181141RT0001": "Business #: 00-0000000"
+  }
+}

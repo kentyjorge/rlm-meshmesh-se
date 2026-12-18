@@ -1,0 +1,114 @@
+<template>
+    <lightning-quick-action-panel header="Amend Contract">
+        <div class="body">
+            <lightning-progress-indicator current-step={currentStep} type="base" variant="base">
+                <lightning-progress-step label="What to amend" value="scope"></lightning-progress-step>
+                <template lwc:if={isGroupScope}>
+                    <lightning-progress-step label="Select groups" value="groups"></lightning-progress-step>
+                </template>
+                <lightning-progress-step label="Review" value="review"></lightning-progress-step>
+            </lightning-progress-indicator>
+
+            <template lwc:if={error}>
+                <div class="error" role="alert">{error}</div>
+            </template>
+
+            <template lwc:if={isLoading}>
+                <div class="slds-is-relative spinner-box">
+                    <lightning-spinner alternative-text="Loading contract" size="small"></lightning-spinner>
+                </div>
+            </template>
+
+            <template lwc:elseif={isCreating}>
+                <div class="slds-is-relative creating">
+                    <lightning-spinner alternative-text="Creating amendment" size="medium"></lightning-spinner>
+                    <p class="creating-text">{progressText}</p>
+                </div>
+            </template>
+
+            <template lwc:elseif={blockedReason}>
+                <div class="blocked">
+                    <lightning-icon icon-name="utility:info" size="small"></lightning-icon>
+                    <p>{blockedReason}</p>
+                </div>
+            </template>
+
+            <template lwc:elseif={isScopeStep}>
+                <p class="intro">Contract {ctx.contractNumber} · {ctx.accountName}</p>
+                <div class="options" role="radiogroup" aria-label="What to amend">
+                    <button type="button" class={allCardClass} role="radio" aria-checked={isAllScope} data-scope="ALL" onclick={handleScope}>
+                        <lightning-icon icon-name="utility:stack" size="small"></lightning-icon>
+                        <span class="option-title">All related assets</span>
+                        <span class="option-sub">{allSummary}</span>
+                    </button>
+                    <button type="button" class={groupsCardClass} role="radio" aria-checked={isGroupScope} data-scope="GROUPS" onclick={handleScope} disabled={noGroups}>
+                        <lightning-icon icon-name="utility:groups" size="small"></lightning-icon>
+                        <span class="option-title">Select asset groups</span>
+                        <span class="option-sub">{groupsSummary}</span>
+                    </button>
+                </div>
+            </template>
+
+            <template lwc:elseif={isGroupStep}>
+                <div class="group-tools">
+                    <lightning-input type="search" label="Search groups" variant="label-hidden" placeholder="Search groups..." value={groupQuery} onchange={handleGroupQuery}></lightning-input>
+                    <lightning-button label="Select all" variant="base" onclick={handleSelectAll}></lightning-button>
+                    <lightning-button label="Clear" variant="base" onclick={handleClear}></lightning-button>
+                </div>
+                <div class="group-list">
+                    <template for:each={groupRows} for:item="g">
+                        <div key={g.id} class={g.rowClass} data-id={g.id} onclick={handleToggleGroup}>
+                            <lightning-icon icon-name={g.icon} size="x-small" class="check"></lightning-icon>
+                            <div class="group-info">
+                                <div class="group-name">{g.name} <span class="group-count">{g.assetLabel}</span></div>
+                                <div class="group-sub">{g.propertyLabel}</div>
+                                <div class="group-sub">{g.productLabel}</div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+                <template lwc:if={hasUngrouped}>
+                    <p class="note">{ungroupedNote}</p>
+                </template>
+                <p class="summary">{groupSelectionSummary}</p>
+            </template>
+
+            <template lwc:elseif={isReviewStep}>
+                <div class="review">
+                    <lightning-input
+                        type="date"
+                        label="Amendment start date"
+                        value={amendDate}
+                        min={ctx.minDate}
+                        max={ctx.maxDate}
+                        required
+                        message-when-range-underflow={dateRangeMessage}
+                        message-when-range-overflow={dateRangeMessage}
+                        onchange={handleDate}
+                    ></lightning-input>
+                    <p class="hint">{dateRangeMessage}</p>
+                    <div class="review-box">
+                        <p class="review-title">{reviewTitle}</p>
+                        <p class="review-sub">{reviewSub}</p>
+                        <template lwc:if={reviewGroupNames}>
+                            <p class="review-sub">{reviewGroupNames}</p>
+                        </template>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <div slot="footer">
+            <lightning-button label="Cancel" onclick={handleCancel} disabled={isCreating}></lightning-button>
+            <template lwc:if={showBack}>
+                <lightning-button label="Back" class="slds-m-left_x-small" onclick={handleBack} disabled={isCreating}></lightning-button>
+            </template>
+            <template lwc:if={showNext}>
+                <lightning-button label="Next" variant="brand" class="slds-m-left_x-small" onclick={handleNext} disabled={nextDisabled}></lightning-button>
+            </template>
+            <template lwc:if={isReviewStep}>
+                <lightning-button label="Create Amendment" variant="brand" class="slds-m-left_x-small" onclick={handleCreate} disabled={createDisabled}></lightning-button>
+            </template>
+        </div>
+    </lightning-quick-action-panel>
+</template>

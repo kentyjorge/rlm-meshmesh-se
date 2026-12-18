@@ -1,0 +1,101 @@
+"""RC-85 Collections Run: collection plans on overdue invoices, a promise to pay, a dispute case.
+
+Uses records only (no configuration). Billing collections does not calculate the plan for you:
+DaysPastDue, Duedate and InitialDueAmount are entered (here, computed from the invoices).
+Plan items link invoices; TotalInvoiceBalance rolls up automatically. A promise to pay is a
+PaymentSchedule (Type PromiseToPay, UsageType CollectionPlan) with 1-3 PaymentScheduleItems.
+A dispute is a Case related to the account and referenced on the plan.
+
+  python3 collections_run.py --org <alias> --plan plan.json
+
+Plan items: {"account": "...", "invoices": ["INV-..."], "reason": "Missed payments",
+"risk": "High|Medium|Low", "promise": [[ "YYYY-MM-DD", amount ], ...] (optional, max 3),
+"dispute": "subject" (optional)}
+
+Adapted from the collections guidance in Salesforce Revenue Cloud Base Foundations (Apache 2.0).
+"""
+import argparse, datetime as dt, json, subprocess, sys
+
+
+def query(org, soql):
+    out = json.loads(subprocess.run(["sf", "data", "query", "-o", org, "-q", soql, "--json"],
+                                    capture_output=True, text=True).stdout or "{}")
+    if out.get("status") != 0:
+        raise RuntimeError(f"query failed: {out.get('message')}")
+    return out["result"]["records"]
+
+
+def create(org, sobject, fields):
+    vals = " ".join(f"{k}='{v}'" for k, v in fields.items() if v is not None)
+    out = json.loads(subprocess.run(["sf", "data", "create", "record", "-o", org, "-s", sobject, "-v", vals, "--json"],
+                                    capture_output=True, text=True).stdout or "{}")
+    if out.get("status") != 0:
+        raise RuntimeError(f"create {sobject}: {out.get('message')}")
+    return out["result"]["id"]
+
+
+def run(org, item, today):
+    nums = ", ".join(f"'{n}'" for n in item["invoices"])
+    invs = query(org, "SELECT Id, InvoiceNumber, BillingAccountId, DueDate, Balance, CurrencyIsoCode "
+                      f"FROM Invoice WHERE InvoiceNumber IN ({nums})")
+    if len(invs) != len(item["invoices"]):
+        raise RuntimeError(f"expected {len(item['invoices'])} invoices, found {len(invs)}")
+    acct = invs[0]["BillingAccountId"]
+    contact = query(org, f"SELECT Id FROM Contact WHERE AccountId = '{acct}' LIMIT 1")
+    reason = query(org, f"SELECT Id FROM CollectionPlanReason WHERE Name = '{item['reason']}' LIMIT 1")
+    oldest = min(dt.date.fromisoformat(i["DueDate"]) for i in invs)
+    dpd = (today - oldest).days
+    total = round(sum(i["Balance"] for i in invs), 2)
+    plan = create(org, "CollectionPlan", {
+        "AccountId": acct, "ContactId": contact[0]["Id"] if contact else None,
+        "UsageType": "Billing", "Duedate": str(oldest), "DaysPastDue": dpd, "InitialDueAmount": total,
+        "OverdueRiskIndicator": item.get("risk", "Medium"),
+        "CollectionPlanReasonId": reason[0]["Id"] if reason else None,
+        "MaximumPromisetoPayCount": 3, "CurrencyIsoCode": invs[0]["CurrencyIsoCode"]})
+    rec = {"account": item["account"], "plan": plan, "days_past_due": dpd, "initial_due": total, "items": []}
+    for i in invs:
+        rec["items"].append(create(org, "CollectionPlanItem", {"CollectionPlanId": plan, "InvoiceId": i["Id"],
+                                                               "CurrencyIsoCode": i["CurrencyIsoCode"]}))
+    if item.get("promise"):
+        sched = create(org, "PaymentSchedule", {
+            "ReferenceEntityId": plan, "Type": "PromiseToPay", "UsageType": "CollectionPlan", "Status": "Draft",
+            "TotalRequestedAmount": round(sum(a for _, a in item["promise"]), 2),
+            "Comments": "Promise to pay agreed with the customer", "CurrencyIsoCode": invs[0]["CurrencyIsoCode"]})
+        for d, amt in item["promise"][:3]:
+            create(org, "PaymentScheduleItem", {"PaymentScheduleId": sched, "RequestedAmount": amt,
+                                                "TargetPaymentProcessingDate": d, "Status": "Draft",
+                                                "UsageType": "CollectionPlan", "CurrencyIsoCode": invs[0]["CurrencyIsoCode"]})
+        subprocess.run(["sf", "data", "update", "record", "-o", org, "-s", "CollectionPlan", "-i", plan,
+                        "-v", "PromiseToPayCount=1", "--json"], capture_output=True, text=True)
+        rec["promise_schedule"] = sched
+    if item.get("dispute"):
+        rec["dispute_case"] = create(org, "Case", {
+            "AccountId": acct, "ContactId": contact[0]["Id"] if contact else None, "Subject": item["dispute"],
+            "Origin": "Phone", "Status": "New", "Priority": "Medium",
+            "Description": f"Customer disputes part of invoice(s) {', '.join(item['invoices'])}. Collection plan {plan}."})
+    after = query(org, f"SELECT TotalInvoiceBalance FROM CollectionPlan WHERE Id = '{plan}'")[0]
+    rec["total_invoice_balance"] = after["TotalInvoiceBalance"]
+    return rec
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--org", required=True)
+    ap.add_argument("--plan", required=True)
+    ap.add_argument("--manifest", default="rc85-manifest.json")
+    a = ap.parse_args()
+    today, out, ok = dt.date.today(), [], True
+    for item in json.load(open(a.plan))["items"]:
+        try:
+            rec = run(a.org, item, today); rec["result"] = "ok"
+            print(f"- {item['account']}: plan {rec['plan']} DPD {rec['days_past_due']} balance {rec['total_invoice_balance']}"
+                  + (" +promise" if item.get("promise") else "") + (" +dispute" if item.get("dispute") else ""))
+        except Exception as e:
+            ok = False; rec = {"account": item["account"], "result": f"FAILED: {e}"}; print(f"- {item['account']}: FAILED {e}")
+        out.append(rec)
+        json.dump({"org": a.org, "run_on": str(today), "plans": out}, open(a.manifest, "w"), indent=1)
+    sys.exit(0 if ok else 1)
+
+
+if __name__ == "__main__":
+    main()

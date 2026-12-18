@@ -1,0 +1,66 @@
+{
+  "_note": "Worked example from the customer demo build (Nov 2026). Values are written into the clause text (no merge tokens) so every clause stays eligible for quote terms. Replace names and text for a new project.",
+  "clauseCategory": {
+    "masterLabel": "Commercial Terms",
+    "developerName": "QC_Commercial_Terms",
+    "usageType": "ContractClauseCategory",
+    "description": "Standard commercial, security, services and legal terms for quotes."
+  },
+  "clauseSet": {
+    "Name": "Standard Terms",
+    "DefaultLanguage": "en_US",
+    "Status": "Active"
+  },
+  "clauseDefaults": {
+    "Language": "en_US",
+    "Format": "Non_Formatted",
+    "Version": 1,
+    "ValidStartDate": "2026-01-01",
+    "IsAlternateClause": false,
+    "createAs": "Draft",
+    "thenSet": "Active"
+  },
+  "quoteFields": {
+    "{{PAYMENT_TERMS_FIELD}}": "RLM_Payment_Terms__c (existing picklist: Net 30, Net 45, Net 60, Net 90)",
+    "{{LIMITATION_FIELD}}": "Include_Limitation_Clause__c (Checkbox, default false)",
+    "{{AUTORENEW_FIELD}}": "Auto_Renewal_Clause__c (Checkbox, default false)"
+  },
+  "clauses": [
+    {
+      "Name": "Automatic Renewal",
+      "Description": "Auto-renewal and non-renewal notice period. Term subscriptions only.",
+      "Content": "Each subscription term renews automatically for successive periods equal to the then-current term unless either party gives written notice of non-renewal at least 60 days before the end of the then-current term. Fees for a renewal term are the then-current list fees unless the applicable order states otherwise.",
+      "addedWhen": "quote checkbox {{AUTORENEW_FIELD}} = true"
+    },
+    {
+      "Name": "Data Security and Protection",
+      "Description": "Security program and breach notification commitment. Included on every quote.",
+      "Content": "Supplier shall maintain an information security program with administrative, technical, and physical safeguards designed to protect Customer data against unauthorized access, disclosure, alteration, and destruction. The program shall be reviewed at least annually and shall align with recognized industry frameworks. Supplier shall notify Customer without undue delay, and in any event within 72 hours, after confirming a security incident affecting Customer data.",
+      "addedWhen": "always"
+    },
+    {
+      "Name": "Limitation of Liability",
+      "Description": "Liability cap and exclusion of indirect damages. Included on every quote.",
+      "Content": "Except for a party's indemnification obligations, breach of confidentiality, or Customer's payment obligations, neither party's aggregate liability arising out of or related to the agreement shall exceed the total fees paid or payable by Customer in the 12 months preceding the event giving rise to the claim. Neither party shall be liable for indirect, incidental, special, consequential, or punitive damages, or for lost profits or revenue.",
+      "addedWhen": "quote checkbox {{LIMITATION_FIELD}} = true"
+    },
+    {
+      "Name": "Payment Terms",
+      "Description": "Invoicing and payment timing. Net days vary by direct vs channel.",
+      "Content": "Customer shall pay all undisputed invoiced amounts within 30 days of the invoice date. Invoices are issued annually in advance for each subscription year unless otherwise stated on the applicable order. Amounts not paid when due may accrue interest at the lesser of 1.0% per month or the maximum rate permitted by law. All fees are exclusive of taxes, which are the responsibility of Customer.",
+      "addedWhen": "quote {{PAYMENT_TERMS_FIELD}} = Net 30 (auto-removed when the terms change)"
+    },
+    {
+      "Name": "Payment Terms – Net 45",
+      "Description": "Invoicing and payment timing for Net 45 quotes.",
+      "Content": "Customer shall pay all undisputed invoiced amounts within 45 days of the invoice date. Invoices are issued annually in advance for each subscription year unless otherwise stated on the applicable order. Amounts not paid when due may accrue interest at the lesser of 1.0% per month or the maximum rate permitted by law. All fees are exclusive of taxes, which are the responsibility of Customer.",
+      "addedWhen": "quote {{PAYMENT_TERMS_FIELD}} = Net 45 (auto-removed when the terms change)"
+    },
+    {
+      "Name": "Professional Services",
+      "Description": "Delivery and expiry of purchased services blocks. Included when services are sold.",
+      "Content": "Professional services are provided on a time-and-materials basis against the services block purchased, and are delivered remotely unless otherwise agreed in writing. Services blocks are valid for 12 months from the order start date and expire unused at the end of that period. Any additional services beyond the purchased block require a mutually executed order or statement of work.",
+      "addedWhen": "any quote line whose Product2.Family is Services or Expert Services"
+    }
+  ]
+}

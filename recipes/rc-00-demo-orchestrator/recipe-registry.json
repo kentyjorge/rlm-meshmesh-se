@@ -1,0 +1,3511 @@
+{
+  "_about": "RC-00 recipe registry v2. Each entry: id (phase), rcId, displayName, slug (.refs folder), owner, wave, menuGroup (catalog|quoting|dealdesk|lifecycle|null), presets (full|q2c|catalog), requires (hard rcIds), optionalWith, supersedes, alwaysOn, dependsOn (gates/phases; ? = only if selected), placeholderMap (token -> $.spec path | ledger:path | secure: | runtime:), produces, checks.",
+  "version": "2.10",
+  "hardRules": [
+    "Contract is always created and Activated before the order",
+    "Self-org auth provider is always RevCloud; only RC-10 creates callout credentials",
+    "Lines only via Place Sales Transaction",
+    "Never write Quote.EndDate",
+    "One owner per shared component and field",
+    "No reprice after activation for renewal or cancellation quotes: read and record quote values before activating the order",
+    "Wait for the decision-table refresh to complete (later sync stamp after the refresh start, RefreshStatus Completed on two polls ~30 s apart, 10-minute cap) before pricing; rating, qualification and tax tables have no runtime refresh",
+    "Cycle a constraint-model version after a CML import through the constraint-version resource or Constraint Builder; never toggle ExpressionSetVersion.IsActive by data update",
+    "A recipe step is not done until its org read-back passes",
+    "An AI tool, its description, its playbook rows and its owning recipe change together (RC-K29); the registry tools pairing check must pass"
+  ],
+  "presets": {
+    "standard": "Standard set (Recommended): the #Standard recipes + their dependencies",
+    "full": "Full demo",
+    "q2c": "Quote-to-cash core",
+    "custom": "Custom",
+    "catalog": "Catalog & pricing only (type in Other)"
+  },
+  "gates": {
+    "G0": {
+      "name": "org_ready+spec_frozen",
+      "owner": "A0",
+      "opensAfter": [
+        "A0-intake"
+      ]
+    },
+    "G1": {
+      "name": "foundation_ready",
+      "owner": "A1",
+      "opensAfter": [
+        "A1-oauth",
+        "A1-pst"
+      ]
+    },
+    "G2": {
+      "name": "catalog_priced",
+      "owner": "A2",
+      "opensAfter": [
+        "A2-catalog",
+        "A2-usage?",
+        "A2-pricing-sync"
+      ]
+    },
+    "G2b": {
+      "name": "bundles_ready",
+      "owner": "A2",
+      "opensAfter": [
+        "A2-bundles"
+      ],
+      "requiredWhen": "A2-bundles selected"
+    },
+    "G2c": {
+      "name": "partner_pricing_ready",
+      "owner": "A2",
+      "opensAfter": [
+        "A2-partner-pricing"
+      ],
+      "requiredWhen": "RC-22 selected"
+    },
+    "G4": {
+      "name": "deal_desk_ready",
+      "owner": "A5",
+      "opensAfter": [
+        "A5-clauses?",
+        "A5-approvals?"
+      ],
+      "requiredWhen": "RC-40 or RC-41 selected"
+    },
+    "G3": {
+      "name": "lifecycle_ready",
+      "owner": "A4",
+      "opensAfter": [
+        "A4-lifecycle-flows",
+        "A4-renewal-quote?",
+        "A4-close-won-action?",
+        "A4-storyline"
+      ]
+    },
+    "DONE": {
+      "name": "demo_ready",
+      "owner": "A0",
+      "opensAfter": [
+        "A0-e2e",
+        "A0-click-path?"
+      ]
+    }
+  },
+  "ownership": {
+    "credentials (RevCloud, SelfOrgOAuthEC, SelfOrgNC, SelfOrg_OAuth_Callout_Access)": "A1-oauth (reuse any existing permission set that grants SelfOrgOAuthEC-default)",
+    "RevConnectCallout.cls": "A3-guided-selling (else A3-ramp)",
+    "RepriceQuoteAction.cls": "A3-guided-selling",
+    "RLM_QuoteLine_Sync_Dates_From_Quote": "A4-lifecycle-flows",
+    "Quote.RLM_EndDate__c": "A4-lifecycle-flows",
+    "Quote.RLM_TermMonths__c": "A4-lifecycle-flows",
+    "Quote payment-terms picklist + clause checkboxes": "A5-clauses",
+    "rlmConfiguratorModal + RLM_ConfiguratorLaunchService": "A3-plp",
+    "pricing sync / index rebuild / decision-table refresh": "A2-pricing-sync",
+    "QB_SalesTransactionService.cls + label QB_Pricing_Use_Callout": "A3-guided-selling",
+    "QB_Customer_Quote + QBCustomerQuoteExtract/Transform (golden data contract)": "A3-template-clone",
+    "Contract creation and activation from the quote": "A4-close-won-action (v3) when RC-60 selected, else A4-storyline",
+    "Asset_Group__c model + QuoteLineGroup/QuoteLineItem triggers": "A4-asset-groups",
+    "Final button order / fields on RLM_Opportunity_Record_Page and RLM_Quote_Record_Page": "A1-org-defaults (RC-02 D-04/D-05, run by A0 in Wave 4)",
+    "RLM_Create_New_Quote flow defaults (currency, partner, distributor)": "A1-org-defaults (RC-02 D-01)",
+    "Contract quick action labelled Amend Contract": "A4-amend-all (RC-64.1), or A4-amend-groups (RC-64) when selected",
+    "Order re-dating / order-contract-quote links / quote sync after ordering": "A4-close-won-action (<prefix>_Order_Align_To_Quote_Contract)",
+    "Report folder Revenue_Insights + dashboard folder Revenue_Insights_Dashboards": "A4-revenue-dashboards",
+    "RLM_Create_Renewal_Quote_from_Opp + Opportunity.Renewal_Quote": "A4-renewal-quote (v2) when RC-62 selected, else A4-lifecycle-flows (v1)"
+  },
+  "entries": [
+    {
+      "id": "A4-seed-baseline",
+      "rcId": "RC-01",
+      "displayName": "RC-01 Data \u00b7 Demo Org Seed Data (Accounts, Contacts, Opportunities)",
+      "slug": "demo-org-seed-accounts-contacts-opportunities",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A4",
+      "wave": 1,
+      "menuGroup": "lifecycle",
+      "presets": [
+        "full",
+        "q2c",
+        "standard"
+      ],
+      "requires": [],
+      "dependsOn": [
+        "G0"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "flags": "$.seed.includeCustomFields / $.seed.relabelSite"
+      },
+      "produces": {
+        "records": [
+          "98 Accounts, 138 Contacts, 239 Opportunities (fewer if names exist)"
+        ],
+        "files": [
+          "load-result.json"
+        ]
+      },
+      "userInteraction": [
+        "Relabel Account Site -> Demo Scenario in Setup UI (locks.browser)"
+      ],
+      "checks": [
+        "dry run batches/droppedFields reviewed",
+        "created counts",
+        "complete_accounts.py org --dry-run reports 0 need updates"
+      ],
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "notes": "",
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": true,
+      "knowledge": [
+        "RC-K7"
+      ],
+      "skills": [
+        "S12"
+      ]
+    },
+    {
+      "id": "A1-oauth",
+      "rcId": "RC-10",
+      "displayName": "RC-10 Foundation \u00b7 Self-Org OAuth (RevCloud)",
+      "slug": "revcloud-self-org-oauth-setup",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A1",
+      "wave": 1,
+      "menuGroup": null,
+      "presets": [
+        "full",
+        "q2c",
+        "catalog",
+        "standard"
+      ],
+      "alwaysOn": false,
+      "requires": [],
+      "dependsOn": [
+        "G0"
+      ],
+      "placeholderMap": {
+        "__MY_DOMAIN_URL__": "$.org.myDomainUrl",
+        "__CONTACT_EMAIL__": "$.org.adminEmail",
+        "__CONSUMER_KEY__": "runtime: retrieved ConnectedApp RevCloud consumerKey",
+        "__CONSUMER_SECRET__": "secure:{{REVCLOUD_CONSUMER_SECRET}}",
+        "<ORG>": "$.org.alias",
+        "<admin username>": "$.org.adminUsername",
+        "<admin email>": "$.org.adminEmail"
+      },
+      "produces": {
+        "metadata": [
+          "ConnectedApp:RevCloud",
+          "AuthProvider:RevCloud",
+          "ExternalCredential:SelfOrgOAuthEC",
+          "NamedCredential:SelfOrgNC",
+          "PermissionSet:SelfOrg_OAuth_Callout_Access (only if no existing permission set grants the principal)"
+        ]
+      },
+      "userInteraction": [
+        "Consumer secret via secure prompt only",
+        "Authenticate named principal (locks.browser)"
+      ],
+      "checks": [
+        "principal access granted by any permission set (SetupEntityAccess on the SelfOrgOAuthEC principal id); reuse an existing grant such as SelfOrgAuth",
+        "principal Configured (skip Step 8 if already)",
+        "test-callout STATUS=200 as a user holding that permission set",
+        "SelfOrgOAuthEC authProvider = RevCloud"
+      ],
+      "notes": "Sole owner of callout credentials. Auth provider is always RevCloud. v2.2: no longer always on. Required by RC-31 (clone has no in-org API) and RC-41; RC-30 needs it only in callout mode (label QB_Pricing_Use_Callout = true).",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": true,
+      "knowledge": [
+        "RC-K12"
+      ],
+      "skills": [
+        "S14"
+      ]
+    },
+    {
+      "id": "A1-pst",
+      "rcId": "RC-11",
+      "displayName": "RC-11 Foundation \u00b7 Place Sales Transaction Commit Layer",
+      "slug": "rlm-pst-commit-foundation",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A1",
+      "wave": 1,
+      "menuGroup": null,
+      "presets": [
+        "full"
+      ],
+      "alwaysOn": false,
+      "requires": [],
+      "dependsOn": [
+        "G0"
+      ],
+      "placeholderMap": {
+        "<<TARGET_ORG>>": "$.org.alias",
+        "<<PROJECT_DIR>>": "/workspace/A1/sfdx"
+      },
+      "produces": {
+        "metadata": [
+          "ApexClass:RLM_SalesTransactionHeader",
+          "ApexClass:RLM_SalesTransactionGraphBuilder",
+          "ApexClass:RLM_PlaceSalesTransaction",
+          "ApexClass:RLM_PlpTestData"
+        ]
+      },
+      "checks": [
+        "4 classes present",
+        "revalidate(draft quote) true"
+      ],
+      "notes": "Production: deploy together with RC-32 (its tests cover RC-11).",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": false,
+      "knowledge": [
+        "RC-K10",
+        "RC-K8",
+        "RC-K28"
+      ],
+      "skills": [
+        "S1"
+      ]
+    },
+    {
+      "id": "A2-catalog",
+      "rcId": "RC-20",
+      "displayName": "RC-20 Catalog \u00b7 Products, Attributes & Level Pricing",
+      "slug": "rca-catalog-products-attributes-pricing",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A2",
+      "wave": 1,
+      "menuGroup": "catalog",
+      "presets": [
+        "full",
+        "q2c",
+        "catalog"
+      ],
+      "requires": [],
+      "dependsOn": [
+        "G0"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "{{PREFIX}}": "$.prefixes.product",
+        "{{CODE_PREFIX}}": "$.prefixes.record",
+        "{{CATALOG_NAME}}": "$.catalog.catalog.name",
+        "{{CATALOG_CODE}}": "$.catalog.catalog.code",
+        "{{CATALOG_DESCRIPTION}}": "$.catalog.catalog.description",
+        "{{ATTR_CATEGORY_NAME}}": "$.catalog.attributeCategory.name",
+        "{{ATTR_CATEGORY_CODE}}": "$.catalog.attributeCategory.code",
+        "{{CLASS_NAME_PREFIX}}": "common leading word of $.catalog.classifications[*].name",
+        "SPEC step 1": "$.catalog.attributes + $.catalog.classifications + $.catalog.attributeCategory",
+        "SPEC step 2": "$.catalog.products (prices.TERM -> col 6, prices.ONE -> col 7) + $.catalog.catalog.categories",
+        "SPEC step 6": "$.catalog.levelAdjustments.rules",
+        "{{PSM_TERM_ID}}": "ledger:ids.psm.term",
+        "{{PSM_ONE_ID}}": "ledger:ids.psm.oneTime",
+        "{{PRORATION_ID}}": "ledger:ids.prorationPolicy",
+        "{{TAX_POLICY_ID}}": "ledger:ids.taxPolicy",
+        "{{BILL_ADVANCE_ID}}": "ledger:ids.billingPolicy.advance",
+        "{{BILL_ARREARS_ID}}": "ledger:ids.billingPolicy.arrears",
+        "{{ATTR_SCHEDULE_ID}}": "ledger:ids.priceAdjustmentSchedule.attribute",
+        "{{CATALOG_ID}}": "ledger:ids.catalog",
+        "{{STD_PRICEBOOK_ID}}": "ledger:ids.standardPricebook",
+        "{{WORKDIR}}": "/workspace/A2"
+      },
+      "produces": {
+        "recordPrefixes": [
+          "Product2.ProductCode <product>-%",
+          "AttributeDefinition/AttributePicklist.Code <record>_%",
+          "ProductClassification.Code <record>_PC_%",
+          "AttributeBasedAdjRule.Name ABA_<product>_%",
+          "ProductCatalog.Code $.catalog.catalog.code"
+        ]
+      },
+      "userInteraction": [
+        "Full index rebuild in Setup UI (locks.browser)",
+        "Level-change spot check in configurator UI (locks.browser)"
+      ],
+      "checks": [
+        "POST connect/cpq/products browse (no pageSize, page with cursor) returns expectedResults.productsInBrowse products with prices",
+        "PBE count == expectedResults.priceBookEntries",
+        "ProductAttributeDefinition count == expectedResults.productAttributeDefinitions",
+        "AttributeBasedAdjustment count == expectedResults.levelRules",
+        "expectedResults.spotChecks on a ZZ-TEST quote (then delete it)"
+      ],
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "notes": "",
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": false,
+      "knowledge": [
+        "RC-K1",
+        "RC-K2",
+        "RC-K7",
+        "RC-K11",
+        "RC-K27"
+      ],
+      "standardMode": "verify-and-augment: check CAT-QB-HW/SFT/SRV, selling models, PBE spot checks (RC-K7 expectedResults); create only augment.products",
+      "skills": [
+        "S1",
+        "S3",
+        "S9"
+      ]
+    },
+    {
+      "id": "A2-bundles",
+      "rcId": "RC-20B",
+      "displayName": "Bundles & configuration rules (knowledge-guided: RC-K1, RC-K4)",
+      "slug": null,
+      "kind": "knowledge-guided",
+      "status": "knowledge",
+      "owner": "A2",
+      "wave": 1,
+      "menuGroup": "catalog",
+      "presets": [
+        "full"
+      ],
+      "requires": [
+        "RC-20"
+      ],
+      "dependsOn": [
+        "A2-catalog"
+      ],
+      "placeholderMap": {
+        "bundle definition": "$.bundles[*]",
+        "cml body": "$.bundles[*].cmlRules.cml",
+        "port relations": "$.bundles[*].cmlRules.portRelations"
+      },
+      "produces": {
+        "records": [
+          "Product2 (Type=Bundle on insert)",
+          "ProductComponentGroup",
+          "ProductRelatedComponent",
+          "PSMO + PBE for the bundle",
+          "ProductCategoryProduct",
+          "Constraint model ExpressionSet + ExpressionSetConstraintObj Type/Port rows (configRules)"
+        ]
+      },
+      "userInteraction": [
+        "CML authored in Constraint Builder UI: the CML body is not writable by API (locks.browser)"
+      ],
+      "checks": [
+        "ProductRelatedComponent count per bundle == components.length",
+        "No component has MinQuantity",
+        "Configurator opens on ZZ-TEST quote with default components",
+        "configRules: Error/Warning messages behave as designed"
+      ],
+      "notes": "Type=Bundle on insert; no MinQuantity; CML via Constraint Builder UI; insert Port rows. RC-23 (draft) is the tested recipe for this path once validated.",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": false,
+      "knowledge": [
+        "RC-K1",
+        "RC-K4",
+        "RC-K7"
+      ],
+      "standardMode": "reuse QB bundles; add a new bundle only if the spec lists one",
+      "skills": []
+    },
+    {
+      "id": "A2-usage",
+      "rcId": "RC-21",
+      "displayName": "RC-21 Catalog \u00b7 Usage-Based Products (Plan, Allowance, Tiers)",
+      "slug": "rlm-usage-based-product-setup",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A2",
+      "wave": 1,
+      "menuGroup": "catalog",
+      "presets": [
+        "full",
+        "catalog"
+      ],
+      "requires": [
+        "RC-20"
+      ],
+      "dependsOn": [
+        "A2-catalog"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "{{PLAN_NAME}}": "$.usageProducts[i].planProduct.Name",
+        "{{PLAN_SKU}}": "$.usageProducts[i].planProduct.StockKeepingUnit",
+        "{{PLAN_MONTHLY_FEE}}": "$.usageProducts[i].planProduct.monthlyFee",
+        "{{RESOURCE_NAME}}": "$.usageProducts[i].usageResource.Name",
+        "{{RESOURCE_CODE}}": "$.usageProducts[i].usageResource.Code",
+        "{{ALLOWANCE_QTY}}": "$.usageProducts[i].grant.Quantity",
+        "{{BASE_RATE}}": "$.usageProducts[i].rates.base.Rate",
+        "tier table": "$.usageProducts[i].rates.tiers.bands",
+        "{{CATEGORY_ID}}": "ledger:ids.categories[<$.usageProducts[i].category>]",
+        "{{PRICEBOOK_ID}}": "ledger:ids.standardPricebook",
+        "{{PSM_TERM_MONTHLY_ID}}": "ledger:ids.psm.termMonthly",
+        "{{UOM_CURRENCY_ID}}": "ledger:ids.uomCurrency",
+        "{{BASE_RATE_CARD_ID}}": "ledger:ids.rateCard.base",
+        "{{TIER_RATE_CARD_ID}}": "ledger:ids.rateCard.tier",
+        "{{RATING_POLICY_ID}} / {{OVERAGE_POLICY_ID}} / {{AGGREGATION_POLICY_ID}}": "runtime: discovered or created per recipe step 5"
+      },
+      "checks": [
+        "ProductUsageResource / ProductUsageGrant / RateCardEntry chain queries (recipe Verification 1)",
+        "QuoteLineRateCardEntry count > 0 on a ZZ-TEST quote"
+      ],
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "notes": "",
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": false,
+      "knowledge": [
+        "RC-K1",
+        "RC-K2",
+        "RC-K10",
+        "RC-K20"
+      ],
+      "skills": [
+        "S3",
+        "S10"
+      ]
+    },
+    {
+      "id": "A2-partner-pricing",
+      "rcId": "RC-22",
+      "displayName": "RC-22 Catalog \u00b7 Partner Pricing End to End (table + quote pricing)",
+      "slug": "rca-partner-pricing-decision-matrix",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A2",
+      "wave": 1,
+      "menuGroup": "catalog",
+      "presets": [
+        "full",
+        "catalog",
+        "standard"
+      ],
+      "requires": [
+        "RC-20",
+        "RC-01"
+      ],
+      "dependsOn": [
+        "A2-catalog",
+        "A4-seed-baseline"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "percentByPartnerName": "$.partnerPricing.partners",
+        "DEFAULT_PERCENT": "$.partnerPricing.defaultPercent",
+        "INCLUDE_TYPE_PARTNER": "$.partnerPricing.includeTypePartner",
+        "wire pricing": "$.partnerPricing.wirePricing"
+      },
+      "produces": {
+        "metadata": [
+          "DecisionMatrixDefinition:Partner_Price_Adjustment_Matrix",
+          "ExpressionSetDefinition:RLM_DefaultPricingProcedure V2 (Partner Pricing; when wirePricing)"
+        ],
+        "records": [
+          "CalculationMatrixRow per partner",
+          "PricingRecipeTableMapping (NGPDefaultRecipe, ListPrice)"
+        ]
+      },
+      "checks": [
+        "V2 rank 2 = its version number (rank = version; a shared rank breaks pricing)",
+        "matrix version enabled; one row per IsPartner account (18-char Id); rows loaded BEFORE any procedure version references the table",
+        "no leftover runtime CalculationProcedureVersion; retrieved status, Tooling status and runtime IsActive agree",
+        "wirePricing: PricingRecipeTableMapping ListPrice -> table; V2 activated by deploy (never by record update); CalculationProcedureVersion v2 enabled",
+        "test quote (place API): PartnerDiscountPercent 30, PartnerUnitPrice 252 on 360, NetUnitPrice unchanged; UI reprice gives the same (else DISTI routing)"
+      ],
+      "notes": "v2: end to end and on by default (wirePricing true; false = table only). Activation sequence on snapshot errors: V1 Active/V2 Draft, keep the Draft, deactivate V1 by record update, deploy V1 Inactive/V2 Active (V1 backup as fallback). Partners with a billing address may route to RLM_PRM_DISTI_Pricing_Procedure: test both paths.",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": true,
+      "knowledge": [
+        "RC-K2",
+        "RC-K7",
+        "RC-K8",
+        "RC-K3"
+      ],
+      "standardMode": "Cloud Distributors 30 + Robot Resellers 20 (both IsPartner; includeTypePartner false), default 20; wirePricing true; check routing to RLM_PRM_DISTI_Pricing_Procedure and test both paths",
+      "skills": [
+        "S1",
+        "S2",
+        "S3",
+        "S11"
+      ]
+    },
+    {
+      "id": "A2-pricing-sync",
+      "rcId": "RC-20S",
+      "displayName": "Pricing sync + index rebuild (RC-20 steps 7-8)",
+      "slug": null,
+      "kind": "operation",
+      "status": "available",
+      "owner": "A2",
+      "wave": 1,
+      "menuGroup": null,
+      "presets": [
+        "full",
+        "q2c",
+        "catalog",
+        "standard"
+      ],
+      "requires": [
+        "RC-20"
+      ],
+      "dependsOn": [
+        "A2-catalog",
+        "A2-bundles?",
+        "A2-usage?",
+        "A2-partner-pricing?"
+      ],
+      "checks": [
+        "syncData success:true",
+        "DecisionTable LastSyncDate after last change",
+        "index Completed"
+      ],
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "placeholderMap": {},
+      "notes": "",
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": false,
+      "knowledge": [
+        "RC-K2",
+        "RC-K11"
+      ],
+      "skills": []
+    },
+    {
+      "id": "A3-guided-selling",
+      "rcId": "RC-30",
+      "displayName": "RC-30 Quoting \u00b7 Guided Selling Quote Flow",
+      "slug": "guided-selling-quote-flow-revenue-cloud",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A3",
+      "wave": 2,
+      "menuGroup": "quoting",
+      "presets": [
+        "full",
+        "q2c",
+        "standard"
+      ],
+      "requires": [
+        "RC-20"
+      ],
+      "dependsOn": [
+        "G1",
+        "G2",
+        "G2b?",
+        "decision:quote term fields deployed"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "variant (qb-flow = QB_Guided_Quote)": "$.guidedSelling.variant",
+        "product codes (Get_Product_* lookups / builder constants)": "$.guidedSelling.products",
+        "API quantity by usage (frmDefaultApiQty / defaultApiQuantity)": "$.guidedSelling.apiQtyByUsage",
+        "Term Annual model (Get_Term_Annual_Model / TERM_ANNUAL)": "$.sellingModels.term",
+        "frmApprovalNote text": "$.guidedSelling.approvalNote",
+        "deploy QB_GuidedQuoteBuilder": "$.guidedSelling.deployBuilder",
+        "prefix (custom only, replaces QB_)": "$.prefixes.apex",
+        "need -> product map (custom catalogs)": "$.guidedSelling.needs",
+        "{{TEST_QUOTE_ID}}": "ledger:phases.A3-guided-selling.outputs.testQuoteId"
+      },
+      "produces": {
+        "metadata": [
+          "Flow:QB_Guided_Quote",
+          "QuickAction:Opportunity.QB_Guided_Quote (label Guided Quote)",
+          "ApexClass:RepriceQuoteAction (+Test)",
+          "ApexClass:QB_GuidedQuoteBuilder (+Test, optional: agents/Slack/storyline)",
+          "ApexClass:QB_SalesTransactionService (+Test)",
+          "CustomLabel:QB_Pricing_Use_Callout (false)",
+          "ApexClass:RevConnectCallout (+Test; used only in callout mode, still needed to compile)"
+        ]
+      },
+      "checks": [
+        "quotingAI createInitialQuoteOnOpp / addQuoteLineItemToQuote / applyDiscountToQuoteLine active",
+        "Term Annual PBEs for QB-API, QB-API-GOVT, QB-FLO-STRT, QB-COMPLETE on the Standard Price Book",
+        "Guided Quote on a ZZ-TEST opportunity (Holistic + automation + High + 15%) creates a repriced quote; result grand total = Quote.GrandTotal; no \"Some steps need attention\"",
+        "Closed opportunity and Infrastructure paths create nothing",
+        "tests run explicitly: QB_SalesTransactionServiceTest, RepriceQuoteActionTest, QB_GuidedQuoteBuilderTest (15+ pass, each class >= 75%)",
+        "multi-currency org: quote CurrencyIsoCode = opportunity currency; single-currency org: strip_currency.py applied to the flow"
+      ],
+      "notes": "v2.2: prices in-org through QB_SalesTransactionService (RevSalesTrxn), so RC-10 is not required; label QB_Pricing_Use_Callout = true switches to the SelfOrgNC callout (then RC-10 is needed). Approval hint matches RC-K12 (15/25/35% + Finance unless Net 30). Expected Holistic total depends on QB-COMPLETE defaults (3 -> 114,375; 4 -> about 161,250). Captured from the live QB_Guided_Quote flow (reference org, Dec 2026). Owns RevConnectCallout, RepriceQuoteAction and QB_SalesTransactionService. The flow writes no RLM_ term fields; QB_GuidedQuoteBuilder writes RLM_TermMonths__c / RLM_EndDate__c. Legacy TX card files only when guidedSelling.variant = card-legacy.",
+      "optionalWith": [
+        "RC-10"
+      ],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": true,
+      "standardNote": "Standard for the QuantumBit catalog: deploy QB_Guided_Quote (\"Guided Quote\" on the Opportunity) as is. Custom catalog: swap product codes and questions (RC-30 section 8) or use the legacy card variant.",
+      "knowledge": [
+        "RC-K7",
+        "RC-K10",
+        "RC-K11"
+      ],
+      "skills": [
+        "S1",
+        "S4",
+        "S16"
+      ]
+    },
+    {
+      "id": "A3-ramp",
+      "rcId": "RC-31",
+      "displayName": "RC-31 Quoting \u00b7 Ramp Lines Builder",
+      "slug": "rlm-quote-ramp-lines-builder",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A3",
+      "wave": 2,
+      "menuGroup": "quoting",
+      "presets": [
+        "full",
+        "standard"
+      ],
+      "requires": [
+        "RC-10",
+        "RC-20",
+        "RC-61"
+      ],
+      "dependsOn": [
+        "G1",
+        "G2",
+        "decision:quote term fields deployed",
+        "A3-guided-selling?"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "{{WORKDIR}}": "/workspace/A3",
+        "segments": "$.ramp.segments",
+        "segmentType": "$.ramp.segmentType",
+        "{{QUOTE_ID}}": "ledger:phases.A3-guided-selling.outputs.testQuoteId"
+      },
+      "produces": {
+        "metadata": [
+          "ApexClass:QuoteRampController (+Test)",
+          "LightningComponentBundle:quoteRampBuilder",
+          "Flow:Launch_Create_Ramps",
+          "QuickAction:Quote.Ramp_Lines"
+        ]
+      },
+      "userInteraction": [
+        "Add Ramp Lines action to Quote page (fresh retrieve, API 68.0)"
+      ],
+      "checks": [
+        "3 ramped QuoteLineGroups (+ Ramp Schedule container)",
+        "RLM_TermMonths__c = 36",
+        "RLM_EndDate__c = last segment end",
+        "Quote.EndDate blank",
+        "live ramp: uplift on the Year 1 price, not compounding (example 10,000 / 10,500 / 11,000, USD 157,500)",
+        "tests: QuoteRampControllerTest + QuoteRampControllerFlowTest (v2.3), QuoteRampController >= 75%",
+        "Build Ramp Schedule on a ramped quote shows \"already ramped\" and changes nothing",
+        "one-time component inside a term bundle stays in segment 1"
+      ],
+      "notes": "Skip its RevConnectCallout if RC-30 deployed it (identical) and always skip its RLM_QuoteLine_Sync_Dates_From_Quote (A4 owns it). Stays on the RC-10 callout (v2.2 finding: no in-org clone, and a callout cannot follow in-org DML), so RC-10 remains required. Tests: QuoteRampControllerTest + QuoteRampControllerFlowTest (23, 84%). v2.3: already-ramped guard, one-time components in segment 1, rebuildGroupRamp (used by RC-36), rampError pattern.",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": true,
+      "standardNote": "Label the Quote action \"Build Ramp Schedule\" ($.ramp.actionLabel); API name Quote.Ramp_Lines unchanged.",
+      "knowledge": [
+        "RC-K8",
+        "RC-K10",
+        "RC-K29",
+        "RC-K22"
+      ],
+      "skills": [
+        "S1",
+        "S4",
+        "S14",
+        "S20"
+      ]
+    },
+    {
+      "id": "A3-plp",
+      "rcId": "RC-32",
+      "displayName": "RC-32 Quoting \u00b7 Custom Product List (Configure-Before-Add)",
+      "slug": "rlm-custom-plp-configure-before-add",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A3",
+      "wave": 2,
+      "menuGroup": "quoting",
+      "presets": [
+        "full"
+      ],
+      "requires": [
+        "RC-11",
+        "RC-20"
+      ],
+      "dependsOn": [
+        "G1",
+        "G2",
+        "G2b?"
+      ],
+      "placeholderMap": {
+        "<<TARGET_ORG>>": "$.org.alias",
+        "<<PROJECT_DIR>>": "/workspace/A3/sfdx",
+        "<<RECIPE_DIR>>": ".refs/rlm-custom-plp-configure-before-add",
+        "<<BUNDLE_PRODUCT>>": "$.bundles[0].name",
+        "<<SIMPLE_PRODUCT>>": "$.catalog.products[0].name",
+        "<<TEST_QUOTE_ID>>": "ledger:phases.A3-guided-selling.outputs.testQuoteId"
+      },
+      "produces": {
+        "metadata": [
+          "ApexClass:RLM_CustomPlpController (+Test)",
+          "ApexClass:RLM_ConfiguratorLaunchService (+Test)",
+          "Flow:RLM_DiscoverProductsCustom",
+          "LWC:rlmConfiguratorModal",
+          "23 rlmPlp* LWC bundles"
+        ]
+      },
+      "checks": [
+        "org-side deps present: RLM_ProductDiscoveryService, RLM_ProductDiscoveryRequest, RLM_DiscoveryPbeService, rlmQuantityStepper",
+        "16 tests pass",
+        "simple add + configured bundle add, no duplicates"
+      ],
+      "notes": "Gap G-08 if org-side discovery classes are missing: stop and ask. Supplies test coverage for RC-11 (closes G-01).",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": false,
+      "knowledge": [
+        "RC-K11",
+        "RC-K10"
+      ],
+      "skills": [
+        "S1"
+      ]
+    },
+    {
+      "id": "A3-reconfigure",
+      "rcId": "RC-33",
+      "displayName": "RC-33 Quoting \u00b7 Reconfigure Bundle Line",
+      "slug": "rlm-reconfigure-bundle-line",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A3",
+      "wave": 2,
+      "menuGroup": "quoting",
+      "presets": [],
+      "requires": [
+        "RC-32"
+      ],
+      "supersedes": [],
+      "dependsOn": [
+        "A3-plp"
+      ],
+      "placeholderMap": {
+        "<<TARGET_ORG>>": "$.org.alias",
+        "<<PROJECT_DIR>>": "/workspace/A3/sfdx",
+        "<<HOST_CONTROLLER>>": "$.quoteExperience.lineEditor.hostController",
+        "<<HOST_LWC>>": "$.quoteExperience.lineEditor.hostLwc",
+        "<<TEST_QUOTE_ID>>": "ledger:phases.A3-guided-selling.outputs.testQuoteId",
+        "<<BUNDLE_PRODUCT>>": "$.bundles[0].name"
+      },
+      "notes": "Standalone only (custom host editor). Superseded by RC-35, which already contains it.",
+      "optionalWith": [],
+      "autoWith": [],
+      "alwaysOn": false,
+      "checks": [],
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": false,
+      "knowledge": [
+        "RC-K10"
+      ],
+      "skills": [
+        "S1"
+      ]
+    },
+    {
+      "id": "A3-row-actions",
+      "rcId": "RC-34",
+      "displayName": "RC-34 Quoting \u00b7 Line Editor Row Actions",
+      "slug": "rlm-line-editor-row-actions",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A3",
+      "wave": 2,
+      "menuGroup": "quoting",
+      "presets": [],
+      "requires": [
+        "RC-32"
+      ],
+      "dependsOn": [
+        "A3-reconfigure?"
+      ],
+      "placeholderMap": {
+        "<<TARGET_ORG>>": "$.org.alias",
+        "<<PROJECT_DIR>>": "/workspace/A3/sfdx",
+        "<<HOST_CONTROLLER>>": "$.quoteExperience.lineEditor.hostController",
+        "<<HOST_LWC>>": "$.quoteExperience.lineEditor.hostLwc",
+        "<<TEST_QUOTE_ID>>": "ledger:phases.A3-guided-selling.outputs.testQuoteId",
+        "<<BUNDLE_PRODUCT>>": "$.bundles[0].name",
+        "<<SIMPLE_PRODUCT>>": "$.catalog.products[0].name"
+      },
+      "notes": "Standalone only. Superseded by RC-35.",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "checks": [],
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": false,
+      "knowledge": [
+        "RC-K10"
+      ],
+      "skills": [
+        "S1"
+      ]
+    },
+    {
+      "id": "A3-workspace",
+      "rcId": "RC-35",
+      "displayName": "RC-35 Quoting \u00b7 Quote Group Workspace",
+      "slug": "rlm-quote-group-workspace",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A3",
+      "wave": 2,
+      "menuGroup": "quoting",
+      "presets": [
+        "full"
+      ],
+      "requires": [
+        "RC-11",
+        "RC-32"
+      ],
+      "supersedes": [
+        "RC-33",
+        "RC-34"
+      ],
+      "dependsOn": [
+        "A3-plp"
+      ],
+      "placeholderMap": {
+        "<<TARGET_ORG>>": "$.org.alias",
+        "<<PROJECT_DIR>>": "/workspace/A3/sfdx",
+        "<<MY_DOMAIN_URL>>": "$.org.myDomainUrl",
+        "<<LINKED_OBJECT_LABEL>>": "$.workspace.linkedObjectLabel",
+        "<<ACCOUNT_ID>>": "ledger:phases.A4-storyline.outputs.accounts.acct1"
+      },
+      "produces": {
+        "metadata": [
+          "ApexClass:QuoteGroupWorkspaceController (+Test)",
+          "LWC:quoteGroupWorkspace",
+          "CustomObject:Linked_Record__c",
+          "CustomObject:Group_Link__c",
+          "ApexPage:RLM_SessionId",
+          "RemoteSiteSetting:RLM_OrgDomain",
+          "PermissionSet:Quote_Group_Workspace_User"
+        ]
+      },
+      "userInteraction": [
+        "Linked-object rename decision at intake",
+        "Place component on Quote page (App Builder, locks.browser)"
+      ],
+      "checks": [
+        "34 tests pass",
+        "groups + links + Add Products into group + Configure + Delete Line + Recalculate, no Transaction Incomplete"
+      ],
+      "notes": "Closes G-02. Deploy objects/pages/remote site before Apex.",
+      "optionalWith": [],
+      "autoWith": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": false,
+      "knowledge": [
+        "RC-K10",
+        "RC-K11"
+      ],
+      "skills": [
+        "S1"
+      ]
+    },
+    {
+      "id": "A3-template-clone",
+      "rcId": "RC-50",
+      "displayName": "RC-50 Documents \u00b7 Quote Template (QB_Customer_Quote base + customer brand)",
+      "slug": "rlm-quote-document-template-clone",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A3",
+      "wave": 2,
+      "menuGroup": "dealdesk",
+      "presets": [
+        "full",
+        "q2c",
+        "standard"
+      ],
+      "requires": [
+        "RC-20"
+      ],
+      "dependsOn": [
+        "G2",
+        "A3-ramp?",
+        "A5-clauses?"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "Stage 1 path (auto|A|B|C|current)": "$.proposal.template.path",
+        "Stage 2 enabled": "$.proposal.template.stage2.enabled",
+        "Stage 2 prefix": "$.proposal.template.stage2.prefix",
+        "brand.json (logo, colors, text)": "$.proposal.template.stage2 + $.proposal.branding.resolved",
+        "test quotes (bundle+clauses+discount, partner)": "$.proposal.template.testQuotes",
+        "{{WORK}}": "/workspace/A3/doc",
+        "legacy cross-org clone (Appendix A only)": "$.proposal.legacyClone"
+      },
+      "produces": {
+        "metadata": [
+          "DocumentTemplate:QB_Customer_Quote (golden v3)",
+          "OmniDataTransform:QBCustomerQuoteExtract (70 items)",
+          "OmniDataTransform:QBCustomerQuoteTransform (68 items)",
+          "Stage 2 (optional): DocumentTemplate:<PFX>_Customer_Quote + <PFX>CustomerQuoteExtract/Transform"
+        ]
+      },
+      "userInteraction": [
+        "Stage 2 only: confirm customer branding (logo, colours, seller details) with the user",
+        "Create Proposal test in browser"
+      ],
+      "checks": [
+        "check_template.py PASS (no split placeholders, sections balanced, 70/68 items, no disabled Transform item)",
+        "org item counts exactly 70 / 68",
+        "mappers IsActive; exactly one Active template version",
+        "Create Proposal on 2 quotes (bundle+clauses+discount; partner): logo, rules, Bill/Ship To, Quote Date, Partner, indented children, Grand Total = quote, legal sections, e-sign markers, no raw tokens",
+        "Stage 2: no old colours left; QB_Customer_Quote and <PFX>_Customer_Quote both listed"
+      ],
+      "notes": "v3 two-stage design: Stage 1 always builds QB_Customer_Quote from the golden assets (path A new org, B overwrite in place via rekey, C Word file only, or nothing when the org copy is byte-identical in the source org). Stage 2 clones it for a customer look (brand_clone.py); never change placeholders or mapper logic. The legacy cross-org clone is Appendix A.",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": true,
+      "standardNote": "demo.type=standard: Stage 1 only (QB_Customer_Quote from the golden assets, as is). demo.type=custom: Stage 1, then Stage 2 brand clone with provided or website-sourced branding (confirmed with the user).",
+      "knowledge": [
+        "RC-K5",
+        "RC-K7",
+        "RC-K8"
+      ],
+      "standardMode": "Stage 1 only: QB_Customer_Quote as is (often already current: byte-compare first)",
+      "skills": [
+        "S7",
+        "S8"
+      ]
+    },
+    {
+      "id": "A3-merged-lines",
+      "rcId": "RC-51",
+      "displayName": "RC-51 Documents \u00b7 Merged Quote Lines (+ Customer Quote)",
+      "slug": "merged-quote-lines-document-generation",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A3",
+      "wave": 2,
+      "menuGroup": "dealdesk",
+      "presets": [],
+      "requires": [
+        "RC-20"
+      ],
+      "optionalWith": [
+        "RC-35"
+      ],
+      "dependsOn": [
+        "G2",
+        "decision:quote term fields deployed",
+        "A5-clauses?",
+        "A3-workspace?"
+      ],
+      "placeholderMap": {
+        "<alias>": "$.org.alias",
+        "<QuoteId>": "ledger:phases.A4-storyline.outputs.quotes[0]",
+        "merge key": "$.proposal.merged.mergeKey",
+        "product name source": "$.proposal.merged.productNameField",
+        "customer quote": "$.proposal.merged.customerQuote",
+        "group link source": "$.proposal.merged.groupLinkSource"
+      },
+      "produces": {
+        "metadata": [
+          "CustomObject:Quote_Merged_Line__c (+10 fields)",
+          "QLM_QuoteLineMerger / QLM_MergedLineService (+tests)",
+          "Trigger:QLM_MergedLineTrigger",
+          "OmniDataTransform x2 + DocumentTemplate QLM_Merged_Lines_Test",
+          "Extension (merged-customer): CustomObject:Quote_Doc_Group__c (+10 fields)",
+          "Triggers QLM_DocGroupPropertyTrigger (optional), QLM_DocQuoteLineGroupTrigger",
+          "OmniDataTransform QLMCustomerQuoteExtract/Transform (build_mappers.py)",
+          "DocumentTemplate QLM_Customer_Quote (+ prepared docx)"
+        ]
+      },
+      "checks": [
+        "SUM(Total__c) = SUM(NetTotalPrice)",
+        "SUM(Line_Count__c) = line count",
+        "no blank tokens",
+        "extension: summary totals = quote totals, appendix groups render, no $$ amounts, no split tokens"
+      ],
+      "notes": "Customer Quote extension appendix counts units from Property__c via Group_Property__c (optional site objects from the source build). With RC-35 selected, point it at Linked_Record__c / Group_Link__c (units only if a numeric field exists); otherwise deploy without the appendix and log G-09. Reads RLM_TermMonths__c (A4) and RLM_Payment_Terms__c (A5); never deploys them.",
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": false,
+      "knowledge": [
+        "RC-K5",
+        "RC-K8"
+      ],
+      "skills": [
+        "S7",
+        "S8"
+      ]
+    },
+    {
+      "id": "A3-sow",
+      "rcId": "RC-52",
+      "displayName": "RC-52 Documents \u00b7 SOW Writer & SOW Document",
+      "slug": "sow-writer-document-build",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A3",
+      "wave": 2,
+      "menuGroup": "lifecycle",
+      "presets": [
+        "full",
+        "standard"
+      ],
+      "requires": [],
+      "dependsOn": [
+        "G0",
+        "decision:quote term fields deployed",
+        "A5-clauses?"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "template set": "$.proposal.sow.templateSet",
+        "adapt constants": "$.proposal.sow.adaptConstants",
+        "{{QUOTE_ID}}": "ledger:phases.A4-storyline.outputs.quotes[0]"
+      },
+      "produces": {
+        "metadata": [
+          "87-file bundle: SowWriterController, SowDocumentController, SowQuoteFacts, SowLaborHtml, SowLaborLines, QuoteSowHtml trigger, SOW objects, prompt templates, SOW_Writer permission set, tab"
+        ],
+        "records": [
+          "26 SOW templates",
+          "8 merge fields"
+        ]
+      },
+      "userInteraction": [
+        "Statement of Work tab on Quote page (App Builder)"
+      ],
+      "checks": [
+        "23 tests pass",
+        "12 SOW_Section__c on test quote after Save",
+        "Export PDF filed",
+        "AI draft returns text (Einstein on)"
+      ],
+      "notes": "Closes G-06. Drop RLM_TermMonths__c / RLM_Payment_Terms__c from its deploy when they already exist (A4/A5 own them).",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": true,
+      "standardNote": "QuantumBit: fill Product2.SOW_Scope__c on services products, Family = Labor on labor products, point SowQuoteFacts constants at the QuantumBit catalog (step 7).",
+      "knowledge": [
+        "RC-K7",
+        "RC-K5",
+        "RC-K6"
+      ],
+      "standardMode": "RC-K7 section 6 prep first (SOW_Scope__c field + values, labor family)",
+      "skills": [
+        "S4",
+        "S7"
+      ]
+    },
+    {
+      "id": "A4-lifecycle-flows",
+      "rcId": "RC-61",
+      "displayName": "RC-61 Lifecycle \u00b7 Renewals, Amendment Upsell & Date Sync",
+      "slug": "rlm-renewal-amendment-upsell-automation",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A4",
+      "wave": 1,
+      "menuGroup": "lifecycle",
+      "presets": [
+        "full",
+        "q2c",
+        "standard"
+      ],
+      "requires": [],
+      "dependsOn": [
+        "G0"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "{{UPSELL_STAGE}}": "$.lifecycle.upsellStage",
+        "{{UPSELL_TYPE}}": "$.lifecycle.upsellType",
+        "{{DEMO_ACCOUNT_ID}}": "ledger:phases.A4-storyline.outputs.accounts.acct1",
+        "{{CONTRACT_ID}}": "ledger:phases.A4-storyline.outputs.contracts[0]"
+      },
+      "produces": {
+        "metadata": [
+          "CustomField:Quote.RLM_EndDate__c",
+          "CustomField:Contract.Renewal_Opportunity__c",
+          "Flow:RLM_Create_Renewal_Quote_from_Opp",
+          "Flow:RLM_Amendment_Order_Sync_Renewal_Opp_Products",
+          "Flow:RLM_Amendment_Quote_Create_Upsell_Opportunity",
+          "Flow:RLM_QuoteLine_Sync_Dates_From_Quote",
+          "Flow:RLM_Amendment_Quote_End_Date_From_Contract",
+          "QuickAction:Opportunity.Renewal_Quote"
+        ]
+      },
+      "checks": [
+        "5 FlowDefinitions with ActiveVersionId",
+        "RLM_CreateUpdateRenewalOpportunities contains no TotalPrice assignments",
+        "FLS granted on Contract.Renewal_Opportunity__c and Quote.RLM_EndDate__c",
+        "Quote.RLM_TermMonths__c exists (Number 18,0)"
+      ],
+      "notes": "Owns RLM_EndDate__c, RLM_TermMonths__c and the date-sync flow. Step 6 runs in wave 3. When RC-62 is selected, skip its v1 RLM_Create_Renewal_Quote_from_Opp flow and Opportunity.Renewal_Quote action (RC-62 deploys v2).",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": true,
+      "knowledge": [
+        "RC-K9",
+        "RC-K2",
+        "RC-K21"
+      ],
+      "standardMode": "Quote.RLM_EndDate__c / RLM_TermMonths__c already exist in QB orgs: verify, do not re-create",
+      "skills": [
+        "S4",
+        "S6"
+      ]
+    },
+    {
+      "id": "A4-close-won-action",
+      "rcId": "RC-60",
+      "displayName": "RC-60 Lifecycle \u00b7 Close Won, Contract & Create Order",
+      "slug": "rlm-close-won-create-order-action",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A4",
+      "wave": 1,
+      "menuGroup": "lifecycle",
+      "presets": [
+        "full",
+        "q2c",
+        "standard"
+      ],
+      "requires": [
+        "RC-61"
+      ],
+      "dependsOn": [
+        "G0",
+        "A4-lifecycle-flows"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "{{PREFIX}}": "$.prefixes.record",
+        "{{CLOSED_WON_STAGE}}": "$.closeWon.closedWonStage",
+        "{{QUOTE_ACCEPTED_STATUS}}": "$.closeWon.quoteAcceptedStatus",
+        "APPROVAL_FIELD (optional gate, default None = off)": "$.closeWon.approvalField",
+        "{{OPP_FLEXIPAGE}}": "$.closeWon.oppFlexipage",
+        "{{ANCHOR_ACTION}}": "$.closeWon.anchorAction"
+      },
+      "produces": {
+        "metadata": [
+          "Flow:<prefix>_Close_Won_Create_Order (v4 template)",
+          "Flow:<prefix>_Order_Align_To_Quote_Contract (v2, required)",
+          "QuickAction:Opportunity.<prefix>_Close_Won_Create_Order"
+        ],
+        "records": [
+          "Contract per quote (created, reused or used; Activated; dated to the quote; 1 / Annual renewal)"
+        ]
+      },
+      "userInteraction": [
+        "FlexiPage edit (fresh retrieve, API 68.0)",
+        "Approve the quote first (no approval gate by default)"
+      ],
+      "checks": [
+        "createContract and createOrdersFromQuote standard actions available; syncQuoteOpportunity (flow-only) accepted by a validate-only deploy",
+        "both flows active (newest versions)",
+        "invariant: Order EffectiveDate = Contract StartDate = Quote StartDate; RenewalTerm2 = 1, RenewalTermUnit = Annual",
+        "N1 future start, N2 today, N3 reuse Draft contract, N4 not ready (nothing changed)",
+        "renewal quote gets a NEW contract, term from the latest line end",
+        "sync: Opportunity.SyncedQuoteId = quote, products = lines, Amount = quote total; Order.Description empty",
+        "v5: Sync_Quote_Before_Order runs between the contract and the order; no \"currently syncing ... uncommitted changes\" refusal",
+        "flows deploy at API 68.0+ (syncQuoteOpportunity)"
+      ],
+      "notes": "v4: contract created/reused/used for THIS quote (renewals always new), StartDate = quote start, term = quote term or latest line end, 1 / Annual, activated; Closed Won + Accepted + Quote.ContractId cleared; RLM_CreateOrdersFromQuote (order dated today); then <prefix>_Order_Align_To_Quote_Contract re-dates the order to the quote start, links order and quote to the contract and syncs the quote. Storyline S5 + S6 are one click. No approval gate unless closeWon.approvalField is set. Use one ZZ-TEST account per run: activated contracts and orders cannot be deleted. v5 (Dec 18, 2026): re-sync the quote between createContract and the order subflow (Release 264 refused the order otherwise); validate-only deploy clean, full button run pending on a validation org.",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": true,
+      "standardNote": "v3: one click creates and activates the contract, closes won and creates the order. Approve the quote first.",
+      "knowledge": [
+        "RC-K9",
+        "RC-K26",
+        "RC-K28"
+      ],
+      "skills": [
+        "S4",
+        "S6",
+        "S16"
+      ]
+    },
+    {
+      "id": "A4-renewal-quote",
+      "rcId": "RC-62",
+      "displayName": "RC-62 Lifecycle \u00b7 Renewal Quote from Opportunity (v2)",
+      "slug": "rlm-renewal-quote-from-opportunity",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A4",
+      "wave": 1,
+      "menuGroup": "lifecycle",
+      "presets": [
+        "full",
+        "q2c",
+        "standard"
+      ],
+      "requires": [
+        "RC-61"
+      ],
+      "autoWith": [
+        "RC-61"
+      ],
+      "dependsOn": [
+        "G0",
+        "A4-lifecycle-flows"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "{{OPP_FLEXIPAGE}}": "$.closeWon.oppFlexipage",
+        "{{DEMO_ACCOUNT_ID}}": "ledger:phases.A4-storyline.outputs.accounts.acct1",
+        "{{OPP_ID}}": "ledger:phases.A4-storyline.outputs.renewalOpportunity",
+        "backfill terms": "$.lifecycle.renewalTermBySellingModel"
+      },
+      "produces": {
+        "metadata": [
+          "Flow:RLM_Create_Renewal_Quote_from_Opp (v2)",
+          "QuickAction:Opportunity.Renewal_Quote",
+          "Flow:RLM_Asset_Default_Renewal_Term (optional, deployed by default)"
+        ]
+      },
+      "userInteraction": [
+        "Add Renewal Quote action to Opportunity page (fresh retrieve, API 68.0)"
+      ],
+      "checks": [
+        "FlowDefinition RLM_Create_Renewal_Quote_from_Opp active = RC-62 v2.1",
+        "dry-run Apex lists the assets that would be offered",
+        "renewal quote: Renew lines, unticked asset absent, OpportunityId set, Name = <Opportunity> - Renewal <start date>"
+      ],
+      "notes": "Supersedes the v1 renewal-quote flow + action shipped in RC-61. Button hidden when Opportunity.Type = New Business.",
+      "optionalWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": true,
+      "knowledge": [
+        "RC-K9",
+        "RC-K10",
+        "RC-K21"
+      ],
+      "skills": [
+        "S4",
+        "S6",
+        "S16"
+      ]
+    },
+    {
+      "id": "A4-storyline",
+      "rcId": "RC-00S",
+      "displayName": "Storyline transactions (this runbook, Wave 3)",
+      "slug": null,
+      "kind": "orchestrated",
+      "status": "partial",
+      "owner": "A4",
+      "wave": 3,
+      "menuGroup": null,
+      "presets": [
+        "full",
+        "q2c",
+        "standard"
+      ],
+      "requires": [
+        "RC-20"
+      ],
+      "dependsOn": [
+        "G2",
+        "A4-lifecycle-flows",
+        "A4-renewal-quote?",
+        "A3-guided-selling?",
+        "A3-ramp?",
+        "A5-clauses?",
+        "A5-approvals?",
+        "A4-close-won-action?"
+      ],
+      "placeholderMap": {
+        "accounts and scenes": "$.storyline.accounts[*]",
+        "renewal term": "$.lifecycle.renewalTerm / $.lifecycle.renewalTermUnit"
+      },
+      "checks": [
+        "contract Activated before order (hard rule 1)",
+        "assets HasLifecycleManagement with RenewalTerm",
+        "upsell opp + RLM_EndDate__c = Contract.EndDate",
+        "renewal quote linked"
+      ],
+      "notes": "Contract: with RC-60 selected, S5 (contract) and S6 (close won + order) run as one click of Close Won & Create Order (RC-60 v3 creates and activates the contract with 1 / Annual renewal). Without RC-60, S5 uses the org flow RLM_CreateContractFromQuote. Approve the quote (S4) before S6. If RC-63 is selected it must be deployed before S7 (order activation) so asset groups are captured. When clickPath.enabled: builds three account sets (live, ZZ Rehearsal <name> <n>, ZZ Capture <name> <n>). Fresh account (accounts[0]) = account + contact + open opportunity only; established account (accounts[1]) = its scenes through activated assets (S1-S7) via API in every set (the end-to-end test). Amend/renew are walked live by A0-click-path on the capture set.",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": false,
+      "knowledge": [
+        "RC-K7",
+        "RC-K9",
+        "RC-K10",
+        "RC-K27"
+      ],
+      "standardMode": "reuse existing accounts from RC-K7 storyline; tag new opportunities DEMO-STORY",
+      "skills": []
+    },
+    {
+      "id": "A5-clauses",
+      "rcId": "RC-40",
+      "displayName": "RC-40 Deal Desk \u00b7 Quote Clauses",
+      "slug": "rca-quote-clauses-setup-workflow",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A5",
+      "wave": 2,
+      "menuGroup": "dealdesk",
+      "presets": [
+        "full",
+        "q2c",
+        "standard"
+      ],
+      "requires": [],
+      "dependsOn": [
+        "G0",
+        "decision:quote term fields deployed"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "{{PREFIX}}": "$.prefixes.record",
+        "{{CATEGORY_LABEL}}": "$.clauses.category.masterLabel",
+        "{{CATEGORY_DEV_NAME}}": "$.clauses.category.developerName",
+        "{{CATEGORY_DESCRIPTION}}": "$.clauses.category.description",
+        "{{CLAUSE_SET_NAME}}": "$.clauses.clauseSetName",
+        "clause SPEC": "$.clauses.clauses",
+        "{{PAYMENT_TERMS_FIELD}}": "$.clauses.paymentTermsField",
+        "{{LIMITATION_FIELD}}": "$.clauses.limitationField",
+        "{{AUTORENEW_FIELD}}": "$.clauses.autoRenewField",
+        "{{USERNAME_1}}": "$.clauses.permissionSetUsers"
+      },
+      "produces": {
+        "metadata": [
+          "ClauseCatgConfiguration",
+          "Quote checkboxes x2",
+          "PermissionSet:<prefix>_Quote_Terms",
+          "ApexClass:<prefix>_SyncQuoteClauses (+Test)",
+          "Flow x2"
+        ],
+        "records": [
+          "DocumentClauseSet",
+          "DocumentClause x N"
+        ]
+      },
+      "checks": [
+        "all clauses Active + IsEligibleForTerms",
+        "no DocumentClauseContentToken rows",
+        "automation add/swap/no-duplicate on test quote",
+        "4/4 tests"
+      ],
+      "notes": "Creates the payment-terms picklist only if absent. API 68.",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": true,
+      "knowledge": [
+        "RC-K7",
+        "RC-K12"
+      ],
+      "standardMode": "create category QB_Commercial_Terms and the clause set from spec clauses (never reuse QBD_*); RLM_Payment_Terms__c already exists; test stage = orgTruth.firstOpenStage",
+      "skills": [
+        "S4",
+        "S18"
+      ]
+    },
+    {
+      "id": "A5-approvals",
+      "rcId": "RC-41",
+      "displayName": "RC-41 Deal Desk \u00b7 Quote Approval Tools for AI Agents",
+      "slug": "rca-quote-approval-agent-tools-revcloud",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A5",
+      "wave": 2,
+      "menuGroup": "dealdesk",
+      "presets": [
+        "full",
+        "q2c",
+        "standard"
+      ],
+      "requires": [
+        "RC-10"
+      ],
+      "optionalWith": [
+        "RC-40"
+      ],
+      "dependsOn": [
+        "G1",
+        "A5-clauses?"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "{{APPROVAL_FLOW}}": "$.approvals.flowApiName",
+        "{{APPROVAL_DATA_FLOW}}": "$.approvals.dataFlowApiName",
+        "{{APPROVAL_RULES_DIGEST}}": "$.approvals.rulesDigest",
+        "DEFAULT_HEADER_FIELDS": "$.approvals.headerFields",
+        "expose via": "$.approvals.exposeVia",
+        "{{TEST_QUOTE_ID}}": "ledger:phases.A3-guided-selling.outputs.testQuoteId"
+      },
+      "produces": {
+        "metadata": [
+          "ApexClass:QuoteApprovalService (+Test)",
+          "PreviewQuoteApprovalsAction",
+          "GetQuoteApprovalContextAction (+Test)",
+          "SubmitQuoteForApprovalAction",
+          "ExplainQuoteApprovalsAction (+Test, optional)"
+        ]
+      },
+      "checks": [
+        "SelfOrgOAuthEC authProvider = RevCloud",
+        "preview success=true source=preview",
+        "submit Pending then AlreadyPending"
+      ],
+      "notes": "RevCloud stack only; ships no credentials. Needs an active ApprovalWorkflow orchestration (else gap G-07).",
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [
+        {
+          "name": "rca_previewQuoteApprovals",
+          "class": "PreviewQuoteApprovalsAction",
+          "playbookRows": [
+            "rca-quote-approval-agent-tools-revcloud/agent-instructions.md",
+            "rca-ai-quoting-tools/playbook-ai-client.example.md",
+            "rca-ai-quoting-tools/playbook-slack.example.md"
+          ]
+        },
+        {
+          "name": "rca_getQuoteApprovalContext",
+          "class": "GetQuoteApprovalContextAction",
+          "playbookRows": [
+            "rca-quote-approval-agent-tools-revcloud/agent-instructions.md"
+          ]
+        },
+        {
+          "name": "rca_explainQuoteApprovals",
+          "class": "ExplainQuoteApprovalsAction",
+          "variants": [
+            "variant-b-ExplainQuoteApprovalsAction.cls.txt"
+          ],
+          "playbookRows": [
+            "rca-quote-approval-agent-tools-revcloud/agent-instructions.md",
+            "rca-ai-quoting-tools/playbook-ai-client.example.md",
+            "rca-ai-quoting-tools/playbook-slack.example.md"
+          ]
+        },
+        {
+          "name": "rca_submitQuoteForApproval",
+          "class": "SubmitQuoteForApprovalAction",
+          "playbookRows": [
+            "rca-quote-approval-agent-tools-revcloud/agent-instructions.md",
+            "rca-ai-quoting-tools/playbook-ai-client.example.md",
+            "rca-ai-quoting-tools/playbook-slack.example.md"
+          ]
+        }
+      ],
+      "release": "unverified on 264 (re-verify)",
+      "standard": true,
+      "knowledge": [
+        "RC-K12",
+        "RC-K7",
+        "RC-K3",
+        "RC-K29"
+      ],
+      "standardMode": "flow RLM_Quote_Smart_Approval (active in QB orgs); rules digest from RC-K12",
+      "skills": [
+        "S14",
+        "S17",
+        "S20"
+      ]
+    },
+    {
+      "id": "A4-asset-groups",
+      "rcId": "RC-63",
+      "displayName": "RC-63 Lifecycle \u00b7 Asset Groups (quote line groups through assets, amendments and renewals)",
+      "slug": "rlm-asset-groups-lifecycle",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A4",
+      "wave": 1,
+      "menuGroup": "lifecycle",
+      "presets": [
+        "full"
+      ],
+      "requires": [],
+      "dependsOn": [
+        "G0"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "related-object add-on": "$.assetGroups.relatedObjectAddon",
+        "backfill contracts": "$.assetGroups.backfill"
+      },
+      "produces": {
+        "metadata": [
+          "CustomObject:Asset_Group__c (+fields)",
+          "Asset.Asset_Group__c / Group_Key__c",
+          "AssetGroupCaptureService / AssetGroupReplayService / AssetGroupKeys (+tests)",
+          "Triggers on QuoteLineGroup / QuoteLineItem",
+          "Flow:Asset_Group_Capture_On_Assetization",
+          "PermissionSet:Asset_Group_Access"
+        ]
+      },
+      "checks": [
+        "tests pass >= 75%",
+        "after order activation: one Asset_Group__c per non-ramp group",
+        "amendment/renewal quote rebuilt into the original groups"
+      ],
+      "notes": "Deploy before the first storyline order is activated (S7); backfill existing contracts. Ramp groups (RC-31) are skipped by design. Required by RC-64.",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": false,
+      "knowledge": [
+        "RC-K9",
+        "RC-K10"
+      ],
+      "skills": [
+        "S6"
+      ]
+    },
+    {
+      "id": "A4-amend-groups",
+      "rcId": "RC-64",
+      "displayName": "RC-64 Lifecycle \u00b7 Amend Contract by Asset Groups",
+      "slug": "rlm-amend-contract-by-groups",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A4",
+      "wave": 1,
+      "menuGroup": "lifecycle",
+      "presets": [
+        "full"
+      ],
+      "requires": [
+        "RC-63"
+      ],
+      "supersedes": [
+        "RC-64.1"
+      ],
+      "dependsOn": [
+        "G0",
+        "A4-asset-groups"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "contract page": "$.assetGroups.contractFlexipage"
+      },
+      "produces": {
+        "metadata": [
+          "ApexClass:ContractAmendController (+Test)",
+          "LWC:contractAmendGroups",
+          "QuickAction:Contract.Amend_Contract"
+        ]
+      },
+      "userInteraction": [
+        "Add Amend Contract to the Contract page (fresh retrieve)"
+      ],
+      "checks": [
+        "tests pass",
+        "Amend Contract: all assets vs selected groups produce the right amendment quote"
+      ],
+      "notes": "Selecting RC-64 adds RC-63. Demo beat after S7: amend one asset group of the established account contract.",
+      "optionalWith": [],
+      "autoWith": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": false,
+      "knowledge": [
+        "RC-K9",
+        "RC-K10",
+        "RC-K21"
+      ],
+      "skills": [
+        "S4",
+        "S6"
+      ]
+    },
+    {
+      "id": "A5-slack-approve",
+      "rcId": "RC-43",
+      "displayName": "RC-43 Deal Desk \u00b7 Approve in Slack (Slack Record Layouts)",
+      "slug": "rc-41-approve-in-slack-layouts",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A5",
+      "wave": 2,
+      "menuGroup": "dealdesk",
+      "presets": [
+        "full",
+        "standard"
+      ],
+      "requires": [],
+      "optionalWith": [
+        "RC-41"
+      ],
+      "dependsOn": [
+        "G0",
+        "A5-approvals?"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "{{PREFIX}}": "$.prefixes.record",
+        "approver profiles": "$.slackApprove.approverProfiles",
+        "workspace connected": "$.slackApprove.workspaceConnected"
+      },
+      "produces": {
+        "records": [
+          "SlackRecordLayout <PFX>_ApprovalWorkItem_Slack",
+          "SlackRecordLayout <PFX>_Quote_Slack"
+        ]
+      },
+      "userInteraction": [
+        "Setup in the browser (locks.browser); nothing is deployed",
+        "Slack workspace install and account linking by a Slack workspace admin (user task)"
+      ],
+      "checks": [
+        "2 SlackRecordLayout rows (tooling query)",
+        "workspace connected -> approval card in Slack; else scene marked talk track",
+        "layout type Record CRUD (recordcrud); Account Name = standard Account lookup"
+      ],
+      "notes": "Renumbered from the reference title RC-41 (that number is Quote Approval Tools). Needs a working quote approval flow (RC-K12).",
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": true,
+      "standardNote": "Build both Slack record layouts; if the Slack workspace is not connected, the Slack beat is talk track.",
+      "knowledge": [
+        "RC-K12",
+        "RC-K29"
+      ],
+      "standardMode": "approval flow RLM_Quote_Smart_Approval; profiles System Administrator + the RLM sales profile",
+      "skills": [
+        "S17",
+        "S20"
+      ]
+    },
+    {
+      "id": "A4-revenue-dashboards",
+      "rcId": "RC-80",
+      "displayName": "RC-80 Analytics \u00b7 Revenue Dashboards (Revenue Insights, ACV Insights, Usage & Revenue)",
+      "slug": "rc-70-revenue-dashboards",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A4",
+      "wave": 3,
+      "menuGroup": "dealdesk",
+      "presets": [
+        "full",
+        "standard"
+      ],
+      "requires": [],
+      "dependsOn": [
+        "G2",
+        "A4-storyline?"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "{{USERNAME}}": "$.dashboards.permissionSetUsers",
+        "running user": "$.dashboards.runningUser"
+      },
+      "produces": {
+        "metadata": [
+          "105 components (RRV_*): reports folder Revenue_Insights, dashboard folder Revenue_Insights_Dashboards, tabs RRV_Revenue_Insights / ARR_Insights / Usage_Revenue_Dashboard, Revenue Reporting app, batch RRV_RevenueMovementService, PermissionSet RRV_Revenue_Insights"
+        ]
+      },
+      "checks": [
+        "deploy.sh order succeeds; tests >= 75%",
+        "nightly job scheduled",
+        "after the storyline: recalculation batch Completed, dashboard refreshed, storyline accounts visible",
+        "ConstraintNodeStatus column removed (v2.1 bundle); validate without dashboards first; tests run explicitly (15)",
+        "demo: ARR movement (RC-80) vs current ARR (RC-81) explained"
+      ],
+      "notes": "Wave 3 after the storyline. Owns the Revenue_Insights / Revenue_Insights_Dashboards folders (RC-81 uses RI_SKU_Dashboards).",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": true,
+      "standardNote": "Run after the storyline; recalculate, then refresh the dashboard.",
+      "knowledge": [
+        "RC-K9"
+      ],
+      "skills": [
+        "S4",
+        "S5",
+        "S13"
+      ]
+    },
+    {
+      "id": "A4-arr-sku-insights",
+      "rcId": "RC-81",
+      "displayName": "RC-81 Analytics \u00b7 ARR & SKU Insights",
+      "slug": "rc-70-revenue-insights-sku-dashboards",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A4",
+      "wave": 3,
+      "menuGroup": "dealdesk",
+      "presets": [
+        "full"
+      ],
+      "requires": [],
+      "dependsOn": [
+        "G2",
+        "A4-storyline?"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "RUNNING_USER": "$.dashboards.runningUser",
+        "branding": "$.proposal.branding.resolved",
+        "seed history": "$.dashboards.rc81.seedHistory"
+      },
+      "produces": {
+        "metadata": [
+          "RI_Motion__c (AssetAction)",
+          "RI_RevenueInsightsController (+Test)",
+          "LWC riRevenueInsights",
+          "Tab/App page/PermissionSet RI_Revenue_Insights (label ARR & SKU Insights)",
+          "Report type + 5 reports + RI_SKU_Visibility dashboard (folder RI_SKU_Dashboards)"
+        ]
+      },
+      "checks": [
+        "tests pass",
+        "tab label ARR & SKU Insights",
+        "bridge reconciles to net new ARR",
+        "report folder Revenue_Insights_Reports, dashboard folder RI_SKU_Dashboards; superseded folder file not deployed"
+      ],
+      "notes": "Renamed from \"Revenue Insights & SKU Dashboards\" to sit next to RC-80. History seeding only in a disposable org or on the capture set.",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": false,
+      "knowledge": [
+        "RC-K9"
+      ],
+      "skills": [
+        "S4",
+        "S6",
+        "S12",
+        "S13"
+      ]
+    },
+    {
+      "id": "A4-billing-cockpit",
+      "rcId": "RC-82",
+      "displayName": "RC-82 Analytics \u00b7 Billing & Finance Cockpit",
+      "slug": "rc-82-billing-finance-cockpit",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A4",
+      "wave": 3,
+      "menuGroup": "dealdesk",
+      "presets": [
+        "full"
+      ],
+      "requires": [],
+      "dependsOn": [
+        "G2",
+        "A4-storyline?",
+        "A4-billing-run?"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "running user": "$.dashboards.runningUser",
+        "approver": "$.billing.invoiceApprover"
+      },
+      "produces": {
+        "metadata": [
+          "Tabs/pages AD_Finance_Cockpit (label Accounting & Finance) and AD_Cash_Application; LWC adFinanceCockpit, adAccountBillingSummary, adCashApplication, adInvoiceControls, adInvoiceJournals",
+          "Apex: 8 classes + 7 tests (AD_FinanceCockpitController, AD_CashFlow, AD_RevenueMetrics, AD_InvoiceAnalytics, AD_FinanceSnapshotJob, AD_CashApplicationController, AD_InvoiceControlsController, AD_InvoiceJournalsController)",
+          "Objects AD_Finance_Monthly__c, AD_Finance_Snapshot__c, AD_ERP_GL_Entry__c, AD_Bank_Statement_Line__c; 15 AD_* fields on Account/Invoice/Payment",
+          "Invoice approval processes AD_Invoice_Over_300K, AD_Credit_Memo_Approval; 2 validation rules; flows AD_Invoice_Approval_Amount, AD_Invoice_Default_PO",
+          "19 BD_* report types; 78 reports in folders Revenue_Billing_Analytics, BD_Accounting_Reports, BD_Finance_Reports, BD_Channel_Reports (includes all 38 reports the cockpit links to); 6 dashboards in Revenue_Billing_Dashboards, BD_Finance_Analytics_Dashboards",
+          "PermissionSets AD_Finance_Analytics, AD_Cash_Application, AD_Billing_Approvals; monthly job 'AD Finance Snapshot (monthly)'"
+        ],
+        "records": [
+          "finance series: 479 monthly, 260 snapshots, 211 GL entries, 4 bank lines; 22 account channel tags"
+        ]
+      },
+      "userInteraction": [
+        "Add the two tabs to the Billing app",
+        "Add adInvoiceControls / adInvoiceJournals to the Invoice record page (snippet)"
+      ],
+      "checks": [
+        "deploy.sh --validate succeeds; 15/15 tests (89% bundle coverage in source)",
+        "cockpit Open AR = posted invoices with Balance > 0 for channel-tagged, non-'zz' accounts",
+        "Reports & dashboards section lists 6 dashboards + 4 report folders; all 38 linked drill-through reports open",
+        "all 6 dashboards refreshed after seeding"
+      ],
+      "optionalWith": [
+        "RC-80",
+        "RC-81",
+        "RC-83"
+      ],
+      "notes": "Owns the BD_* / FA_* report names and the 4 report + 2 dashboard folders (no overlap with RC-80 Revenue_Insights or RC-81 RI_SKU_Dashboards). Report and dashboard names are a contract with the cockpit; do not rename. The approval processes gate posting of invoices over $300K and of credits; leave them out if that is not wanted. Requires Revenue Cloud Billing enabled (invoices, payments, billing schedules, credit memos in use); skip in orgs without Billing. Captured from a Revenue Cloud Billing demo org (check-only deploy, 15/15 tests, 89% coverage). Cockpit includes only accounts with AD_Sales_Channel__c set and not named zz*; seed_billing.py load tags them.",
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": false,
+      "knowledge": [
+        "RC-K9",
+        "RC-K19"
+      ],
+      "skills": [
+        "S4",
+        "S5",
+        "S12",
+        "S13"
+      ]
+    },
+    {
+      "id": "A4-asset-portfolio",
+      "rcId": "RC-83",
+      "displayName": "RC-83 Analytics \u00b7 Account Asset Portfolio Timeline",
+      "slug": "rc-81-account-asset-portfolio-timeline",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A4",
+      "wave": 3,
+      "menuGroup": "dealdesk",
+      "presets": [
+        "full",
+        "q2c",
+        "standard"
+      ],
+      "requires": [],
+      "dependsOn": [
+        "G2",
+        "A4-storyline?"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "{{ACCOUNT_FLEXIPAGE}}": "$.assetTimeline.accountFlexipage",
+        "{{PERMSET}}": "$.assetTimeline.permset"
+      },
+      "produces": {
+        "metadata": [
+          "StaticResource:ChartJs (Chart.js 4.5.1; skipped when an identical or 3.x/4.x one exists)",
+          "ApexClass:RLM_AccountAssetPortfolioService (+Test)",
+          "LWC rlmAccountAssetPortfolio (Account Asset Portfolio Timeline) on the Account page Assets tab"
+        ]
+      },
+      "userInteraction": [
+        "Place the component on the Assets tab (App Builder) unless the metadata option is used"
+      ],
+      "checks": [
+        "tests pass (100% coverage in source)",
+        "Total Current MRR on a storyline account = SUM(AssetStatePeriod.Mrr) covering today",
+        "chart shows one stepped series per asset; Metric/View switches redraw"
+      ],
+      "notes": "First published as RC-81; renumbered RC-83 (RC-81 = ARR & SKU Insights, RC-82 = Billing & Finance Cockpit). Wave 3 after the storyline orders create assets with state periods (ramps show as yearly steps). No custom fields or flows.",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": true,
+      "standardNote": "Wave 3 after the storyline orders; place on the Account page Assets tab (QuantumBit: RLM_Account_Record_Page).",
+      "knowledge": [
+        "RC-K9"
+      ],
+      "skills": [
+        "S4"
+      ]
+    },
+    {
+      "id": "A1-org-defaults",
+      "rcId": "RC-02",
+      "displayName": "RC-02 Foundation \u00b7 Demo Org Defaults",
+      "slug": "demo-org-defaults",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A1",
+      "wave": 1,
+      "menuGroup": "lifecycle",
+      "presets": [
+        "full",
+        "q2c",
+        "catalog",
+        "standard"
+      ],
+      "requires": [],
+      "dependsOn": [
+        "G0"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "defaults to apply": "$.orgDefaults.apply",
+        "prefix for QB_ actions": "$.prefixes.record"
+      },
+      "produces": {
+        "metadata": [
+          "Flow:RLM_Create_New_Quote (new active version, D-01)",
+          "Layout:Quote-RLM Quote Layout (D-02)",
+          "FlexiPage:RLM_Opportunity_Record_Page (D-04, Wave 4)",
+          "FlexiPage:RLM_Quote_Record_Page (D-05, Wave 4)",
+          "ExpressionSetVersion.Rank = VersionNumber on pricing procedures (D-06)"
+        ]
+      },
+      "userInteraction": [
+        "Report-only items: page layout assignments and missing page tabs (Setup / Lightning App Builder)"
+      ],
+      "checks": [
+        "apply_defaults.py check: every applicable rule PASS; SKIPs name a missing requirement",
+        "Wave 1: D-01, D-02, D-06 applied (backups kept); D-06 PASS = every pricing procedure version has rank = version",
+        "Wave 4: D-04, D-05 applied after all other recipes, pages retrieved fresh"
+      ],
+      "notes": "Growing list of spin-up clean-ups (D-xx) captured from the source demo org (Dec 15, 2026). Wave 1 by A1 (D-01..D-03); Wave 4 page tidy by A0 (D-04, D-05) just before the click-path walk. Never removes other recipes' buttons; skips fields the org lacks.",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": true,
+      "standardNote": "Wave 1 defaults first (D-01..D-03); the page tidy (D-04, D-05) runs in Wave 4 before the click path.",
+      "knowledge": [
+        "RC-K7"
+      ],
+      "skills": [
+        "S2",
+        "S4"
+      ]
+    },
+    {
+      "id": "A4-amend-all",
+      "rcId": "RC-64.1",
+      "displayName": "RC-64.1 Lifecycle \u00b7 Amend Contract: All Assets",
+      "slug": "rlm-amend-contract-all-assets",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A4",
+      "wave": 1,
+      "menuGroup": "lifecycle",
+      "presets": [
+        "full",
+        "standard"
+      ],
+      "requires": [],
+      "optionalWith": [
+        "RC-60"
+      ],
+      "dependsOn": [
+        "G0"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "{{CONTRACT_FLEXIPAGE}}": "$.assetGroups.contractFlexipage",
+        "{{APP_NAME}}": "$.closeWon.appName"
+      },
+      "produces": {
+        "metadata": [
+          "ApexClass:AmendAllAssetsController (+Test)",
+          "LWC:amendAssetsAll",
+          "QuickAction:Contract.amend_assets_all (label Amend Contract)"
+        ]
+      },
+      "userInteraction": [
+        "Add Amend Contract to the Contract page (fresh retrieve, API 68.0)"
+      ],
+      "checks": [
+        "AmendAllAssetsControllerTest >= 85%",
+        "getAmendContext totalAssets = active top-level AssetContractRelationship rows",
+        "Amend Contract opens an Amend quote with every eligible asset"
+      ],
+      "notes": "Default amend button (no RC-63). Needs contracts created from quotes (RC-60) for AssetContractRelationship. Superseded by RC-64 when selected: one Amend Contract button per page.",
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "standard": true,
+      "standardNote": "Default Amend Contract button; replaced by RC-64 when amend-by-groups is chosen.",
+      "knowledge": [
+        "RC-K9",
+        "RC-K21"
+      ],
+      "skills": [
+        "S4",
+        "S6"
+      ]
+    },
+    {
+      "id": "A3-ai-quoting-tools",
+      "rcId": "RC-36",
+      "displayName": "RC-36 Quoting \u00b7 AI Quoting Tools for MCP Clients (ramp, deal evaluation, playbooks)",
+      "slug": "rca-ai-quoting-tools",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A3",
+      "wave": 2,
+      "menuGroup": null,
+      "presets": [
+        "full"
+      ],
+      "requires": [
+        "RC-10",
+        "RC-31"
+      ],
+      "optionalWith": [
+        "RC-41",
+        "RC-43",
+        "RC-30"
+      ],
+      "dependsOn": [
+        "G1",
+        "A3-ramp"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "MCP server name": "$.aiTools.serverName",
+        "channels (ai-client, slack)": "$.aiTools.playbooks",
+        "approval thresholds in playbook": "$.approvals.rulesDigest"
+      },
+      "produces": {
+        "metadata": [
+          "ApexClass: GetQuoteRampContextAction, ApplyQuoteRampAction, AddProductToRampSegmentsAction, BundleComponentService, QuoteDealEvaluationAction, QuoteSimilarityFinder, QuoteOutlierDetector (+3 tests)",
+          "McpServerDefinition: rca_* tool entries (mcp-quoting-tools.xml)"
+        ],
+        "files": [
+          "Playbook for the AI client and/or Slack (from the .example templates)"
+        ]
+      },
+      "userInteraction": [
+        "Reconnect the AI client connector and list tools",
+        "Install the playbook in the AI client project / Slack agent"
+      ],
+      "checks": [
+        "RampAgentActionsTest, BundleComponentServiceTest, QuoteDealEvaluationActionTest pass (run separately; some orgs run 0 tests on deploy)",
+        "client lists the new tools after reconnect",
+        "ramp 3 x 12, 5%: one-time bundle component in segment 1 only",
+        "re-ramp without replaceExistingRamp refused; with it: rebuilt, discounts kept, reprice OK",
+        "one-time add with no segments lands in segment 1",
+        "evaluate returns a score or a clear no-comparables message",
+        "pairing check: every rca_* tool has a playbook row"
+      ],
+      "notes": "Same quoting server as RC-41. Needs RC-31 v2.3 (rebuildGroupRamp, rampError). rca_repriceQuote needs RepriceQuoteAction, which ships with RC-30 (classRecipe RC-30). Playbook approval steps: reprice -> preview -> explain/what-if -> submit. Follow RC-K29 for any new tool.",
+      "tools": [
+        {
+          "name": "rca_getQuoteRampContext",
+          "class": "GetQuoteRampContextAction",
+          "playbookRows": [
+            "rca-ai-quoting-tools/playbook-ai-client.example.md",
+            "rca-ai-quoting-tools/playbook-slack.example.md"
+          ]
+        },
+        {
+          "name": "rca_applyQuoteRamp",
+          "class": "ApplyQuoteRampAction",
+          "playbookRows": [
+            "rca-ai-quoting-tools/playbook-ai-client.example.md",
+            "rca-ai-quoting-tools/playbook-slack.example.md"
+          ]
+        },
+        {
+          "name": "rca_addProductToRampSegments",
+          "class": "AddProductToRampSegmentsAction",
+          "playbookRows": [
+            "rca-ai-quoting-tools/playbook-ai-client.example.md",
+            "rca-ai-quoting-tools/playbook-slack.example.md"
+          ]
+        },
+        {
+          "name": "rca_evaluateQuoteDeal",
+          "class": "QuoteDealEvaluationAction",
+          "playbookRows": [
+            "rca-ai-quoting-tools/playbook-ai-client.example.md",
+            "rca-ai-quoting-tools/playbook-slack.example.md"
+          ]
+        },
+        {
+          "name": "rca_repriceQuote",
+          "class": "RepriceQuoteAction",
+          "playbookRows": [
+            "rca-ai-quoting-tools/playbook-ai-client.example.md",
+            "rca-ai-quoting-tools/playbook-slack.example.md"
+          ],
+          "classRecipe": "RC-30"
+        }
+      ],
+      "plannedTools": [
+        "rca_buildGuidedQuote"
+      ],
+      "release": "source demo org, API 66 (Dec 17-18, 2026); 264 re-check pending",
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "standard": false,
+      "knowledge": [
+        "RC-K10",
+        "RC-K12",
+        "RC-K29",
+        "RC-K22"
+      ],
+      "skills": [
+        "S1",
+        "S14",
+        "S17",
+        "S20"
+      ]
+    },
+    {
+      "id": "A5-approval-orchestration",
+      "rcId": "RC-42",
+      "displayName": "RC-42 Deal Desk \u00b7 Approval Orchestration (add an approval chain) [DRAFT]",
+      "slug": "rc-42-approval-orchestration",
+      "kind": "recipe",
+      "status": "draft",
+      "owner": "A5",
+      "wave": 2,
+      "menuGroup": null,
+      "presets": [],
+      "requires": [
+        "RC-41"
+      ],
+      "optionalWith": [
+        "RC-40"
+      ],
+      "dependsOn": [
+        "G0",
+        "A5-clauses?",
+        "A5-approvals?"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "{{APPROVER_GROUP}}": "$.approvals.newChain.approverGroup",
+        "new chain trigger": "$.approvals.newChain.trigger"
+      },
+      "produces": {
+        "metadata": [
+          "Flow: new versions of RLM_Quote_Smart_Approval and RLM_Quote_Approval_Data (extra chain, e.g. Legal)",
+          "ApprovalAlertContentDef row",
+          "Group {{APPROVER_GROUP}}"
+        ]
+      },
+      "checks": [
+        "new step routes on its trigger and is Withdrawn/Skipped otherwise",
+        "stage exit conditions include the new step (completed OR not triggered)",
+        "rejectedQuote formula includes the step",
+        "RC-41 preview lists the new step"
+      ],
+      "notes": "DRAFT (Nova, Dec 18, 2026): validate on the user validation org before Standard; closes G-07 once validated. Update RC-41 rules digest / Variant B and the RC-36 playbook approvals table in the same change (RC-K29).",
+      "release": "draft",
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "standard": false,
+      "knowledge": [
+        "RC-K12",
+        "RC-K29"
+      ],
+      "skills": []
+    },
+    {
+      "id": "A2-bundles-rules",
+      "rcId": "RC-23",
+      "displayName": "RC-23 Catalog \u00b7 Bundles & Configuration Rules (CML) [DRAFT]",
+      "slug": "rc-23-bundles-configuration-rules",
+      "kind": "recipe",
+      "status": "draft",
+      "owner": "A2",
+      "wave": 1,
+      "menuGroup": null,
+      "presets": [],
+      "requires": [
+        "RC-20"
+      ],
+      "dependsOn": [
+        "A2-catalog"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "bundles": "$.bundles"
+      },
+      "checks": [
+        "bundle and components priced on a ZZ-TEST quote",
+        "constraint-model version cycled through the constraint-version resource (never IsActive DML)",
+        "rule fires in the configurator"
+      ],
+      "notes": "DRAFT (Nova, Dec 18, 2026): replaces the knowledge-guided A2-bundles path once validated; closes G-03.",
+      "release": "draft",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "standard": false,
+      "knowledge": [
+        "RC-K1",
+        "RC-K4"
+      ],
+      "skills": []
+    },
+    {
+      "id": "A4-txn-history",
+      "rcId": "RC-67",
+      "displayName": "RC-67 Data \u00b7 Transaction & Renewal History (quotes -> orders -> activated assets)",
+      "slug": "rc-67-transaction-renewal-history",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A4",
+      "wave": 3,
+      "menuGroup": null,
+      "presets": [
+        "full"
+      ],
+      "requires": [
+        "RC-01"
+      ],
+      "optionalWith": [
+        "RC-60"
+      ],
+      "dependsOn": [
+        "G2",
+        "A4-close-won-action?"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "plan": "$.history.plan"
+      },
+      "produces": {
+        "records": [
+          "quotes -> orders -> activated assets through Place Sales Transaction (example run: 10 orders, 11 assets, 7 accounts, 2 assets per renewal window)"
+        ]
+      },
+      "checks": [
+        "orders Activated; assets created by the platform (no Asset DML)",
+        "assets fall into the 4 renewal windows of the plan",
+        "no reprice after activation"
+      ],
+      "notes": "Runs before RC-84, RC-24 (and later RC-85): they consume its activated orders and billing schedules. Adds no configuration. Feeds RC-61..64 and RC-80..84.",
+      "release": "264 / API 68.0",
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "standard": false,
+      "knowledge": [
+        "RC-K9",
+        "RC-K21",
+        "RC-K10",
+        "RC-K28"
+      ],
+      "skills": []
+    },
+    {
+      "id": "A4-billing-run",
+      "rcId": "RC-84",
+      "displayName": "RC-84 Billing \u00b7 Billing Run (schedules -> invoices -> payments -> credits)",
+      "slug": "rc-84-billing-run",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A4",
+      "wave": 3,
+      "menuGroup": null,
+      "presets": [
+        "full"
+      ],
+      "requires": [
+        "RC-67"
+      ],
+      "dependsOn": [
+        "A4-txn-history"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "plan": "$.billing.runPlan"
+      },
+      "produces": {
+        "records": [
+          "posted invoices, payments, a credit memo from RC-67 billing schedules (example: 11 invoices, 7 payments, 1 credit memo)"
+        ]
+      },
+      "checks": [
+        "invoices Posted from billing schedules",
+        "payments applied; one credit memo",
+        "overdue balance present for collections"
+      ],
+      "notes": "Needs Revenue Cloud Billing. Run after RC-67 and before RC-82 seeding when both are selected. Adds no configuration.",
+      "release": "264 / API 68.0",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "standard": false,
+      "knowledge": [
+        "RC-K19",
+        "RC-K9",
+        "RC-K25"
+      ],
+      "skills": []
+    },
+    {
+      "id": "A4-usage-rating",
+      "rcId": "RC-24",
+      "displayName": "RC-24 Usage \u00b7 Usage Rating Run (record usage -> rate -> overage ready to bill)",
+      "slug": "rc-24-usage-rating-run",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A4",
+      "wave": 3,
+      "menuGroup": null,
+      "presets": [
+        "full"
+      ],
+      "requires": [
+        "RC-21",
+        "RC-67"
+      ],
+      "dependsOn": [
+        "A2-usage?",
+        "A4-txn-history"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "usage asset / months": "$.usage.ratingRun"
+      },
+      "produces": {
+        "records": [
+          "usage records, rated summaries, billing-period items Ready for Invoicing"
+        ]
+      },
+      "checks": [
+        "two months rated by tier",
+        "billing-period items Ready for Invoicing"
+      ],
+      "notes": "Rating tables have no runtime refresh: refresh and wait (hard rule) after rate edits. Runs after RC-67.",
+      "release": "264 / API 68.0",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "standard": false,
+      "knowledge": [
+        "RC-K20",
+        "RC-K19"
+      ],
+      "skills": []
+    },
+    {
+      "id": "A5-negotiation-rounds",
+      "rcId": "RC-65",
+      "displayName": "RC-65 Deal Desk \u00b7 Negotiation Rounds (deep-clone rounds -> sync the winner)",
+      "slug": "rc-65-negotiation-rounds",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A5",
+      "wave": 3,
+      "menuGroup": null,
+      "presets": [
+        "full"
+      ],
+      "requires": [
+        "RC-41",
+        "RC-67"
+      ],
+      "optionalWith": [
+        "RC-42"
+      ],
+      "dependsOn": [
+        "G4",
+        "A4-txn-history"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "deals and round discounts": "$.negotiation.deals"
+      },
+      "produces": {
+        "records": [
+          "per deal: round quotes (deep clones), each repriced and checked; the winning round synced to the opportunity"
+        ]
+      },
+      "checks": [
+        "each round repriced (CalculationStatus completed) and named Round N",
+        "cloned lines carry no unexpected default attribute (QB-API Type=Flex removed by the script)",
+        "winner is the SyncedQuoteId; approval rows per round as expected"
+      ],
+      "notes": "Needs RC-67 build_history.py.txt next to negotiation_rounds.py.txt (shared helpers). A deep clone can add a default attribute that reprices the line through attribute-based pricing; the script removes it. Validated on 264 (2 deals).",
+      "release": "264 / API 68.0",
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "standard": false,
+      "knowledge": [
+        "RC-K23",
+        "RC-K12"
+      ],
+      "tools": [],
+      "skills": []
+    },
+    {
+      "id": "A4-collections-run",
+      "rcId": "RC-85",
+      "displayName": "RC-85 Billing \u00b7 Collections Run (collection plans, promise to pay, dispute)",
+      "slug": "rc-85-collections-run",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A4",
+      "wave": 3,
+      "menuGroup": null,
+      "presets": [
+        "full"
+      ],
+      "requires": [
+        "RC-84"
+      ],
+      "dependsOn": [
+        "A4-billing-run"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "plan": "$.collections.runPlan"
+      },
+      "produces": {
+        "records": [
+          "collection plans on overdue invoices, one promise to pay, one dispute case (org case automation opens a collections case per plan)"
+        ]
+      },
+      "checks": [
+        "3 collection plans on RC-84 overdue invoices",
+        "promise to pay recorded",
+        "dispute case open",
+        "write-off only if ReasonCode picklists have values (G-12)"
+      ],
+      "notes": "Runs after RC-84. Needs Revenue Cloud Billing + collections. Write-off is blocked in orgs whose ReasonCode picklists are empty (gap G-12).",
+      "release": "264 / API 68.0",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "standard": false,
+      "knowledge": [
+        "RC-K25",
+        "RC-K19"
+      ],
+      "tools": [],
+      "skills": []
+    },
+    {
+      "id": "A4-fulfillment-run",
+      "rcId": "RC-66",
+      "displayName": "RC-66 Lifecycle \u00b7 Fulfillment Run (follow and advance DRO plans)",
+      "slug": "rc-66-fulfillment-run",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A4",
+      "wave": 3,
+      "menuGroup": null,
+      "presets": [
+        "full"
+      ],
+      "requires": [
+        "RC-67"
+      ],
+      "dependsOn": [
+        "A4-txn-history"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias",
+        "plan to drive": "$.fulfillment.planToComplete"
+      },
+      "produces": {
+        "records": [
+          "one DRO fulfillment plan driven to Completed by completing its manual-step Tasks; the rest left mid-flight for the demo"
+        ]
+      },
+      "checks": [
+        "RC-67 activations decomposed into fulfillment plans",
+        "chosen plan Completed via Tasks",
+        "fulfillment orders stay Draft (expected)"
+      ],
+      "notes": "Runs after RC-67. Uses the shipped DRO step definitions; adds no configuration.",
+      "release": "264 / API 68.0",
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "standard": false,
+      "knowledge": [
+        "RC-K24",
+        "RC-K9"
+      ],
+      "tools": [],
+      "skills": []
+    },
+    {
+      "id": "A0-call-guide",
+      "rcId": "RC-70",
+      "displayName": "RC-70 Enablement \u00b7 Revenue Cloud Admin Demo Call Guide",
+      "slug": "rc-admin-demo-call-guide",
+      "kind": "recipe",
+      "status": "available",
+      "owner": "A0",
+      "wave": 4,
+      "menuGroup": null,
+      "presets": [
+        "full"
+      ],
+      "requires": [],
+      "dependsOn": [
+        "A0-click-path?"
+      ],
+      "placeholderMap": {
+        "{{ORG_ALIAS}}": "$.org.alias"
+      },
+      "produces": {
+        "files": [
+          "<Customer> Admin Demo Guide.docx / .pdf (talk track, click path, under-the-hood tables)"
+        ]
+      },
+      "userInteraction": [
+        "Scope the topics with the user (recipe Step 1)"
+      ],
+      "checks": [
+        "Guide renders; every click path names a real record in the org"
+      ],
+      "notes": "Optional, read-only. Runs after A0-click-path; reuses the click path capture for real record names. Offered via Other (\"add RC-70\").",
+      "knowledge": [
+        "RC-K7",
+        "RC-K9",
+        "RC-K12",
+        "RC-K27"
+      ],
+      "optionalWith": [],
+      "autoWith": [],
+      "supersedes": [],
+      "alwaysOn": false,
+      "tools": [],
+      "release": "unverified on 264 (re-verify)",
+      "skills": [
+        "S15",
+        "S19"
+      ]
+    }
+  ],
+  "knowledge": [
+    {
+      "rcId": "RC-K1",
+      "displayName": "RC-K1 Knowledge \u00b7 Product Data Model",
+      "stem": "product-data-model",
+      "readers": [
+        "A2"
+      ]
+    },
+    {
+      "rcId": "RC-K2",
+      "displayName": "RC-K2 Knowledge \u00b7 Pricing References (Procedures, Data Model, Decision Tables)",
+      "stem": "upload-",
+      "readers": [
+        "A0",
+        "A2",
+        "A4"
+      ]
+    },
+    {
+      "rcId": "RC-K3",
+      "displayName": "RC-K3 Knowledge \u00b7 Pricing Procedure Aggregate to Quote Field",
+      "stem": "pricing-procedure-aggregate-to-custom-quote-field",
+      "readers": [
+        "A2",
+        "A3"
+      ]
+    },
+    {
+      "rcId": "RC-K4",
+      "displayName": "RC-K4 Knowledge \u00b7 CML Writing & Best Practices",
+      "stem": "cml-writing-and-best-practices",
+      "readers": [
+        "A2"
+      ]
+    },
+    {
+      "rcId": "RC-K5",
+      "displayName": "RC-K5 Knowledge \u00b7 Document Templates & Data Mappers",
+      "stem": "document-templates-and-data-mappers",
+      "readers": [
+        "A3"
+      ]
+    },
+    {
+      "rcId": "RC-K6",
+      "displayName": "RC-K6 Knowledge \u00b7 SOW Writer Design (superseded by RC-52)",
+      "stem": "sow-writer-mw",
+      "readers": [
+        "A3"
+      ]
+    },
+    {
+      "rcId": "RC-K7",
+      "displayName": "RC-K7 Knowledge \u00b7 QuantumBit Standard Demo Pack",
+      "stem": "rc-k7-quantumbit-standard-demo-pack",
+      "files": [
+        "quantumbit-standard-demo-pack.md",
+        "quantumbit-demo-spec.json"
+      ],
+      "altSources": [
+        "catalog-products-and-branding.md"
+      ],
+      "readers": [
+        "A0",
+        "A2",
+        "A3",
+        "A4",
+        "A5"
+      ]
+    },
+    {
+      "rcId": "RC-K8",
+      "displayName": "RC-K8 Knowledge \u00b7 Context Definitions",
+      "stem": "rc-k8-context-definitions",
+      "files": [
+        "context-definitions.md"
+      ],
+      "altSources": [
+        "context-definitions.md"
+      ],
+      "readers": [
+        "A1",
+        "A2",
+        "A3",
+        "A4"
+      ]
+    },
+    {
+      "rcId": "RC-K9",
+      "displayName": "RC-K9 Knowledge \u00b7 Assets & Lifecycle Data Model",
+      "stem": "rc-k9-assets-and-lifecycle",
+      "files": [
+        "assets-and-lifecycle.md"
+      ],
+      "altSources": [
+        "assets-and-lifecycle.md"
+      ],
+      "readers": [
+        "A0",
+        "A4"
+      ]
+    },
+    {
+      "rcId": "RC-K10",
+      "displayName": "RC-K10 Knowledge \u00b7 Sales Transaction API Patterns",
+      "stem": "rc-k10-sales-transaction-api-patterns",
+      "altStems": [
+        "sales-transaction-api-patterns"
+      ],
+      "files": [
+        "sales-transaction-api-patterns.md"
+      ],
+      "readers": [
+        "A1",
+        "A3",
+        "A4"
+      ]
+    },
+    {
+      "rcId": "RC-K11",
+      "displayName": "RC-K11 Knowledge \u00b7 Product Discovery & Indexing",
+      "stem": "rc-k11-product-discovery-and-indexing",
+      "files": [
+        "product-discovery-and-indexing.md"
+      ],
+      "altSources": [
+        "product-discovery-and-indexing.md"
+      ],
+      "readers": [
+        "A1",
+        "A2",
+        "A3"
+      ]
+    },
+    {
+      "rcId": "RC-K12",
+      "displayName": "RC-K12 Knowledge \u00b7 Approval Orchestration Design",
+      "stem": "rc-k12-approval-orchestration-design",
+      "files": [
+        "approval-orchestration-design.md"
+      ],
+      "altSources": [
+        "approval-orchestration.md"
+      ],
+      "readers": [
+        "A4",
+        "A5",
+        "A0"
+      ]
+    },
+    {
+      "rcId": "RC-K19",
+      "displayName": "RC-K19 Knowledge \u00b7 Billing: Setup Decisions & Operations",
+      "stem": "rc-k19-billing",
+      "files": [
+        "billing.md"
+      ],
+      "readers": [
+        "A4"
+      ]
+    },
+    {
+      "rcId": "RC-K20",
+      "displayName": "RC-K20 Knowledge \u00b7 Usage, Rating & Rate Management",
+      "stem": "rc-k20-usage-rating",
+      "files": [
+        "usage-rating.md"
+      ],
+      "readers": [
+        "A2",
+        "A4"
+      ]
+    },
+    {
+      "rcId": "RC-K21",
+      "displayName": "RC-K21 Knowledge \u00b7 Asset Lifecycle in Depth (amend, cancel, renew, swap)",
+      "stem": "rc-k21-asset-lifecycle-in-depth",
+      "files": [
+        "asset-lifecycle-in-depth.md"
+      ],
+      "readers": [
+        "A0",
+        "A4"
+      ]
+    },
+    {
+      "rcId": "RC-K29",
+      "displayName": "RC-K29 Knowledge \u00b7 AI Tools & Playbooks: Design and Pairing",
+      "stem": "rc-k29-ai-tools-and-playbooks",
+      "files": [
+        "ai-tools-and-playbooks.md"
+      ],
+      "readers": [
+        "A0",
+        "A3",
+        "A5"
+      ]
+    },
+    {
+      "rcId": "RC-K22",
+      "displayName": "RC-K22 Knowledge \u00b7 Ramped Quotes in Depth",
+      "stem": "rc-k22-ramped-quotes",
+      "files": [
+        "ramped-quotes.md"
+      ],
+      "readers": [
+        "A3",
+        "A4"
+      ]
+    },
+    {
+      "rcId": "RC-K23",
+      "displayName": "RC-K23 Knowledge \u00b7 Negotiation Rounds & Quote Cloning",
+      "stem": "rc-k23-negotiation-rounds",
+      "files": [
+        "negotiation-rounds.md"
+      ],
+      "readers": [
+        "A5"
+      ]
+    },
+    {
+      "rcId": "RC-K24",
+      "displayName": "RC-K24 Knowledge \u00b7 Order Fulfillment (Dynamic Revenue Orchestrator)",
+      "stem": "rc-k24-order-fulfillment-dro",
+      "files": [
+        "order-fulfillment-dro.md"
+      ],
+      "readers": [
+        "A4"
+      ]
+    },
+    {
+      "rcId": "RC-K25",
+      "displayName": "RC-K25 Knowledge \u00b7 Collections (Billing)",
+      "stem": "rc-k25-collections",
+      "files": [
+        "collections.md"
+      ],
+      "readers": [
+        "A4"
+      ]
+    },
+    {
+      "rcId": "RC-K26",
+      "displayName": "RC-K26 Knowledge \u00b7 Salesforce Contracts (CLM) in Revenue Cloud",
+      "stem": "rc-k26-salesforce-contracts",
+      "files": [
+        "salesforce-contracts.md"
+      ],
+      "readers": [
+        "A4",
+        "A5"
+      ]
+    },
+    {
+      "rcId": "RC-K27",
+      "displayName": "RC-K27 Knowledge \u00b7 Troubleshooting Triage",
+      "stem": "rc-k27-troubleshooting",
+      "files": [
+        "troubleshooting.md"
+      ],
+      "readers": [
+        "A0",
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5"
+      ]
+    },
+    {
+      "rcId": "RC-K28",
+      "displayName": "RC-K28 Knowledge \u00b7 Revenue Cloud Business APIs (field-tested calls)",
+      "stem": "rc-k28-revenue-cloud-apis",
+      "files": [
+        "revenue-cloud-apis.md"
+      ],
+      "readers": [
+        "A1",
+        "A3",
+        "A4"
+      ]
+    }
+  ],
+  "knowledgeResolution": "Find a K doc by its stem: ls /workspace/.refs | grep <stem>. If the published RC-K doc is not attached, fall back to the user source file named in altSources/altStems (grep -rl <file> /workspace/.refs). Precedence: target org (verified live) > RC-K doc > source upload. RC-K2 stem upload- also matches other uploads: pick the pricing files by name.",
+  "runNotes": [
+    {
+      "name": "12-17/12-18 build notes (AI quoting tools, ramp engine)",
+      "stem": "12-17-26-aiquoting-tools-metadata",
+      "use": "Field reports behind RC-31 v2.3, RC-36, RC-41 Variant B, RC-K10 6d, RC-K12 2c. Resolved in RC-00 v2.9."
+    },
+    {
+      "name": "BUILD-NOTES source demo org",
+      "stem": "build-notes-source-org",
+      "use": "Field report from a Standard-set run (Dec 2026). Every finding is resolved in RC-00 v2.1; A0 reads it before Wave 0."
+    },
+    {
+      "name": "dec 15 2026 build notes",
+      "stem": "dec-15-2026-build-notes",
+      "use": "RC-22 partner pricing end to end, RC-80, RC-81, RC-43 in the source demo org. Resolved in RC-00 v2.4."
+    },
+    {
+      "name": "BUILD-NOTES-2026-12-15",
+      "stem": "upload-12152026",
+      "use": "Field reports (lifecycle date alignment; Close Won -> contract -> order flow v4 + order alignment). Resolved in RC-00 v2.3."
+    },
+    {
+      "name": "BUILD-NOTES-2026-12-14",
+      "stem": "build-notes-2026-12-14",
+      "use": "Field report: RC-30 in-org, RC-60 v3, RC-10 completed with the admin permission set SelfOrgAuth, RC-31 proven live (USD 157,500 example). Resolved in RC-00 v2.2.1."
+    },
+    {
+      "name": "lessons-learned",
+      "stem": "lessons-learned",
+      "use": "QB Admin Demo build/reset lessons (deletes, deploys, activation). Partner-pricing items are on hold pending manual testing."
+    }
+  ],
+  "sourceDocs": [
+    {
+      "name": "Salesforce Revenue Cloud Base Foundations (bgaldino/rlm-base-dev, Apache 2.0), reviewed 05fd64ac, Release 264",
+      "stem": "rlm-base-dev",
+      "use": "Upstream rules paraphrased into the Verified upstream (Release 264) sections, RC-42/RC-23 drafts and RC-K13-K16 (see NOTICE)."
+    },
+    {
+      "name": "rlm-base-adoption pack (Nova, Dec 18, 2026)",
+      "stem": "rlm-base-adoption",
+      "use": "44 items applied in v2.9 (manifest statuses applied)."
+    },
+    {
+      "name": "RC-30-inorg-pricing-changes",
+      "stem": "rc-30-inorg-pricing-changes",
+      "use": "Change document behind RC-30 v2.2 (in-org pricing); folded into RC-30. Background only."
+    },
+    {
+      "name": "RC-60-contract-creation-changes",
+      "stem": "rc-60-contract-creation-changes",
+      "use": "Change document behind RC-60 v3; folded into RC-60. Background only."
+    },
+    {
+      "name": "RC-60-files",
+      "stem": "rc-60-files",
+      "use": "v1/v2/v3 flow files; the v3 file is RC-60 template. Background only."
+    },
+    {
+      "name": "RC-50 Two-Stage Design",
+      "stem": "rc-50-two-stage-design",
+      "use": "Design behind RC-50 v3; folded into RC-50. Background only."
+    },
+    {
+      "name": "partner-pricing-end2end",
+      "stem": "partner-pricing-end2end",
+      "use": "Build/test/undo guide (admin demo org, Dec 14); folded into RC-22 v2."
+    },
+    {
+      "name": "QB_Customer_Quote (3).docx",
+      "stem": "qb-customer-quote-3",
+      "use": "Approved v3 layout; shipped in RC-50 as golden-QB_Customer_Quote.docx."
+    }
+  ],
+  "styleReferences": [
+    {
+      "name": "Marco Demo Click Path",
+      "stem": "marco-demo-click-path",
+      "use": "Format model for the A0-click-path workbook (tabs, columns, header colour, writing style). Never copy its content."
+    }
+  ],
+  "standardPrefill": {
+    "when": "$.demo.type == standard",
+    "knowledge": "RC-K7",
+    "file": "quantumbit-demo-spec.json",
+    "merge": "deep merge onto demo-spec.template.json; overlay wins; arrays replace; keys starting with _confirm are shown to the user at intake",
+    "owner": "A0"
+  },
+  "knowledgeTriggers": [
+    {
+      "match": "currently syncing with its opportunity|uncommitted changes",
+      "read": [
+        "RC-K26"
+      ],
+      "then": "RC-60 v5 re-sync step; RC-K26 section 2"
+    },
+    {
+      "match": "collection plan|promise to pay|dispute|write-off|ReasonCode",
+      "read": [
+        "RC-K25"
+      ],
+      "then": "RC-K25; RC-85 Things to know"
+    },
+    {
+      "match": "fulfillment plan|DRO|orchestration plan|FulfillmentOrder",
+      "read": [
+        "RC-K24"
+      ],
+      "then": "RC-K24; RC-66"
+    },
+    {
+      "match": "deep clone|negotiation round|Round [0-9]",
+      "read": [
+        "RC-K23"
+      ],
+      "then": "RC-K23; RC-65 Rules learned"
+    },
+    {
+      "match": "RampIdentifier|RampScheduleGroup|UnitPriceUplift|RampUpliftType",
+      "read": [
+        "RC-K22"
+      ],
+      "then": "RC-K22; RC-31 v2.3"
+    },
+    {
+      "match": "INVALID_OPERATION|UNKNOWN_EXCEPTION|CalculationStatus|ValidationResult",
+      "read": [
+        "RC-K27",
+        "RC-K28"
+      ],
+      "then": "RC-K27 triage order, then RC-K28 for the call shape"
+    },
+    {
+      "match": "Group ramping is not allowed|delete ramped line items selectively|DeleteSegment|ConvertToNonRampedGroup|already ramped|end time that.s after the start time",
+      "read": [
+        "RC-K10"
+      ],
+      "then": "RC-K10 section 6d; RC-31 Troubleshooting (v2.3)"
+    },
+    {
+      "match": "McpServerDefinition|aa:apex|tool not listed|playbook|Script-thrown exception",
+      "read": [
+        "RC-K29"
+      ],
+      "then": "RC-K29 sections 2 and 7"
+    },
+    {
+      "match": "RefreshStatus|LastIncrementalSyncDate|empty volume|stale table",
+      "read": [
+        "RC-K2"
+      ],
+      "then": "hard rule: wait for the decision-table refresh; RC-K2 Refresh"
+    },
+    {
+      "match": "invoice|billing schedule|credit memo|payment|BillingSchedule",
+      "read": [
+        "RC-K19"
+      ],
+      "then": "RC-K19; RC-84 Troubleshooting"
+    },
+    {
+      "match": "usage|rating|rate card|UsageSummary|RatingRequest",
+      "read": [
+        "RC-K20"
+      ],
+      "then": "RC-K20; RC-24 Troubleshooting"
+    },
+    {
+      "match": "Invalid tag attribute name key|RECORD_UPDATE_FAILED.*context|MAX_LIMIT_EXCEEDED|DATA_MAPPING_NOT_FOUND|context definition",
+      "read": [
+        "RC-K8"
+      ],
+      "then": "RC-K8 section 6"
+    },
+    {
+      "match": "product not in browse|not found in search|discovery|index|contains operator|RLM_ProductDiscoveryService missing",
+      "read": [
+        "RC-K11"
+      ],
+      "then": "RC-K11 section 5; ask A2 for index rebuild via ledger"
+    },
+    {
+      "match": "price is 0|no price|PricebookEntry|pricing sync|decision table",
+      "read": [
+        "RC-K2",
+        "RC-K11"
+      ],
+      "then": "A2 runs pricing sync then index rebuild"
+    },
+    {
+      "match": "header saved lines missing|place failed|trackerId|1000 lines|pricingPref|groupRampAction",
+      "read": [
+        "RC-K10"
+      ],
+      "then": "RC-K10 section 7"
+    },
+    {
+      "match": "amend|renew|initiateRenewal|initiateAmendment|RenewalTerm|asset not created|AssetAction|order before contract",
+      "read": [
+        "RC-K9",
+        "RC-K10"
+      ],
+      "then": "RC-K9 section 8"
+    },
+    {
+      "match": "approval|ApprovalWorkflow|Preview API|ApprovalSubmission|RLM_Approval_Level__c",
+      "read": [
+        "RC-K12",
+        "RC-K3"
+      ],
+      "then": "RC-K12 section 5; approval level is a pricing aggregate written to the quote (RC-K3)"
+    },
+    {
+      "match": "QuantumBit|QB-|standard demo|active theme|BrandingSet|SOW_Scope__c|Robot Resellers",
+      "read": [
+        "RC-K7"
+      ],
+      "then": "RC-K7 sections 1-9"
+    },
+    {
+      "match": "bundle|ProductRelatedComponent|CML|constraint",
+      "read": [
+        "RC-K1",
+        "RC-K4"
+      ],
+      "then": "knowledge-guided bundles"
+    },
+    {
+      "match": "DocumentTemplate|OmniDataTransform|DocGen|proposal document",
+      "read": [
+        "RC-K5",
+        "RC-K8"
+      ],
+      "then": "RC-K5; DocGen context in RC-K8 section 4; RC-50 check_template.py"
+    },
+    {
+      "match": "RevSalesTrxn|Cannot deserialize instance of date|currency code is different|QB_SalesTransactionService",
+      "read": [
+        "RC-K10"
+      ],
+      "then": "RC-K10 section 6c; RC-30 troubleshooting"
+    },
+    {
+      "match": "Order Start Date can't be earlier|createContract|RenewalTermUnit|SyncedQuoteId",
+      "read": [
+        "RC-K9"
+      ],
+      "then": "RC-K9 section 8; RC-60 troubleshooting"
+    },
+    {
+      "match": "CalculationProcedureId|LatestVersionSnapshotId|because it.s active|rank is already in use|PartnerDiscountPercent",
+      "read": [
+        "RC-K12",
+        "RC-K2"
+      ],
+      "then": "RC-K12 section 4c; RC-22 Step 0 and Step 7"
+    },
+    {
+      "match": "uncommitted work pending|actions/clone",
+      "read": [
+        "RC-K10"
+      ],
+      "then": "RC-K10 section 6c (no in-org clone; keep RC-31 on the callout)"
+    }
+  ],
+  "gaps": [
+    {
+      "id": "G-01",
+      "status": "closed",
+      "by": "RC-32",
+      "note": "RC-32 tests cover RC-11"
+    },
+    {
+      "id": "G-02",
+      "status": "closed",
+      "by": "RC-35"
+    },
+    {
+      "id": "G-03",
+      "status": "draft recipe",
+      "by": "RC-23",
+      "note": "RC-23 (draft, v2.9) awaits validation on the user validation org; A2-bundles stays knowledge-guided until then.",
+      "degrades": [
+        "A2-bundles knowledge-guided"
+      ]
+    },
+    {
+      "id": "G-04",
+      "status": "partly closed",
+      "by": "RC-41",
+      "remaining": "see G-07"
+    },
+    {
+      "id": "G-05",
+      "status": "closed",
+      "by": "RC-60 v3",
+      "knowledge": "RC-K9",
+      "note": "Close Won & Create Order creates or reuses the contract (createContract), sets 1 / Annual renewal, activates and links it before the order. The earlier placeholder number RC-63 is now Asset Groups."
+    },
+    {
+      "id": "G-06",
+      "status": "closed",
+      "by": "RC-52"
+    },
+    {
+      "id": "G-07",
+      "status": "draft recipe",
+      "by": "RC-42",
+      "validation": "pending (user validation org)",
+      "slug": "approval-orchestration (ApprovalWorkflow on Quote)",
+      "blocks": [
+        "A5-approvals when org has none"
+      ],
+      "knowledge": "RC-K12",
+      "note": "QuantumBit orgs ship RLM_Quote_Smart_Approval (active; Discount + Payment Terms, no Legal). Standard demos are not blocked; RC-42 is needed for custom orgs or a clause-driven Legal chain. Design pattern in RC-K12 section 4."
+    },
+    {
+      "id": "G-08",
+      "status": "open",
+      "slug": "product-discovery org-side classes (RLM_ProductDiscoveryService, RLM_ProductDiscoveryRequest, RLM_DiscoveryPbeService, rlmQuantityStepper)",
+      "blocks": [
+        "A3-plp",
+        "A3-workspace"
+      ],
+      "knowledge": "RC-K11",
+      "note": "Verified absent in a baseline QuantumBit org (Dec 2026); RLM_RebuildSearchIndex and RLM_DiscoverProducts exist but are not these classes. Not covered by upstream Revenue Cloud Base Foundations (checked 05fd64ac)."
+    },
+    {
+      "id": "G-09",
+      "status": "open",
+      "slug": "generic group-units source for the RC-51 Customer Quote appendix (source build used Property__c / Group_Property__c); not covered by upstream (checked 05fd64ac)",
+      "degrades": [
+        "RC-51 merged-customer appendix units"
+      ]
+    },
+    {
+      "id": "G-10",
+      "status": "open",
+      "slug": "RC-31 T1-03 org checks (CalculationStatus wait between steps; group vs line UnitPriceUplift)",
+      "note": "needs a ramp-enabled validation org; see RC-K22"
+    },
+    {
+      "id": "G-11",
+      "status": "open",
+      "slug": "RC-31 v2.3 QuoteRampControllerFlowTest changes not yet run in a ramp-enabled org"
+    },
+    {
+      "id": "G-12",
+      "status": "open",
+      "slug": "RC-85 write-off: ReasonCode picklists empty in the QuantumBit admin demo org",
+      "note": "add reason values (Setup) or skip write-off in the demo"
+    },
+    {
+      "id": "G-13",
+      "status": "open",
+      "slug": "RC-60 v5 full button run on a Release 264 validation org (validate-only deploy passed; API-level reproduction by Nova)"
+    }
+  ],
+  "skillsCatalog": {
+    "note": "Proposed coding-agent skills (S1-S20; S20 added in v2.9 with RC-36/RC-K29). Tier 1 = build first. Specs live in skills/ of the library repo.",
+    "skills": [
+      {
+        "id": "S1",
+        "name": "rc-place-sales-transaction",
+        "tier": 1,
+        "description": "Use when creating, changing or deleting Revenue Cloud quote or order lines (including bundles, groups and ramp segments) through the Place Sales Transaction API, in-org (RevSalesTrxn) or by callout, instead of direct QuoteLineItem/OrderItem DML."
+      },
+      {
+        "id": "S2",
+        "name": "rc-pricing-procedure-versions",
+        "tier": 1,
+        "description": "Use when adding steps to, activating, deactivating or rolling back a Revenue Cloud pricing procedure (ExpressionSet) version, or when pricing behaves as if the wrong version is active."
+      },
+      {
+        "id": "S3",
+        "name": "rc-pricing-sync-and-index",
+        "tier": 1,
+        "description": "Use after any product, price, rate, adjustment, bundle or category change in Revenue Cloud: sync pricing data, check decision-table freshness, rebuild the product discovery index and verify Browse returns products with prices."
+      },
+      {
+        "id": "S4",
+        "name": "sf-safe-metadata-patch",
+        "tier": 1,
+        "description": "Use when adding an action, component, tab or field to an existing Lightning record page, app, layout or permission set in an org that other builds also change: retrieve fresh, back up, patch only the listed items, deploy at API 68.0, verify."
+      },
+      {
+        "id": "S5",
+        "name": "sf-recipe-deploy",
+        "tier": 1,
+        "description": "Use when deploying a recipe's files to an org: lay flat recipe files into an SFDX project (or unpack a JSON source bundle), pre-check name collisions, deploy in dependency order with specified tests, and re-run tests explicitly."
+      },
+      {
+        "id": "S6",
+        "name": "rc-lifecycle-transactions",
+        "tier": 1,
+        "description": "Use when moving a Revenue Cloud deal through its lifecycle: quote \u2192 contract \u2192 order \u2192 activate \u2192 assets, then amend, renew or cancel, including renewal-term backfill and date alignment checks."
+      },
+      {
+        "id": "S7",
+        "name": "rc-docgen-deploy-test",
+        "tier": 1,
+        "description": "Use when deploying, activating, version-swapping or testing a Revenue Cloud document template and its OmniStudio data mappers, including generating a proposal from a quote and downloading the PDF."
+      },
+      {
+        "id": "S8",
+        "name": "rc-docgen-template-authoring",
+        "tier": 2,
+        "description": "Use when preparing or changing the Word file and data mappers behind a Revenue Cloud document template: list and repair tokens, generate mapper XML with fresh globalKeys, clone and rebrand a template."
+      },
+      {
+        "id": "S9",
+        "name": "rc-catalog-from-spec",
+        "tier": 2,
+        "description": "Use when creating Revenue Cloud catalog content from a JSON spec: attributes and picklists, classifications, products with selling-model options and price book entries, catalog and categories, bundles and attribute-based price adjustments."
+      },
+      {
+        "id": "S10",
+        "name": "rc-usage-product-from-spec",
+        "tier": 2,
+        "description": "Use when creating a usage-based (metered) Revenue Cloud product from a spec: unit of measure, usage resource, plan product, grant and policies, rate card entries and tier adjustments."
+      },
+      {
+        "id": "S11",
+        "name": "rc-decision-matrix-and-context",
+        "tier": 2,
+        "description": "Use when loading rows into a Revenue Cloud decision matrix or lookup table version, or adding an attribute, tag and Quote/Order mappings to an extended context definition."
+      },
+      {
+        "id": "S12",
+        "name": "rc-demo-data-seed",
+        "tier": 2,
+        "description": "Use when loading demo records into an org: accounts, contacts and opportunities from a seed file, or backdated lifecycle history (quotes, orders, contracts, amendments) for analytics demos."
+      },
+      {
+        "id": "S13",
+        "name": "sf-report-dashboard-generator",
+        "tier": 2,
+        "description": "Use when generating Salesforce reports, report folders and dashboards as metadata from a settings block, including custom report type column naming and dashboard running user."
+      },
+      {
+        "id": "S14",
+        "name": "rc-selforg-callout",
+        "tier": 2,
+        "description": "Use when a Revenue Cloud build needs Apex callouts to the same org: set up or verify the RevCloud connected app, auth provider, external and named credential, grant principal access, and run the test callout."
+      },
+      {
+        "id": "S15",
+        "name": "rc-org-truth-and-runbook",
+        "tier": 2,
+        "description": "Use before building or demoing in a Revenue Cloud org: read org facts (stages, currencies, catalogs, procedure state, callout principal), inventory which RC recipes are built, and keep a run book with drift tracking."
+      },
+      {
+        "id": "S16",
+        "name": "sf-flow-xml-builder",
+        "tier": 3,
+        "description": "Use when generating Salesforce screen or record-triggered flow XML from Python instead of hand-editing: shared helpers for screens, decisions, lookups, loops, assignments and auto-layout."
+      },
+      {
+        "id": "S17",
+        "name": "rc-approval-orchestration",
+        "tier": 3,
+        "description": "Use when reading or changing a Revenue Cloud quote approval orchestration (ApprovalWorkflow flow): write the rules digest for agents, add a step with the right stage exit logic, or switch the active flow version."
+      },
+      {
+        "id": "S18",
+        "name": "rc-quote-clause-library",
+        "tier": 3,
+        "description": "Use when creating a Revenue Cloud quote terms (clause) library from a spec: clause category, clause set and clauses with two-run activation, plus the automation that adds and swaps clauses on quotes."
+      },
+      {
+        "id": "S19",
+        "name": "rc-demo-call-guide-builder",
+        "tier": 3,
+        "description": "Use when producing a presenter-ready admin demo call guide (docx/pdf) from a spec, after read-only research of the org's actions, flows and components."
+      },
+      {
+        "id": "S20",
+        "name": "rc-agent-tool-and-playbook",
+        "tier": 2,
+        "description": "Use when exposing an invocable Apex action as an AI-client tool on a Salesforce-hosted MCP server and keeping its playbook rows (AI client and Slack), recipe and registry pairing in step."
+      }
+    ]
+  },
+  "knowledgeSkills": {
+    "RC-K1": [
+      "S1",
+      "S9"
+    ],
+    "RC-K10": [
+      "S1"
+    ],
+    "RC-K2": [
+      "S2",
+      "S3",
+      "S11"
+    ],
+    "RC-K3": [
+      "S2",
+      "S11"
+    ],
+    "RC-K12": [
+      "S2",
+      "S14",
+      "S17",
+      "S20"
+    ],
+    "RC-K11": [
+      "S3"
+    ],
+    "RC-K9": [
+      "S6"
+    ],
+    "RC-K5": [
+      "S7",
+      "S8"
+    ],
+    "RC-K4": [
+      "S9"
+    ],
+    "RC-K14": [
+      "S9"
+    ],
+    "RC-K15": [
+      "S9"
+    ],
+    "RC-K16": [
+      "S10"
+    ],
+    "RC-K8": [
+      "S11"
+    ],
+    "RC-K7": [
+      "S15"
+    ],
+    "RC-K13": [
+      "S17"
+    ],
+    "RC-K29": [
+      "S20"
+    ]
+  },
+  "releaseNote": "Recipes are checked against Release 264 where release says so. For older orgs, re-verify; upstream keeps release/262 and earlier as frozen branches.",
+  "readBackConvention": "Each recipe Verification section ends with an Org read-back block: the queries that prove the change plus expected values. The state ledger records each read-back result.",
+  "intake": {
+    "template": "intake-mapping.template.md",
+    "rule": "A0 fills source inventory, concept map, golden tests, acceptance chain and prediction ledger before Wave 1; every Standard rule in the spec has at least one golden test."
+  }
+}

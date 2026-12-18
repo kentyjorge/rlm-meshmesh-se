@@ -1,0 +1,982 @@
+{
+  "_about": "Worked example of a custom demo: fictional \"Acme Corp\" on the neutral catalog skeleton (RC-20). Replace every value for a real customer.",
+  "demo": {
+    "name": "Acme Corp Revenue Cloud Demo",
+    "customer": "Acme Corp",
+    "industry": "Identity & Fraud SaaS",
+    "presenter": "Solution Engineer",
+    "demoDate": "2026-12-01",
+    "startDate": "2026-12-01",
+    "type": "standard",
+    "standardPrefill": "RC-K7 quantumbit-demo-spec.json (A0 merges when type = standard)",
+    "_typeNote": "standard = QuantumBit demo org (catalog, branding from the active theme); custom = customer catalog/branding"
+  },
+  "org": {
+    "alias": "acme-demo",
+    "myDomainUrl": "https://example.my.salesforce.com",
+    "adminUsername": "admin@example.com",
+    "adminEmail": "admin@example.com",
+    "apiVersion": "66.0",
+    "isProduction": false,
+    "multiCurrency": false,
+    "sourceOrgAlias": null
+  },
+  "prefixes": {
+    "product": "DEMO",
+    "record": "AC",
+    "apex": "AC_",
+    "lwc": "ac",
+    "testQuote": "ZZ-TEST"
+  },
+  "modules": {
+    "RC-01": true,
+    "RC-10": true,
+    "RC-11": true,
+    "RC-20": true,
+    "RC-20B": true,
+    "RC-21": true,
+    "RC-22": true,
+    "RC-30": true,
+    "RC-31": true,
+    "RC-32": true,
+    "RC-33": false,
+    "RC-34": false,
+    "RC-35": true,
+    "RC-50": true,
+    "RC-51": false,
+    "RC-52": true,
+    "RC-61": true,
+    "RC-60": true,
+    "RC-62": true,
+    "RC-40": true,
+    "RC-41": true,
+    "RC-63": true,
+    "RC-64": true,
+    "RC-43": true,
+    "RC-80": true,
+    "RC-81": true,
+    "RC-82": true,
+    "RC-83": true,
+    "RC-02": true,
+    "RC-64.1": true,
+    "RC-36": true,
+    "RC-42": true,
+    "RC-23": true,
+    "RC-67": true,
+    "RC-84": true,
+    "RC-24": true,
+    "RC-65": true,
+    "RC-85": true,
+    "RC-66": true,
+    "RC-70": true
+  },
+  "sellingModels": {
+    "_rules": "Looked up BY NAME in the org during W0; ids land in ledger ids.psm.*",
+    "term": "Term Annual",
+    "termMonthly": "Term Monthly",
+    "oneTime": "One-Time"
+  },
+  "catalog": {
+    "prefix": "DEMO",
+    "codePrefix": "DM",
+    "catalog": {
+      "name": "Demo Catalog",
+      "code": "DM_CATALOG",
+      "description": "Example catalog: subscriptions, support and services.",
+      "categories": [
+        {
+          "name": "Subscription",
+          "code": "DM_CAT_SUB",
+          "parent": null,
+          "sort": 1
+        },
+        {
+          "name": "Support",
+          "code": "DM_CAT_SUPPORT",
+          "parent": null,
+          "sort": 2
+        },
+        {
+          "name": "Services",
+          "code": "DM_CAT_SERVICES",
+          "parent": null,
+          "sort": 3
+        }
+      ]
+    },
+    "attributeCategory": {
+      "name": "Demo Commercial",
+      "code": "DM_COMMERCIAL"
+    },
+    "attributes": [
+      {
+        "code": "DM_BOOKING_TYPE",
+        "name": "Booking Type",
+        "developerName": "Demo_Booking_Type",
+        "default": "New Logo",
+        "priceImpacting": false,
+        "values": [
+          "New Logo",
+          "Expansion",
+          "Renewal"
+        ]
+      },
+      {
+        "code": "DM_SUPPORT_LEVEL",
+        "name": "Support Level",
+        "developerName": "Demo_Support_Level",
+        "default": "Standard",
+        "priceImpacting": true,
+        "values": [
+          "Basic",
+          "Standard",
+          "Premium"
+        ]
+      }
+    ],
+    "classifications": [
+      {
+        "name": "Demo Subscription",
+        "code": "DM_PC_SUBSCRIPTION",
+        "attributes": [
+          "DM_BOOKING_TYPE"
+        ]
+      },
+      {
+        "name": "Demo Support",
+        "code": "DM_PC_SUPPORT",
+        "attributes": [
+          "DM_BOOKING_TYPE",
+          "DM_SUPPORT_LEVEL"
+        ]
+      }
+    ],
+    "products": [
+      {
+        "code": "DEMO-SUB-01",
+        "name": "Demo Platform Subscription",
+        "family": "Subscription",
+        "classification": "Demo Subscription",
+        "category": "Subscription",
+        "description": "Example subscription, priced per user per year.",
+        "prices": {
+          "TERM": 100.0
+        }
+      },
+      {
+        "code": "DEMO-SUP-01",
+        "name": "Demo Support",
+        "family": "Support",
+        "classification": "Demo Support",
+        "category": "Support",
+        "description": "Example support plan with a price-impacting support level.",
+        "prices": {
+          "TERM": 10000.0
+        }
+      },
+      {
+        "code": "DEMO-SVC-01",
+        "name": "Demo Onboarding Service",
+        "family": "Services",
+        "classification": "Demo Subscription",
+        "category": "Services",
+        "description": "Example one-time service.",
+        "prices": {
+          "ONE": 5000.0
+        }
+      }
+    ],
+    "levelAdjustments": {
+      "_convention": "Positive value = discount, negative value = markup. Type Percentage or Amount. One rule is created per product x value x selling model the product is sold on. The default value has no rule (it is the base price).",
+      "rules": [
+        {
+          "product": "DEMO-SUP-01",
+          "attribute": "DM_SUPPORT_LEVEL",
+          "value": "Basic",
+          "type": "Percentage",
+          "amount": 50
+        },
+        {
+          "product": "DEMO-SUP-01",
+          "attribute": "DM_SUPPORT_LEVEL",
+          "value": "Premium",
+          "type": "Percentage",
+          "amount": -50
+        }
+      ]
+    }
+  },
+  "bundles": [
+    {
+      "code": "DEMO-BNDL-STARTER",
+      "name": "Demo Starter Bundle",
+      "category": "Subscription",
+      "prices": {
+        "TERM": 0
+      },
+      "configureDuringSale": "Allowed",
+      "groups": [
+        {
+          "code": "DM_GRP_CORE",
+          "name": "Core Platform",
+          "min": 1,
+          "max": 5,
+          "sequence": 1
+        },
+        {
+          "code": "DM_GRP_SERVICES",
+          "name": "Support & Services",
+          "min": 0,
+          "max": 5,
+          "sequence": 2
+        }
+      ],
+      "components": [
+        {
+          "productCode": "DEMO-SUB-01",
+          "group": "DM_GRP_CORE",
+          "required": true,
+          "default": true,
+          "quantity": 1,
+          "quantityEditable": true,
+          "includedInBundlePrice": false,
+          "quantityScaleMethod": null,
+          "sequence": 1
+        },
+        {
+          "productCode": "DEMO-SUP-01",
+          "group": "DM_GRP_SERVICES",
+          "required": false,
+          "default": true,
+          "quantity": 1,
+          "quantityEditable": false,
+          "includedInBundlePrice": false,
+          "quantityScaleMethod": null,
+          "sequence": 2
+        },
+        {
+          "productCode": "DEMO-SVC-01",
+          "group": "DM_GRP_SERVICES",
+          "required": false,
+          "default": false,
+          "quantity": 1,
+          "quantityEditable": true,
+          "includedInBundlePrice": false,
+          "quantityScaleMethod": null,
+          "sequence": 3
+        }
+      ],
+      "cmlRules": {
+        "modelName": "DemoStarterBundle",
+        "_source": "RC-K4 field notes (generic ExampleBundle pattern)",
+        "portRelations": [
+          "supportplan",
+          "addonservice"
+        ],
+        "cml": "property allowMissingRelations = \"true\";\ntype LineItem;\ntype DemoStarterBundle : LineItem {\nrelation supportplan : SupportPlan[0..1];\nrelation addonservice : AddOnService[0..1];\n@(configurable = false)\nboolean needsHigherSupport;\nconstraint(needsHigherSupport <-> (addonservice[AddOnService] > 0 && supportplan[SupportPlan].Support_Level == \"Basic\"));\nmessage(needsHigherSupport, \"When the onboarding service is selected, support level must be Standard or above.\", \"Error\");\n}\ntype SupportPlan : LineItem {\n@(defaultValue = \"Standard\")\nstring Support_Level = [\"Basic\", \"Standard\", \"Premium\"];\n}\ntype AddOnService : LineItem;\n"
+      },
+      "family": "Subscription",
+      "description": "Example bundle: platform subscription with optional support and onboarding.",
+      "_note": "Neutral example; replace for a real catalog."
+    }
+  ],
+  "usageProducts": [
+    {
+      "unitOfMeasureClass": {
+        "Name": "Quantity",
+        "Code": "QTY01",
+        "Type": "Usage",
+        "Description": "Discrete counts (meters)."
+      },
+      "unitsOfMeasure": [
+        {
+          "Name": "Count",
+          "UnitCode": "COUNT",
+          "ConversionFactor": 1,
+          "Sequence": 1,
+          "isBase": true
+        },
+        {
+          "Name": "Thousand",
+          "UnitCode": "THOU",
+          "ConversionFactor": 1000,
+          "Sequence": 2
+        }
+      ],
+      "usageDefinitionProduct": {
+        "Name": "Black & White Copy Usage Definition",
+        "StockKeepingUnit": "VEI-BW-BLNG",
+        "ConfigureDuringSale": "NotAllowed",
+        "IsSoldOnlyWithOtherProds": true,
+        "inCatalog": false,
+        "hasPriceBookEntry": false
+      },
+      "usageResource": {
+        "Name": "Black & White Copies",
+        "Code": "VEI-UR-BW-COPY",
+        "Category": "Usage",
+        "Description": "Black-and-white copy count. Rate on monthly total."
+      },
+      "planProduct": {
+        "Name": "Black & White Cost-Per-Copy Plan",
+        "StockKeepingUnit": "VEI-CPC-BW",
+        "Family": "Usage Plans",
+        "UsageModelType": "Anchor",
+        "IsAssetizable": true,
+        "sellingModel": "Term Monthly (TermDefined, 1 Month)",
+        "monthlyFee": 30,
+        "catalogCategory": "Managed Print Services",
+        "soldInsideBundle": "TASKalfa Print Bundle (default component, not quantity-editable)"
+      },
+      "productUsageResource": {
+        "Status": "Active",
+        "EffectiveStartDate": "2026-01-01"
+      },
+      "policies": {
+        "ratingFrequency": {
+          "Name": "Monthly Rating Frequency",
+          "RatingPeriod": "Monthly"
+        },
+        "aggregation": {
+          "Name": "Monthly Total",
+          "Code": "monthlytotal",
+          "UsageAccumulationMethod": "Sum",
+          "UsageAccumulationPeriod": "Monthly"
+        },
+        "overage": {
+          "Name": "Default Usage Overage Policy",
+          "OverageChargeable": "Yes"
+        }
+      },
+      "grant": {
+        "Type": "Grant",
+        "Quantity": 4000,
+        "unit": "Count",
+        "ValidityPeriodTerm": 1,
+        "ValidityPeriodUnit": "Month",
+        "DrawdownOrder": "GrantedFirst",
+        "renewalPolicy": {
+          "Name": "Black & White Copy Refresh Policy",
+          "Code": "bwcrp",
+          "IsRenewalAllowed": true,
+          "RenewalFrequency": 1,
+          "RenewalFrequencyUnit": "Month"
+        },
+        "rolloverPolicy": {
+          "Name": "Black & White Roll Over policy",
+          "Code": "bwrop",
+          "IsRolloverAllowed": true
+        }
+      },
+      "rates": {
+        "currencyUnit": "USD",
+        "base": {
+          "rateCard": "Base Rate Card",
+          "Rate": 0.008,
+          "RateNegotiation": "Negotiable"
+        },
+        "tiers": {
+          "rateCard": "Tier Rate Card",
+          "AdjustmentType": "Override",
+          "bands": [
+            {
+              "LowerBound": 1,
+              "UpperBound": 2000,
+              "AdjustmentValue": 0.008
+            },
+            {
+              "LowerBound": 2001,
+              "UpperBound": 5000,
+              "AdjustmentValue": 0.01
+            },
+            {
+              "LowerBound": 5001,
+              "UpperBound": 10000,
+              "AdjustmentValue": 0.012
+            }
+          ]
+        }
+      },
+      "verifiedResult": {
+        "quoteLinesWithRateCardEntries": 32,
+        "assetsWithRateCardEntries": 16
+      },
+      "category": "Commercial",
+      "_note": "Managed-print values reused verbatim as a usage-module example; swap for a customer meter (e.g. ID checks) in a real demo."
+    }
+  ],
+  "guidedSelling": {
+    "brandLabel": "Acme Guided Quote",
+    "dealTypes": [
+      {
+        "value": "New",
+        "label": "New customer",
+        "description": "First purchase for this account.",
+        "icon": "utility:new"
+      },
+      {
+        "value": "Expansion",
+        "label": "Expansion",
+        "description": "Add to an existing subscription.",
+        "icon": "utility:add",
+        "disabled": true
+      },
+      {
+        "value": "Renewal",
+        "label": "Renewal",
+        "description": "Renew an existing subscription.",
+        "icon": "utility:refresh",
+        "disabled": true
+      }
+    ],
+    "needs": [
+      {
+        "value": "Platform",
+        "label": "Platform",
+        "description": "Core subscription, priced per user.",
+        "icon": "utility:apps",
+        "products": [
+          {
+            "code": "DEMO-SUB-01",
+            "qty": "MAX(1, users)"
+          }
+        ],
+        "requiresVolume": [
+          "users"
+        ]
+      },
+      {
+        "value": "Support",
+        "label": "Support",
+        "description": "Support plan with a support level.",
+        "icon": "utility:help",
+        "products": [
+          {
+            "code": "DEMO-SUP-01",
+            "qty": "1"
+          }
+        ],
+        "requiresVolume": []
+      }
+    ],
+    "volumeInputs": [
+      {
+        "name": "users",
+        "label": "Users",
+        "default": 500
+      }
+    ],
+    "terms": [
+      {
+        "value": "12",
+        "label": "12 months"
+      },
+      {
+        "value": "24",
+        "label": "24 months"
+      },
+      {
+        "value": "36",
+        "label": "36 months",
+        "badge": "Standard"
+      }
+    ],
+    "defaultTerm": "36",
+    "alwaysAdd": [],
+    "bundleRule": {
+      "bundleCode": "DEMO-BNDL-STARTER",
+      "whenNeedsAll": [
+        "Identity",
+        "Fraud"
+      ]
+    },
+    "variant": "qb-flow",
+    "_variantNote": "qb-flow = the QuantumBit Guided Quote flow (RC-30). For another catalog, adapt the flow lookups and builder constants (RC-30 section 8).",
+    "flowApiName": "QB_Guided_Quote",
+    "actionLabel": "Guided Quote",
+    "products": {
+      "bundle": "QB-COMPLETE",
+      "automation": "QB-FLO-STRT",
+      "api": "QB-API",
+      "apiGov": "QB-API-GOVT"
+    },
+    "apiQtyByUsage": {
+      "High": 10,
+      "Medium": 5,
+      "Low": 1
+    },
+    "defaultTermMonths": 12,
+    "approvalNote": {
+      "manager": 15,
+      "director": 25,
+      "vp": 35,
+      "financeUnlessNet30": true
+    },
+    "pricingMode": "in-org",
+    "_pricingModeNote": "in-org = QB_SalesTransactionService (default, no RC-10); callout = label QB_Pricing_Use_Callout true (needs RC-10)",
+    "deployBuilder": true
+  },
+  "quoteExperience": {
+    "lineEditor": {
+      "host": "RC-35",
+      "hostController": "QuoteGroupWorkspaceController",
+      "hostLwc": "quoteGroupWorkspace"
+    }
+  },
+  "lifecycle": {
+    "upsellStage": "<orgTruth.firstOpenStage>",
+    "upsellType": "Add-On Business",
+    "renewalTerm": 12,
+    "renewalTermUnit": "Months",
+    "renewalTermBySellingModel": {
+      "Term Annual": {
+        "RenewalTerm": 1,
+        "RenewalTermUnit": "Annual"
+      },
+      "Term Monthly": {
+        "RenewalTerm": 12,
+        "RenewalTermUnit": "Months"
+      }
+    },
+    "_upsellStageNote": "A0 replaces <orgTruth.*> values after the Wave 0 org check; must be an active open stage"
+  },
+  "storyline": {
+    "accounts": [
+      {
+        "key": "acct1",
+        "name": "Northwind Bank",
+        "opportunity": {
+          "name": "Northwind Bank - Platform",
+          "closeDateOffsetDays": 30
+        },
+        "scenes": [
+          {
+            "id": "S1",
+            "type": "guidedQuote",
+            "inputs": {
+              "needs": [
+                "Platform",
+                "Support"
+              ],
+              "volumes": {
+                "users": 500
+              },
+              "termMonths": 36
+            }
+          },
+          {
+            "id": "S2",
+            "type": "ramp",
+            "useSpec": "$.ramp"
+          },
+          {
+            "id": "S3",
+            "type": "clauses",
+            "paymentTerms": "Net 45",
+            "autoRenew": true,
+            "limitation": false
+          },
+          {
+            "id": "S4",
+            "type": "approval",
+            "preview": true,
+            "explain": true,
+            "submit": true
+          },
+          {
+            "id": "S5",
+            "type": "contractActivate",
+            "_rule": "must precede the order; with RC-60 selected it runs inside S6 (one click)"
+          },
+          {
+            "id": "S6",
+            "type": "closeWonCreateOrder"
+          },
+          {
+            "id": "S7",
+            "type": "activateOrderAssets"
+          },
+          {
+            "id": "S8",
+            "type": "amend",
+            "addProducts": [
+              {
+                "code": "DEMO-SVC-01",
+                "qty": 1
+              }
+            ]
+          },
+          {
+            "id": "S9",
+            "type": "renew"
+          }
+        ]
+      }
+    ]
+  },
+  "expectedResults": {
+    "productsInBrowse": 4,
+    "priceBookEntries": 4,
+    "productAttributeDefinitions": 3,
+    "levelRules": 2,
+    "spotChecks": [
+      "DEMO-SUP-01 Basic (Term) = 5000; Standard = 10000; Premium = 15000"
+    ],
+    "_note": "Skeleton catalog (3 products) + 1 bundle.",
+    "guidedQuoteTotal": null,
+    "guidedQuoteTotalNote": "Set after the first guided quote in the target org."
+  },
+  "_aboutModules": "Filled by the run-time menu (menu.md). Keys are rcIds; RC-20B = bundles & configuration rules.",
+  "seed": {
+    "includeCustomFields": false,
+    "relabelSite": true,
+    "demoScenarioTag": "DEMO-STORY"
+  },
+  "partnerPricing": {
+    "partners": [
+      {
+        "name": "Summit Ridge Security Partners",
+        "percent": 30
+      },
+      {
+        "name": "Foster Partners",
+        "percent": 35
+      }
+    ],
+    "defaultPercent": 20,
+    "includeTypePartner": false,
+    "wirePricing": true,
+    "demoPartnerNoBillingAddress": null,
+    "_demoPartnerNote": "optional (RC-22 Step 1b): only if the UI path routes partner quotes to RLM_PRM_DISTI_Pricing_Procedure"
+  },
+  "ramp": {
+    "segmentType": "Yearly",
+    "segments": [
+      {
+        "name": "Year 1",
+        "startOffsetMonths": 0,
+        "months": 12,
+        "uplift": null,
+        "discount": null
+      },
+      {
+        "name": "Year 2",
+        "startOffsetMonths": 12,
+        "months": 12,
+        "uplift": 5,
+        "discount": null
+      },
+      {
+        "name": "Year 3",
+        "startOffsetMonths": 24,
+        "months": 12,
+        "uplift": 10,
+        "discount": null
+      }
+    ],
+    "expected": {
+      "termMonths": 36
+    },
+    "actionLabel": "Build Ramp Schedule"
+  },
+  "clauses": {
+    "category": {
+      "masterLabel": "Commercial Terms",
+      "developerName": "AC_Commercial_Terms",
+      "description": "Standard commercial, security, services and legal terms."
+    },
+    "clauseSetName": "Standard Terms",
+    "paymentTermsField": "RLM_Payment_Terms__c",
+    "limitationField": "Include_Limitation_Clause__c",
+    "autoRenewField": "Auto_Renewal_Clause__c",
+    "clauses": [
+      {
+        "Name": "Automatic Renewal",
+        "Description": "Auto-renewal and non-renewal notice period. Term subscriptions only.",
+        "Content": "Each subscription term renews automatically for successive periods equal to the then-current term unless either party gives written notice of non-renewal at least 60 days before the end of the then-current term. Fees for a renewal term are the then-current list fees unless the applicable order states otherwise.",
+        "addedWhen": "quote checkbox {{AUTORENEW_FIELD}} = true"
+      },
+      {
+        "Name": "Data Security and Protection",
+        "Description": "Security program and breach notification commitment. Included on every quote.",
+        "Content": "Supplier shall maintain an information security program with administrative, technical, and physical safeguards designed to protect Customer data against unauthorized access, disclosure, alteration, and destruction. The program shall be reviewed at least annually and shall align with recognized industry frameworks. Supplier shall notify Customer without undue delay, and in any event within 72 hours, after confirming a security incident affecting Customer data.",
+        "addedWhen": "always"
+      },
+      {
+        "Name": "Limitation of Liability",
+        "Description": "Liability cap and exclusion of indirect damages. Included on every quote.",
+        "Content": "Except for a party's indemnification obligations, breach of confidentiality, or Customer's payment obligations, neither party's aggregate liability arising out of or related to the agreement shall exceed the total fees paid or payable by Customer in the 12 months preceding the event giving rise to the claim. Neither party shall be liable for indirect, incidental, special, consequential, or punitive damages, or for lost profits or revenue.",
+        "addedWhen": "quote checkbox {{LIMITATION_FIELD}} = true"
+      },
+      {
+        "Name": "Payment Terms",
+        "Description": "Invoicing and payment timing. Net days vary by direct vs channel.",
+        "Content": "Customer shall pay all undisputed invoiced amounts within 30 days of the invoice date. Invoices are issued annually in advance for each subscription year unless otherwise stated on the applicable order. Amounts not paid when due may accrue interest at the lesser of 1.0% per month or the maximum rate permitted by law. All fees are exclusive of taxes, which are the responsibility of Customer.",
+        "addedWhen": "quote {{PAYMENT_TERMS_FIELD}} = Net 30 (auto-removed when the terms change)"
+      },
+      {
+        "Name": "Payment Terms \u2013 Net 45",
+        "Description": "Invoicing and payment timing for Net 45 quotes.",
+        "Content": "Customer shall pay all undisputed invoiced amounts within 45 days of the invoice date. Invoices are issued annually in advance for each subscription year unless otherwise stated on the applicable order. Amounts not paid when due may accrue interest at the lesser of 1.0% per month or the maximum rate permitted by law. All fees are exclusive of taxes, which are the responsibility of Customer.",
+        "addedWhen": "quote {{PAYMENT_TERMS_FIELD}} = Net 45 (auto-removed when the terms change)"
+      },
+      {
+        "Name": "Professional Services",
+        "Description": "Delivery and expiry of purchased services blocks. Included when services are sold.",
+        "Content": "Professional services are provided on a time-and-materials basis against the services block purchased, and are delivered remotely unless otherwise agreed in writing. Services blocks are valid for 12 months from the order start date and expire unused at the end of that period. Any additional services beyond the purchased block require a mutually executed order or statement of work.",
+        "addedWhen": "any quote line whose Product2.Family is Services or Expert Services"
+      }
+    ],
+    "permissionSetUsers": []
+  },
+  "approvals": {
+    "flowApiName": "RLM_Quote_Smart_Approval",
+    "dataFlowApiName": null,
+    "deployExplain": false,
+    "rulesDigest": "Discount: any line at 15% or more goes to the Manager; 25% or more also needs the Director group. Finance: payment terms other than Net 30. Legal: Auto Renewal or Limitation of Liability checkbox. Level 1 approvals run in parallel; any rejection rejects the quote.",
+    "headerFields": [
+      "RLM_Payment_Terms__c",
+      "Auto_Renewal_Clause__c",
+      "Include_Limitation_Clause__c",
+      "RLM_TermMonths__c"
+    ],
+    "exposeVia": [
+      "mcp"
+    ],
+    "newChain": {
+      "approverGroup": "",
+      "trigger": "",
+      "_note": "RC-42 (draft) only"
+    }
+  },
+  "closeWon": {
+    "closedWonStage": "Closed Won",
+    "quoteAcceptedStatus": "Accepted",
+    "approvalField": null,
+    "oppFlexipage": "RLM_Opportunity_Record_Page",
+    "anchorAction": "Opportunity.QB_Guided_Quote",
+    "alignFlow": "<prefix>_Order_Align_To_Quote_Contract",
+    "appName": "RLM_Revenue_Cloud"
+  },
+  "workspace": {
+    "linkedObjectLabel": "Site",
+    "renameObject": false
+  },
+  "proposal": {
+    "mode": "template",
+    "merged": {
+      "mergeKey": "Product2Id|NetUnitPrice(4dp)",
+      "productNameField": "Product2.Name",
+      "customerQuote": {
+        "enabled": false,
+        "templateName": "",
+        "extractName": "",
+        "transformName": "",
+        "companyBlock": "",
+        "renewalTermsText": ""
+      },
+      "groupLinkSource": "RC-35"
+    },
+    "sow": {
+      "templateSet": "Standard",
+      "adaptConstants": true,
+      "servicesProducts": [
+        {
+          "productCode": "",
+          "sowScope": ""
+        }
+      ],
+      "laborFamily": "Labor"
+    },
+    "branding": {
+      "source": "org-theme",
+      "_rule": "standard demo -> org-theme (active Lightning theme BrandingSet brandColor/primaryColor/headerLogo); custom demo -> provided or website (confirm with user)",
+      "provided": {
+        "logoFile": "",
+        "brandColor": "",
+        "lightColor": ""
+      },
+      "websiteUrl": "",
+      "resolved": {
+        "logoFile": "",
+        "brandColor": "",
+        "primaryColor": "",
+        "lightColor": ""
+      },
+      "logoMode": "light"
+    },
+    "legacyClone": {
+      "sourceTemplate": "RLM_Sales_Proposal_Document",
+      "useShippedTemplate": true,
+      "targetTemplate": "AC_Customer_Quote",
+      "targetExtract": "ACCustomerQuoteExtract",
+      "targetTransform": "ACCustomerQuoteTransform",
+      "_note": "RC-50 Appendix A only (copying a non-QB template from another org)"
+    },
+    "template": {
+      "base": "QB_Customer_Quote",
+      "extract": "QBCustomerQuoteExtract",
+      "transform": "QBCustomerQuoteTransform",
+      "expectedItems": {
+        "extract": 70,
+        "transform": 68
+      },
+      "path": "auto",
+      "_pathNote": "auto = decide in RC-50 Step 1: A new org, B overwrite (rekey), C Word file only, current = byte-identical, nothing to deploy",
+      "stage2": {
+        "enabled": true,
+        "prefix": "AC",
+        "brandFile": "/workspace/A3/doc/brand.json",
+        "sellerText": {
+          "QuantumBit Solutions": "Acme Corp"
+        },
+        "replaceLegalText": false
+      },
+      "testQuotes": {
+        "bundleClausesDiscount": "ledger:phases.A4-storyline.outputs.quotes[0]",
+        "partner": null
+      }
+    }
+  },
+  "orgTruth": {
+    "_about": "Filled by A0 in Wave 0 from org_truth.py (read-only). Recipes read these instead of assuming values.",
+    "firstOpenStage": null,
+    "openStages": [],
+    "closedWonStage": null,
+    "opportunityTypes": [],
+    "corporateCurrency": null,
+    "userDefaultCurrency": null,
+    "currencyTrap": null,
+    "productFamilies": [],
+    "hasLaborFamily": null,
+    "catalogs": [],
+    "clauseCategories": [],
+    "templateMappers": {},
+    "activeProcedureVersions": {},
+    "approvalFlowsActive": [],
+    "testsEnforced": null,
+    "credentialWrites": {
+      "connectedApp": null,
+      "authProvider": null
+    },
+    "multiCurrency": null,
+    "revSalesTrxnAvailable": null,
+    "createContractActionAvailable": null,
+    "renewalTermUnits": [],
+    "qbCustomerQuote": {
+      "activeVersion": null,
+      "extractItems": null,
+      "transformItems": null
+    },
+    "slackRecordLayouts": [],
+    "calloutPrincipal": {
+      "status": null,
+      "grantingPermissionSets": []
+    },
+    "syncQuoteActionAvailable": null,
+    "createOrdersActionAvailable": null,
+    "pricingProcedureRouting": [],
+    "leftoverRuntimeVersions": [],
+    "defaultProcedureActiveVersion": null,
+    "rampMultiSchedule": null,
+    "activePricingProcedure": null,
+    "_v29": "rampMultiSchedule: Settings:RevenueManagement enableGroupRampMultiSchedulePref (RC-31 expects a RampScheduleGroup parent when true). activePricingProcedure: DeveloperName + active version from Revenue Settings (RC-22 Step 0)."
+  },
+  "orgDefaults": {
+    "apply": [
+      "D-01",
+      "D-02",
+      "D-03",
+      "D-06",
+      "D-04",
+      "D-05"
+    ],
+    "_note": "RC-02 defaults; D-04/D-05 run in Wave 4. Remove an id to skip it."
+  },
+  "assetGroups": {
+    "relatedObjectAddon": false,
+    "backfill": true,
+    "contractFlexipage": "RLM_Contract_Record_Page"
+  },
+  "slackApprove": {
+    "workspaceConnected": null,
+    "approverProfiles": [
+      "System Administrator"
+    ],
+    "_note": "workspace install is a Slack admin task; false -> talk track"
+  },
+  "billing": {
+    "invoiceApprover": null,
+    "_note": "RC-82 approver on both invoice approval processes; null = the deploying user",
+    "runPlan": "rc-84 plan.example.json"
+  },
+  "assetTimeline": {
+    "accountFlexipage": "RLM_Account_Record_Page",
+    "permset": null,
+    "_note": "RC-83; permset null = admins only (add class access to a permission set for other users)"
+  },
+  "dashboards": {
+    "runningUser": null,
+    "permissionSetUsers": [],
+    "rc81": {
+      "seedHistory": false,
+      "_seedNote": "only in a disposable org or on the capture set"
+    }
+  },
+  "usage": {
+    "ratingRun": {
+      "asset": "",
+      "months": 2
+    }
+  },
+  "aiTools": {
+    "serverName": "",
+    "playbooks": [
+      "ai-client",
+      "slack"
+    ]
+  },
+  "negotiation": {
+    "deals": [
+      {
+        "opportunity": "",
+        "rounds": [
+          5,
+          15
+        ]
+      }
+    ]
+  },
+  "collections": {
+    "runPlan": "rc-85 plan.example.json"
+  },
+  "fulfillment": {
+    "planToComplete": ""
+  },
+  "history": {
+    "plan": "rc-67 plan.example.json"
+  },
+  "clickPath": {
+    "enabled": true,
+    "presenterUser": null,
+    "_presenterUserNote": "null = the admin user of the connection",
+    "accountSets": {
+      "rehearsalPattern": "ZZ Rehearsal {name} {n}",
+      "capturePattern": "ZZ Capture {name} {n}"
+    },
+    "outputName": null,
+    "_outputNameNote": "null = \"<demo.name> Click Path\"",
+    "includeNotesColumn": true,
+    "expected": {
+      "fresh": {
+        "openOpps": 1,
+        "quotes": 0,
+        "orders": 0,
+        "assets": 0
+      },
+      "established": {
+        "orders": 1
+      }
+    }
+  }
+}

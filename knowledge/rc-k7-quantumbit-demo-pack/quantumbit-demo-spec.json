@@ -1,0 +1,419 @@
+{
+  "_about": "RC-K7 overlay for demo.type = standard. A0 deep-merges this onto demo-spec.template.json (overlay wins; arrays replace). The storyline is approved; A0 applies the overlay without asking, unless the user wants changes. Verified read-only against a QuantumBit reference org, Dec 2026; always re-verify in the target org. v2.2: RC-50 Stage 1 only, RC-30 in-org pricing, RC-60 v3 contract inside Close Won.",
+  "demo": {
+    "customer": "QuantumBit",
+    "industry": "High-Tech / Cloud Software & Hardware",
+    "type": "standard"
+  },
+  "sellingModels": {
+    "term": "Term Annual",
+    "termMonthly": "Term Monthly",
+    "oneTime": "One-Time",
+    "evergreenMonthly": "Evergreen Monthly"
+  },
+  "catalog": {
+    "_mode": "verify-and-augment",
+    "_rule": "Standard org already holds the QuantumBit catalog. A2 verifies; it creates only products listed in augment.products (demo prefix).",
+    "existing": {
+      "catalogs": [
+        "CAT-QB-HW",
+        "CAT-QB-SFT",
+        "CAT-QB-SRV"
+      ],
+      "priceBook": "Standard Price Book",
+      "currency": "USD",
+      "defaultDiscoveryCatalog": "QuantumBit Software",
+      "notBaseline": [
+        "QBD_CAT",
+        "QBD-* products",
+        "QBD_Commercial_Terms"
+      ]
+    },
+    "augment": {
+      "products": []
+    },
+    "expectedResults": {
+      "minProducts": 300,
+      "minPriceBookEntries": 1800,
+      "classifications": 18,
+      "attributeDefinitions": 39,
+      "spotChecks": [
+        {
+          "sku": "QB-DB",
+          "sellingModel": "Term Annual",
+          "unitPrice": 12000
+        },
+        {
+          "sku": "QB-API",
+          "sellingModel": "Term Annual",
+          "unitPrice": 15000
+        },
+        {
+          "sku": "QB-SUPP-2000",
+          "sellingModel": "Term Annual",
+          "unitPrice": 5400
+        },
+        {
+          "sku": "QB-TRN-ESSNTLS",
+          "sellingModel": "One-Time",
+          "unitPrice": 8500
+        },
+        {
+          "sku": "QB-BDL-R750",
+          "sellingModel": "One-Time",
+          "unitPrice": 3899
+        },
+        {
+          "sku": "QB-FLO-STRT",
+          "sellingModel": "Term Annual",
+          "unitPrice": 24000
+        },
+        {
+          "sku": "QB-API-GOVT",
+          "sellingModel": "Term Annual",
+          "unitPrice": 1450
+        }
+      ]
+    }
+  },
+  "bundles": [],
+  "_bundlesNote": "Existing QB bundles are reused: QB-COMPLETE, QB-BDL-STND, QB-BDL-SRVC, QB-BDL-R750, QB-QRack-750. Add a bundle here only if the demo needs a new one.",
+  "guidedSelling": {
+    "variant": "qb-flow",
+    "flowApiName": "QB_Guided_Quote",
+    "actionLabel": "Guided Quote",
+    "products": {
+      "bundle": "QB-COMPLETE",
+      "automation": "QB-FLO-STRT",
+      "api": "QB-API",
+      "apiGov": "QB-API-GOVT"
+    },
+    "apiQtyByUsage": {
+      "High": 10,
+      "Medium": 5,
+      "Low": 1
+    },
+    "defaultTermMonths": 12,
+    "approvalNote": {
+      "manager": 15,
+      "director": 25,
+      "vp": 35,
+      "financeUnlessNet30": true,
+      "_note": "Matches the shipped frmApprovalNote and RLM_Quote_Smart_Approval (RC-K12); re-check the target org"
+    },
+    "deployBuilder": true,
+    "_source": "Captured from the live QB_Guided_Quote flow (reference demo org, Dec 2026)",
+    "pricingMode": "in-org"
+  },
+  "lifecycle": {
+    "renewalTermBySellingModel": {
+      "Term Annual": {
+        "RenewalTerm": 1,
+        "RenewalTermUnit": "Annual"
+      },
+      "Term Based - Semi-Annual": {
+        "RenewalTerm": 2,
+        "RenewalTermUnit": "Semi-Annual"
+      },
+      "Term Based - Quarterly": {
+        "RenewalTerm": 4,
+        "RenewalTermUnit": "Quarterly"
+      },
+      "Term Monthly": {
+        "RenewalTerm": 12,
+        "RenewalTermUnit": "Months"
+      }
+    },
+    "_renewalNote": "Per 12-month contract. RLM_CreateContractFromQuote derives RenewalTerm2 = contract months / pricing term of the first term-defined line (RC-K9).",
+    "upsellStage": "<orgTruth.firstOpenStage>",
+    "upsellType": "Add-On Business",
+    "_orgTruthNote": "Values in <orgTruth.*> are filled by A0 from the Wave 0 org check."
+  },
+  "storyline": {
+    "accounts": [
+      {
+        "key": "acct1",
+        "name": "Coralbay Technologies",
+        "existing": true,
+        "opportunity": {
+          "name": "Coralbay Technologies - QuantumBit Platform",
+          "closeDateOffsetDays": 30
+        },
+        "scenes": [
+          {
+            "id": "S1",
+            "type": "guidedQuote",
+            "inputs": {
+              "solutionArea": "Integration",
+              "scope": "Holistic",
+              "automation": true,
+              "apiUsage": "High",
+              "government": false,
+              "termMonths": 36,
+              "discountPercent": 15
+            }
+          },
+          {
+            "id": "S2",
+            "type": "ramp",
+            "useSpec": "$.ramp"
+          },
+          {
+            "id": "S3",
+            "type": "clauses",
+            "paymentTerms": "Net 45",
+            "autoRenew": true,
+            "limitation": false
+          },
+          {
+            "id": "S4",
+            "type": "approval",
+            "preview": true,
+            "explain": true,
+            "submit": true,
+            "_trigger": "15% discount + Net 45 -> Manager + Payment Terms (check the approval-level thresholds)"
+          },
+          {
+            "id": "S5",
+            "type": "contractActivate",
+            "_rule": "runs inside S6 (RC-60 v3, one click); without RC-60 it is a separate step before the order"
+          },
+          {
+            "id": "S6",
+            "type": "closeWonCreateOrder"
+          },
+          {
+            "id": "S7",
+            "type": "activateOrderAssets"
+          },
+          {
+            "id": "S8",
+            "type": "amend",
+            "addProducts": [
+              {
+                "code": "QB-GEN-AI-LIC",
+                "qty": 25
+              }
+            ]
+          },
+          {
+            "id": "S9",
+            "type": "renew"
+          }
+        ]
+      },
+      {
+        "key": "acct2",
+        "name": "Sakura Systems",
+        "existing": true,
+        "opportunity": {
+          "name": "Sakura Systems - Complete Solution",
+          "closeDateOffsetDays": 45
+        },
+        "scenes": [
+          {
+            "id": "S1",
+            "type": "configuratorQuote",
+            "bundles": [
+              "QB-COMPLETE",
+              "QB-BDL-SRVC"
+            ],
+            "termMonths": 12
+          },
+          {
+            "id": "S3",
+            "type": "clauses",
+            "paymentTerms": "Net 30",
+            "autoRenew": false,
+            "limitation": true
+          },
+          {
+            "id": "S5",
+            "type": "contractActivate",
+            "_rule": "runs inside S6 (RC-60 v3, one click); without RC-60 it is a separate step before the order"
+          },
+          {
+            "id": "S6",
+            "type": "closeWonCreateOrder"
+          },
+          {
+            "id": "S7",
+            "type": "activateOrderAssets"
+          }
+        ]
+      }
+    ],
+    "_approved": "Approved by the user (Dec 2026): Coralbay Technologies (fresh) and Sakura Systems (established)."
+  },
+  "partnerPricing": {
+    "partners": [
+      {
+        "name": "Cloud Distributors",
+        "percent": 30
+      },
+      {
+        "name": "Robot Resellers",
+        "percent": 20
+      }
+    ],
+    "defaultPercent": 20,
+    "includeTypePartner": false,
+    "wirePricing": true,
+    "demoPartnerNoBillingAddress": null,
+    "_note": "RC-22 v2 (verified in the source demo org, Dec 15). Both partners have billing addresses: test the UI reprice path; if it routes to RLM_PRM_DISTI_Pricing_Procedure (10%), set demoPartnerNoBillingAddress (RC-22 Step 1b)."
+  },
+  "clauses": {
+    "category": {
+      "masterLabel": "QuantumBit Commercial Terms",
+      "developerName": "QB_Commercial_Terms",
+      "description": "QuantumBit commercial, payment and legal terms."
+    },
+    "clauseSetName": "QuantumBit Standard Terms",
+    "paymentTermsField": "RLM_Payment_Terms__c",
+    "limitationField": "Include_Limitation_Clause__c",
+    "autoRenewField": "Auto_Renewal_Clause__c",
+    "clauses": [
+      {
+        "Name": "Automatic Renewal",
+        "Description": "Auto-renewal and non-renewal notice period. Term subscriptions only.",
+        "Content": "Each subscription term renews automatically for successive periods equal to the then-current term unless either party gives written notice of non-renewal at least 60 days before the end of the then-current term. Fees for a renewal term are the then-current list fees unless the applicable order states otherwise.",
+        "addedWhen": "quote checkbox {{AUTORENEW_FIELD}} = true"
+      },
+      {
+        "Name": "Data Security and Protection",
+        "Description": "Security program and breach notification commitment. Included on every quote.",
+        "Content": "Supplier shall maintain an information security program with administrative, technical, and physical safeguards designed to protect Customer data against unauthorized access, disclosure, alteration, and destruction. The program shall be reviewed at least annually and shall align with recognized industry frameworks. Supplier shall notify Customer without undue delay, and in any event within 72 hours, after confirming a security incident affecting Customer data.",
+        "addedWhen": "always"
+      },
+      {
+        "Name": "Limitation of Liability",
+        "Description": "Liability cap and exclusion of indirect damages. Included on every quote.",
+        "Content": "Except for a party's indemnification obligations, breach of confidentiality, or Customer's payment obligations, neither party's aggregate liability arising out of or related to the agreement shall exceed the total fees paid or payable by Customer in the 12 months preceding the event giving rise to the claim. Neither party shall be liable for indirect, incidental, special, consequential, or punitive damages, or for lost profits or revenue.",
+        "addedWhen": "quote checkbox {{LIMITATION_FIELD}} = true"
+      },
+      {
+        "Name": "Payment Terms",
+        "Description": "Invoicing and payment timing. Net days vary by direct vs channel.",
+        "Content": "Customer shall pay all undisputed invoiced amounts within 30 days of the invoice date. Invoices are issued annually in advance for each subscription year unless otherwise stated on the applicable order. Amounts not paid when due may accrue interest at the lesser of 1.0% per month or the maximum rate permitted by law. All fees are exclusive of taxes, which are the responsibility of Customer.",
+        "addedWhen": "quote {{PAYMENT_TERMS_FIELD}} = Net 30 (auto-removed when the terms change)"
+      },
+      {
+        "Name": "Payment Terms \u2013 Net 45",
+        "Description": "Invoicing and payment timing for Net 45 quotes.",
+        "Content": "Customer shall pay all undisputed invoiced amounts within 45 days of the invoice date. Invoices are issued annually in advance for each subscription year unless otherwise stated on the applicable order. Amounts not paid when due may accrue interest at the lesser of 1.0% per month or the maximum rate permitted by law. All fees are exclusive of taxes, which are the responsibility of Customer.",
+        "addedWhen": "quote {{PAYMENT_TERMS_FIELD}} = Net 45 (auto-removed when the terms change)"
+      },
+      {
+        "Name": "Professional Services",
+        "Description": "Delivery and expiry of purchased services blocks. Included when services are sold.",
+        "Content": "Professional services are provided on a time-and-materials basis against the services block purchased, and are delivered remotely unless otherwise agreed in writing. Services blocks are valid for 12 months from the order start date and expire unused at the end of that period. Any additional services beyond the purchased block require a mutually executed order or statement of work.",
+        "addedWhen": "any quote line whose Product2.Family is Services or Expert Services"
+      }
+    ],
+    "_clausesNote": "Vendor-neutral default list from the RC-40 clause library; edit per demo."
+  },
+  "approvals": {
+    "flowApiName": "RLM_Quote_Smart_Approval",
+    "dataFlowApiName": "RLM_Quote_Approval_Data",
+    "deployExplain": false,
+    "rulesDigest": "Discount: Quote.RLM_Approval_Level__c > 0 -> Manager; >= 2 -> Director (after the Manager approves); >= 3 -> VP (after the Director approves). Finance: RLM_Payment_Terms__c other than Net 30 -> Payment Terms step (Finance), which has no dependency on the discount chain and so runs alongside it. All steps sit in stage Quote Approval Level 1; approved -> quote status Approved, any rejection -> Rejected.",
+    "headerFields": [
+      "RLM_Payment_Terms__c",
+      "RLM_Approval_Level__c",
+      "RLM_Discount_Percent__c",
+      "RLM_TermMonths__c"
+    ],
+    "exposeVia": [
+      "mcp"
+    ]
+  },
+  "closeWon": {
+    "closedWonStage": "Closed Won",
+    "quoteAcceptedStatus": "Accepted",
+    "oppFlexipage": "RLM_Opportunity_Record_Page",
+    "anchorAction": "Opportunity.RLM_New_Quote",
+    "approvalField": null,
+    "_note": "RC-60 v3: no approval gate (approve in S4 first); contract created and activated inside the action, renewal 1 / Annual"
+  },
+  "proposal": {
+    "sow": {
+      "templateSet": "Standard",
+      "adaptConstants": true,
+      "catalogCode": "CAT-QB-SRV",
+      "categoryCodes": [
+        "PC-QB-SRVC-SERVICES"
+      ],
+      "attributeCodes": [
+        "ATTR-QB-PS-ENGOPTIONS",
+        "ATTR-QB-PSRESOURCELOCATION",
+        "ATTR-QB-PS-NOTES"
+      ],
+      "laborFamily": "Labor",
+      "laborSkus": [
+        "QB-SRV-IMP",
+        "QB-SRV-ISE",
+        "QB-SRV-DNE",
+        "QB-SRV-QAE",
+        "QB-SRV-MEE",
+        "QB-SRV-PMN",
+        "QB-SRV-PD",
+        "QB-SRV-SAT",
+        "QB-SRV-OG-PSH",
+        "QB-SRV-OG-AC-PSH",
+        "QB-SRV-OG-PM-PSH"
+      ],
+      "servicesProducts": [
+        {
+          "productCode": "QB-SRV-SOW",
+          "sowScope": "QuantumBit Professional Services will deliver the agreed scope: discovery workshops, solution design, configuration of the QuantumBit platform, data migration support, testing and go-live assistance, followed by a 30-day hypercare period."
+        },
+        {
+          "productCode": "QB-BDL-SRVC",
+          "sowScope": "A managed QuantumBit services project staffed with a Project Manager, Solutions Architect and engineering resources, delivered in phases (plan, build, test, deploy) with weekly status reporting."
+        },
+        {
+          "productCode": "QB-SRV-QSE",
+          "sowScope": "Quick Start Enablement: a guided onboarding that configures core QuantumBit features, sets up users and roles, and trains administrators on day-to-day operations."
+        },
+        {
+          "productCode": "QB-INST-1000",
+          "sowScope": "On-site installation and assembly of QuantumBit hardware, including racking, cabling, power-on testing and handover documentation."
+        },
+        {
+          "productCode": "QB-TRN-ESSNTLS",
+          "sowScope": "QuantumBit Essentials Training: instructor-led course for administrators and power users covering configuration, security and reporting."
+        }
+      ],
+      "laborDetection": "classification",
+      "laborClassification": "PC-QB-PS-RESOURCES"
+    },
+    "branding": {
+      "source": "not-needed",
+      "expected": {
+        "activeTheme": "QuantumBitSLDSv2",
+        "brandingSet": "LEXTHEMINGQuantumBitSLDSv2",
+        "brandColor": "#0176D3",
+        "headerBackground": "#FFFFFF",
+        "logoAsset": "RLM_quantumBit_rectangle",
+        "squareLogoAsset": "RLM_quantumBit_logo_sq"
+      },
+      "_rule": "Standard demos use QB_Customer_Quote as is (v2.2). expected = the QuantumBit theme, kept as a reference for RC-81 branding."
+    },
+    "mode": "template",
+    "template": {
+      "base": "QB_Customer_Quote",
+      "path": "auto",
+      "stage2": {
+        "enabled": false
+      },
+      "_note": "Standard demo = RC-50 Stage 1 only (golden QB_Customer_Quote as is)."
+    }
+  },
+  "slackApprove": {
+    "approverProfiles": [
+      "System Administrator",
+      "RLM Sales Operations"
+    ],
+    "workspaceConnected": null
+  }
+}

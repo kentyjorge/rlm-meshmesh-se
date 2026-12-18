@@ -1,0 +1,76 @@
+{
+ "records": [
+  {
+   "attributes": {
+    "type": "SOW_Merge_Field__c",
+    "referenceId": "SOWMerg0"
+   },
+   "Name": "Customer Name",
+   "Quote_Field__c": "QuoteAccount.Name",
+   "Active__c": true
+  },
+  {
+   "attributes": {
+    "type": "SOW_Merge_Field__c",
+    "referenceId": "SOWMerg1"
+   },
+   "Name": "Payment Terms",
+   "Quote_Field__c": "RLM_Payment_Terms__c",
+   "Active__c": true
+  },
+  {
+   "attributes": {
+    "type": "SOW_Merge_Field__c",
+    "referenceId": "SOWMerg2"
+   },
+   "Name": "Prepared By",
+   "Quote_Field__c": "RLM_Prepared_By__c",
+   "Active__c": true
+  },
+  {
+   "attributes": {
+    "type": "SOW_Merge_Field__c",
+    "referenceId": "SOWMerg3"
+   },
+   "Name": "Project Name",
+   "Quote_Field__c": "Name",
+   "Active__c": true
+  },
+  {
+   "attributes": {
+    "type": "SOW_Merge_Field__c",
+    "referenceId": "SOWMerg4"
+   },
+   "Name": "Quote Date",
+   "Quote_Field__c": "StartDate",
+   "Active__c": true
+  },
+  {
+   "attributes": {
+    "type": "SOW_Merge_Field__c",
+    "referenceId": "SOWMerg5"
+   },
+   "Name": "Quote Number",
+   "Quote_Field__c": "QuoteNumber",
+   "Active__c": true
+  },
+  {
+   "attributes": {
+    "type": "SOW_Merge_Field__c",
+    "referenceId": "SOWMerg6"
+   },
+   "Name": "Site Name / Address",
+   "Quote_Field__c": "ShippingStreet",
+   "Active__c": true
+  },
+  {
+   "attributes": {
+    "type": "SOW_Merge_Field__c",
+    "referenceId": "SOWMerg7"
+   },
+   "Name": "Term (Months)",
+   "Quote_Field__c": "RLM_TermMonths__c",
+   "Active__c": true
+  }
+ ]
+}

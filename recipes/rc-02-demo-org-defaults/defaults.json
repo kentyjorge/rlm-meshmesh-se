@@ -1,0 +1,229 @@
+{
+  "_about": "RC-02 Demo Org Defaults catalogue. Each default has a read-only check and a targeted patch. Source of every rule: the source demo org , captured 2026-12-15. Add new defaults by copying an entry (see recipe 'Adding a default').",
+  "version": "1.1",
+  "defaults": [
+    {
+      "id": "D-01",
+      "title": "New Quote flow fills quote currency, partner and distributor",
+      "wave": 1,
+      "metadata": "Flow:RLM_Create_New_Quote",
+      "requires": {
+        "fields": [
+          "Account.RLM_Primary_Reseller__c",
+          "Account.RLM_Primary_Distributor__c",
+          "Quote.RLM_Distributor_Account__c",
+          "Opportunity.CurrencyIsoCode"
+        ]
+      },
+      "rules": [
+        {
+          "type": "flow_record_create_assignments",
+          "flow": "RLM_Create_New_Quote",
+          "element": "Create_Quote",
+          "assignments": [
+            {
+              "field": "CurrencyIsoCode",
+              "ref": "Opportunity_Associated_to_the_Quote.CurrencyIsoCode"
+            },
+            {
+              "field": "PartnerAccountId",
+              "ref": "Opportunity_Associated_to_the_Quote.Account.RLM_Primary_Reseller__r.Id"
+            },
+            {
+              "field": "RLM_Distributor_Account__c",
+              "ref": "Opportunity_Associated_to_the_Quote.Account.RLM_Primary_Reseller__r.RLM_Primary_Distributor__r.Id"
+            }
+          ]
+        }
+      ],
+      "notes": "Deploys as a new active version of the flow (API 68.0). The Opportunity action RLM_New_Quote (\"New Quote\") runs this flow."
+    },
+    {
+      "id": "D-02",
+      "title": "Quote layouts: standard Create Contract button and profile assignments",
+      "wave": 1,
+      "metadata": "Layout:Quote-RLM Quote Layout",
+      "rules": [
+        {
+          "type": "layout_platform_action",
+          "layout": "Quote-RLM Quote Layout",
+          "action": "CreateContract",
+          "actionType": "StandardButton",
+          "replaces": "Quote.RLM_CreateContract"
+        },
+        {
+          "type": "layout_assignment",
+          "object": "Quote",
+          "assignments": {
+            "master": {
+              "System Administrator": "RLM Quote Layout",
+              "RLM Sales Operations": "Quote Layout",
+              "Standard User": "Quote Layout"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "D-03",
+      "title": "Account layouts: assignments (master + Business Account record type), content matches the reference",
+      "wave": 1,
+      "metadata": "Layout:Account-Account Layout",
+      "rules": [
+        {
+          "type": "layout_assignment",
+          "object": "Account",
+          "assignments": {
+            "master": {
+              "System Administrator": "RLM Account Layout",
+              "Standard User": "Account Layout"
+            },
+            "Business_Account": {
+              "System Administrator": "Account Layout",
+              "RLM Sales Operations": "Account Layout",
+              "Standard User": "Account Layout"
+            }
+          }
+        },
+        {
+          "type": "layout_matches_reference",
+          "layout": "Account-Account Layout",
+          "reference": "reference_layouts_Account-Account_Layout.layout-meta.xml",
+          "patch": "report-only"
+        },
+        {
+          "type": "layout_matches_reference",
+          "layout": "Account-RLM Account Layout",
+          "reference": "reference_layouts_Account-RLM_Account_Layout.layout-meta.xml",
+          "patch": "report-only"
+        }
+      ],
+      "notes": "Recorded as-is from the source demo org (identical to a second test org). Differences are reported, never overwritten."
+    },
+    {
+      "id": "D-06",
+      "title": "Pricing procedure versions: rank = version number",
+      "wave": 1,
+      "metadata": "ExpressionSetVersion.Rank (records)",
+      "rules": [
+        {
+          "type": "expression_set_rank",
+          "usageTypes": [
+            "DefaultPricing",
+            "PricingDiscovery",
+            "DefaultRating",
+            "RatingDiscovery"
+          ]
+        }
+      ],
+      "notes": "Rule of thumb (Dec 15): a pricing procedure version's rank matches its version number. A shared rank (e.g. V2 left on rank 1, copied from V1) breaks pricing. Versions with no rank (constraint models) are ignored. Apply backs up the ranks, updates higher versions first, and never moves a rank another version of the same procedure already holds."
+    },
+    {
+      "id": "D-04",
+      "title": "Opportunity page tidy: button order and visibility, Contract field",
+      "wave": 4,
+      "metadata": "FlexiPage:RLM_Opportunity_Record_Page",
+      "rules": [
+        {
+          "type": "flexipage_action_order",
+          "page": "RLM_Opportunity_Record_Page",
+          "reference": "reference_flexipages_RLM_Opportunity_Record_Page.flexipage-meta.xml",
+          "order": [
+            "Edit",
+            "Opportunity.Renewal_Quote",
+            "Opportunity.RLM_New_Quote",
+            "Opportunity.QB_Guided_Quote",
+            "Opportunity.QB_Close_Won_Create_Order",
+            "Delete",
+            "Clone",
+            "Global.NewCase",
+            "Submit",
+            "ChangeOwnerOne",
+            "Share",
+            "RecordShareHierarchy"
+          ]
+        },
+        {
+          "type": "flexipage_field_present",
+          "page": "RLM_Opportunity_Record_Page",
+          "field": "Record.ContractId",
+          "after": "Record.Pricebook2Id"
+        },
+        {
+          "type": "flexipage_tabs",
+          "page": "RLM_Opportunity_Record_Page",
+          "tabs": [
+            "Standard.Tab.detail",
+            "Standard.Tab.collaborate",
+            "Standard.Tab.activity",
+            "Standard.Tab.relatedLists"
+          ],
+          "patch": "report-only"
+        }
+      ],
+      "notes": "Runs last (Wave 4) so it orders buttons added by RC-30, RC-60, RC-62 without removing anything. Actions not in the org are skipped; the prefix QB_ follows $.prefixes.record."
+    },
+    {
+      "id": "D-05",
+      "title": "Quote page tidy: buttons, line table columns and actions, detail fields",
+      "wave": 4,
+      "metadata": "FlexiPage:RLM_Quote_Record_Page",
+      "rules": [
+        {
+          "type": "flexipage_action_order",
+          "page": "RLM_Quote_Record_Page",
+          "reference": "reference_flexipages_RLM_Quote_Record_Page.flexipage-meta.xml",
+          "order": [
+            "BrowseCatalog",
+            "Quote.Ramp_Lines",
+            "Quote.RLM_Create_Proposal",
+            "CreateOrder",
+            "CreateContract",
+            "Quote.RLM_Submit_for_Approval",
+            "QuoteToOpportunitySync",
+            "DeepCloneAction",
+            "Edit",
+            "Delete",
+            "QuoteAdjustment"
+          ],
+          "addIfMissing": [
+            "CreateContract",
+            "QuoteToOpportunitySync"
+          ]
+        },
+        {
+          "type": "flexipage_component_props",
+          "page": "RLM_Quote_Record_Page",
+          "component": "runtime_rca:salesTxnLineTable",
+          "reference": "reference_flexipages_RLM_Quote_Record_Page.flexipage-meta.xml"
+        },
+        {
+          "type": "flexipage_field_present",
+          "page": "RLM_Quote_Record_Page",
+          "field": "Record.Include_Limitation_Clause__c",
+          "after": "Record.Auto_Renewal_Clause__c"
+        },
+        {
+          "type": "flexipage_field_present",
+          "page": "RLM_Quote_Record_Page",
+          "field": "Record.RLM_Distributor_Account__c",
+          "after": "Record.PartnerAccountId"
+        },
+        {
+          "type": "flexipage_tabs",
+          "page": "RLM_Quote_Record_Page",
+          "tabs": [
+            "Quote Lines",
+            "Quote Special Terms",
+            "Statement of Work",
+            "Standard.Tab.approvals",
+            "Standard.Tab.detail",
+            "Standard.Tab.relatedLists"
+          ],
+          "patch": "report-only"
+        }
+      ],
+      "notes": "Statement of Work tab only when RC-52 is installed; Quote Special Terms tab holds the QuoteClauseQuotes related list (RC-40). Tabs are reported, not built: add missing ones in Lightning App Builder."
+    }
+  ]
+}

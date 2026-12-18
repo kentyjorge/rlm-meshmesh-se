@@ -1,0 +1,229 @@
+"""
+RC-00 Wave 4: build the presenter Click Path workbook (Marco style).
+
+Rename to build_click_path.py and run with python3 -I:
+  python3 -I build_click_path.py \
+     --spec /workspace/shared/revcloud-demo/demo-spec.json \
+     --capture /workspace/shared/revcloud-demo/presenter/click-path.capture.json \
+     --scenes /workspace/shared/revcloud-demo/click-path-scenes.md \
+     --out-dir /workspace/shared/revcloud-demo/presenter \
+     [--preflight /workspace/shared/revcloud-demo/presenter/preflight.out.txt] \
+     [--recipe-dir /workspace/.refs]
+
+Values in "What you should see" come from the capture walk (observed), never from the scene templates.
+Needs openpyxl.
+"""
+import argparse, json, os, re, sys
+from datetime import datetime
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Font, PatternFill
+
+HEADER_FILL = PatternFill('solid', fgColor='FF183B67')
+HEADER_FONT = Font(bold=True, color='FFFFFFFF')
+WRAP_TOP = Alignment(wrap_text=True, vertical='top')
+UNRESOLVED = set()
+SCENE_HEADERS = ['#', 'Where', 'Dry run (rehearsal accounts)', 'Demo (live accounts)', 'Click or type', 'What you should see', 'If it does not happen']
+SCENE_WIDTHS = {'A': 5, 'B': 26, 'C': 28, 'D': 28, 'E': 52, 'F': 60, 'G': 48, 'H': 48}
+BEFORE_HEADERS = ['#', 'When', 'What', 'How', 'Done when']
+BEFORE_WIDTHS = {'A': 5, 'B': 22, 'C': 44, 'D': 64, 'E': 44}
+BREAK_HEADERS = ['#', 'Scene', 'What you see', 'Likely cause', 'Do this']
+BREAK_WIDTHS = {'A': 5, 'B': 24, 'C': 48, 'D': 48, 'E': 64}
+
+
+def load_scenes(path):
+    text = open(path, encoding='utf-8').read()
+    blocks = re.findall(r'^## Scene:.*?\n```json\n(.*?)\n```', text, re.S | re.M)
+    scenes = [json.loads(b) for b in blocks]
+    keys = [s['key'] for s in scenes]
+    if len(keys) != len(set(keys)):
+        sys.exit('duplicate scene keys in scene library')
+    return sorted(scenes, key=lambda s: s['order'])
+
+
+def spec_get(spec, path):
+    cur = spec
+    for part in re.findall(r'[A-Za-z_][A-Za-z0-9_]*|\[\d+\]', path):
+        if part.startswith('['):
+            idx = int(part[1:-1])
+            if not isinstance(cur, list) or idx >= len(cur): return None
+            cur = cur[idx]
+        else:
+            if not isinstance(cur, dict) or part not in cur: return None
+            cur = cur[part]
+    return cur
+
+
+def render(text, spec, names):
+    def sub(m):
+        tok = m.group(1).strip()
+        if tok in names: return names[tok]
+        if tok.startswith('spec.'):
+            v = spec_get(spec, tok[5:])
+            if v is None:
+                UNRESOLVED.add(tok)
+                return f'[set {tok[5:]} in the spec]'
+            return str(v)
+        return m.group(0)
+    return re.sub(r'<<([^<>]+)>>', sub, text or '')
+
+
+def wait_text(template, wait):
+    """Replace 'about N seconds' with the observed wait; drop the sentence if no wait was observed."""
+    if not template: template = ''
+    if 'N seconds' in template:
+        if wait:
+            template = template.replace('N seconds', f'{int(round(wait))} seconds')
+        else:
+            template = ' '.join(s for s in re.split(r'(?<=\.)\s+', template) if 'N seconds' not in s)
+    return template.strip()
+
+
+def style_sheet(ws, headers, widths):
+    ws.append(headers)
+    for c in ws[1]:
+        c.fill, c.font, c.alignment = HEADER_FILL, HEADER_FONT, Alignment(wrap_text=True, vertical='top')
+    for col, w in widths.items():
+        ws.column_dimensions[col].width = w
+    ws.freeze_panes = 'A2'
+
+
+def finish_sheet(ws):
+    for row in ws.iter_rows(min_row=2):
+        for c in row:
+            c.alignment = WRAP_TOP
+    ws.auto_filter.ref = ws.dimensions
+
+
+def selected(scene, modules):
+    return any(modules.get(r) for r in scene['rc'])
+
+
+def before_rows(spec, modules, accounts, preflight_lines, presenter_dir):
+    sets = accounts
+    reh = ', '.join(v['rehearsal'] for v in sets.values())
+    live = ', '.join(v['live'] for v in sets.values())
+    known = [l for l in preflight_lines if not l.startswith('PASS')]
+    rows = [
+        ('The day before', 'Run the preflight check.',
+         f'In a terminal in {presenter_dir}: python3 -I preflight.py. It only reads the org and takes under a minute.',
+         'Every line reads PASS' + (', or the only lines that do not are listed here as known: ' + '; '.join(known) if known else '.')),
+        ('The day before', 'Walk the click path once on the rehearsal accounts.',
+         f'Use {reh}, the Dry run column on each scene tab. They are untouched. Nothing else should be running in the org while you do it.',
+         'Every scene you plan to show has landed once in your own hands, and the live accounts are still clean.'),
+    ]
+    if any(modules.get(r) for r in ('RC-30', 'RC-31', 'RC-41')):
+        rows.append(('The day before', 'Check the RevCloud callout is signed in.',
+                     'The preflight line for the callout must read PASS. If it reads FAIL 401, open Setup, Named Credentials, External Credentials, SelfOrgOAuthEC, and re-authenticate the principal as the admin. This needs a person.',
+                     'Guided Quote, ramp and approval preview steps reprice without an HTTP 401.'))
+    rows += [
+        ('The morning of', 'Refresh pricing tables and the catalog search index.',
+         f'In a terminal in {presenter_dir}: python3 -I refresh_pricing.py, then python3 -I rebuild_index.py. Run them after any catalog change, and last.',
+         'Each pricing table prints a new sync time and the index prints ACTIVE. The preflight lines for decision tables and the search index read PASS.'),
+        ('The morning of', 'Check the live accounts.',
+         f'Open {live}. Each should hold only its starting records: the fresh account has an open opportunity and no quotes; the established account has its activated order and assets. The preflight checks both.',
+         'Both accounts read as above. If a live account was touched, use its rehearsal twin for that scene.'),
+        ('The morning of', 'Open the browser windows.',
+         'One window signed in as the presenter in the app that holds the Opportunity and Quote pages with the custom buttons. If the approval scene needs another approver (see the Approval tab), open a second browser profile signed in as that person.',
+         'Each window shows the right app and user.'),
+        ('Before you start', 'Keep the laptop awake and on power.',
+         'Plug it in and keep the lid open. Close anything that will pop up over the browser.', 'The battery shows charging.'),
+    ]
+    return rows
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--spec', required=True)
+    ap.add_argument('--capture', required=True)
+    ap.add_argument('--scenes', required=True)
+    ap.add_argument('--out-dir', required=True)
+    ap.add_argument('--preflight')
+    a = ap.parse_args()
+
+    spec = json.load(open(a.spec, encoding='utf-8'))
+    cap = json.load(open(a.capture, encoding='utf-8'))
+    scenes = load_scenes(a.scenes)
+    modules = spec.get('modules', {})
+    accounts = cap['accounts']  # {"fresh": {live, rehearsal, capture}, "established": {...}}
+    preflight_lines = []
+    if a.preflight and os.path.exists(a.preflight):
+        preflight_lines = [l.strip() for l in open(a.preflight, encoding='utf-8') if l.strip()[:4] in ('PASS', 'FAIL', 'WARN')]
+    obs = {}
+    for s in cap['steps']:
+        obs[(s['scene'], int(s['step']))] = s
+
+    wb = Workbook()
+    wb.remove(wb.active)
+    presenter_dir = cap.get('meta', {}).get('presenterDir', '/workspace/shared/revcloud-demo/presenter')
+
+    ws = wb.create_sheet('Before the call')
+    style_sheet(ws, BEFORE_HEADERS, BEFORE_WIDTHS)
+    for i, r in enumerate(before_rows(spec, modules, accounts, preflight_lines, presenter_dir), 1):
+        ws.append([i] + list(r))
+    finish_sheet(ws)
+
+    breaks = []
+    n = 0
+    missing = []
+    for sc in scenes:
+        if not selected(sc, modules):
+            continue
+        n += 1
+        title = f"{n} {sc['title']}"[:31]
+        ws = wb.create_sheet(title)
+        acct = accounts[sc['account']]
+        notes_col = spec.get('clickPath', {}).get('includeNotesColumn', True)
+        style_sheet(ws, SCENE_HEADERS + (['Notes'] if notes_col else []), SCENE_WIDTHS)
+        names = {'account': 'the account', 'opp': 'the opportunity', 'quote': 'the quote', 'order': 'the order'}
+        for i, st in enumerate(sc['steps'], 1):
+            o = obs.get((sc['key'], i))
+            if o is None:
+                missing.append(f"{sc['key']} step {i}")
+                seen = 'Not captured. Walk this step in the dry run and note what you see.'
+                ifnot = render(wait_text(st.get('ifNot'), None), spec, names)
+                note = ''
+            else:
+                click = o.get('click') or st['click']
+                st = dict(st, click=click)
+                if o.get('status') == 'failed':
+                    seen = 'Did not work in the capture walk: ' + o.get('observed', '')
+                    breaks.append((sc['title'], o.get('observed', 'The step failed.'), o.get('cause', 'Not found during the capture walk.'), o.get('fix', 'Leave this step out, or see the scene notes.')))
+                else:
+                    seen = o.get('observed', '')
+                ifnot = render(wait_text(st.get('ifNot'), o.get('waitSeconds')), spec, names)
+                if o.get('status') == 'slow' and o.get('waitSeconds') and str(int(round(o['waitSeconds']))) not in ifnot:
+                    ifnot = (ifnot + f" This took about {int(round(o['waitSeconds']))} seconds in the capture walk; wait before the next step.").strip()
+                note = o.get('notes', '')
+            row = [i, render(st['where'], spec, names), acct['rehearsal'], acct['live'], render(st['click'], spec, names), seen, ifnot]
+            if notes_col: row.append(note)
+            ws.append(row)
+        finish_sheet(ws)
+        for b in sc.get('ifBreaks', []):
+            breaks.append((sc['title'], render(b['see'], spec, names), render(b['cause'], spec, names), render(b['fix'], spec, names)))
+
+    general = [
+        ('Any scene', 'The browser shows the Salesforce sign-in page.', 'The session ended.', 'Sign in again as the presenter and reopen the record from the tab you were on.'),
+        ('Any scene', 'The icons at the right end of a line editor row are hard to reach.', 'The grid is wider than the window.', 'Make the browser window full width.'),
+    ]
+    ws = wb.create_sheet('If something breaks')
+    style_sheet(ws, BREAK_HEADERS, BREAK_WIDTHS)
+    for i, r in enumerate(general + breaks, 1):
+        ws.append([i] + list(r))
+    finish_sheet(ws)
+
+    name = spec.get('clickPath', {}).get('outputName') or f"{spec.get('demo', {}).get('name', 'Demo')} Click Path"
+    os.makedirs(a.out_dir, exist_ok=True)
+    out = os.path.join(a.out_dir, re.sub(r'[\\/:*?"<>|]', '-', name) + '.xlsx')
+    wb.save(out)
+    print('WROTE', out)
+    print('TABS', ' | '.join(wb.sheetnames))
+    if missing:
+        print('NOT CAPTURED', len(missing), ': ' + ', '.join(missing))
+    if UNRESOLVED:
+        print('UNRESOLVED SPEC VALUES', ', '.join(sorted(UNRESOLVED)))
+    failed = [s for s in cap['steps'] if s.get('status') == 'failed']
+    print('FAILED STEPS', len(failed))
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,11 @@
+<!-- Account record page: add the chart to the Assets tab.
+     In the FlexiPage XML, find the Tabs component's tab whose title is "Standard.Tab.assets";
+     its <name>body</name> value is the facet name (e.g. "newsTabContent" in the source org).
+     Paste this <itemInstances> block FIRST inside that facet's <flexiPageRegions> (type Facet)
+     so the chart sits above the Assets related lists. -->
+<itemInstances>
+    <componentInstance>
+        <componentName>rlmAccountAssetPortfolio</componentName>
+        <identifier>c_rlmAccountAssetPortfolio</identifier>
+    </componentInstance>
+</itemInstances>
