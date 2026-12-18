@@ -2,7 +2,7 @@
 
 **Status:** proposed · reviewed 2026-12-18 · updated after the library fixes in `main` 7e39f05 (all conflicts resolved)
 **Scope:** every recipe (RC-00 to RC-83) and knowledge doc (RC-K1 to RC-K18) in this library as of the Dec 18 review, plus RC-36 and RC-K29 (added with S20 in RC-00 v2.9).
-**Not yet assessed:** items added in RC-00 v2.9 for Release 264 adoption (RC-23, RC-24, RC-42 drafts, RC-67, RC-84, RC-K19 to RC-K21). Review them with the same scoring before mapping them to skills.
+**Not yet assessed:** items added in RC-00 v2.9 for Release 264 adoption (RC-23, RC-24, RC-42 drafts, RC-67, RC-84, RC-K19 to RC-K21) and in v2.10 (RC-65, RC-66, RC-85, RC-K22 to RC-K28). Review them with the same scoring before mapping them to skills.
 **Not in scope:** drafting the skill packages, changing recipes, org work.
 
 ## What a skill is here
