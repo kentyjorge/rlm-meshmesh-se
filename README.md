@@ -7,6 +7,7 @@ Customer-neutral Salesforce Revenue Cloud (Revenue Lifecycle Management) build r
 - **`recipes/`**: step-by-step build recipes. Each folder has a `recipe.md` plus the metadata, Apex, LWC, flows and example specs it uses.
 - **`knowledge/`**: reference docs: data models, pricing, CML, context definitions, API patterns.
 - **`catalog.json`**: a machine-readable index of every folder.
+- **`skills/`**: the skills assessment and proposed coding-agent skill specs (S1–S20) that speed up the recipe steps; the recipes stay the source of truth.
 
 Start with **RC-00** (the master runbook). It sequences the other recipes into a full demo build and defines the demo spec (`demo-spec.template.json`, with a fictional example in `demo-spec.example.json`).
 
