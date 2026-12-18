@@ -1,0 +1,629 @@
+{
+ "version": "2026-12-18",
+ "status": "proposed",
+ "count": 20,
+ "skills": [
+  {
+   "id": "S1",
+   "name": "rc-place-sales-transaction",
+   "tier": 1,
+   "size": "L",
+   "score": 12,
+   "scoreParts": {
+    "recurrence": 3,
+    "variability": 3,
+    "risk": 3,
+    "tooling": 3
+   },
+   "description": "Use when creating, changing or deleting Revenue Cloud quote or order lines (including bundles, groups and ramp segments) through the Place Sales Transaction API, in-org (RevSalesTrxn) or by callout, instead of direct QuoteLineItem/OrderItem DML.",
+   "scriptsToLift": [
+    "recipes/rc-11-pst-commit-layer/RLM_PlaceSalesTransaction.cls",
+    "recipes/rc-11-pst-commit-layer/RLM_SalesTransactionGraphBuilder.cls",
+    "recipes/rc-11-pst-commit-layer/RLM_SalesTransactionHeader.cls",
+    "recipes/rc-30-guided-selling-quote/QB_SalesTransactionService.cls",
+    "recipes/rc-30-guided-selling-quote/QB_GuidedQuoteBuilder.cls",
+    "recipes/rc-34-line-editor-row-actions/recipe.md",
+    "recipes/rc-36-ai-quoting-tools/BundleComponentService.cls"
+   ],
+   "reference": [
+    "knowledge/rc-k10-sales-transaction-api",
+    "knowledge/rc-k1-product-data-model"
+   ],
+   "consumers": [
+    "RC-11",
+    "RC-20",
+    "RC-22",
+    "RC-30",
+    "RC-31",
+    "RC-32",
+    "RC-33",
+    "RC-34",
+    "RC-35",
+    "RC-00 storyline",
+    "RC-36"
+   ],
+   "openConflict": null,
+   "resolvedConflict": null,
+   "spec": "specs/rc-place-sales-transaction.md"
+  },
+  {
+   "id": "S2",
+   "name": "rc-pricing-procedure-versions",
+   "tier": 1,
+   "size": "L",
+   "score": 12,
+   "scoreParts": {
+    "recurrence": 3,
+    "variability": 3,
+    "risk": 3,
+    "tooling": 3
+   },
+   "description": "Use when adding steps to, activating, deactivating or rolling back a Revenue Cloud pricing procedure (ExpressionSet) version, or when pricing behaves as if the wrong version is active.",
+   "scriptsToLift": [
+    "recipes/rc-22-partner-pricing/build_partner_v2.py.txt",
+    "recipes/rc-02-demo-org-defaults/apply_defaults.py.txt",
+    "recipes/rc-00-demo-orchestrator/org_truth.py.txt"
+   ],
+   "reference": [
+    "knowledge/rc-k2-pricing-references",
+    "knowledge/rc-k3-pricing-aggregate-to-quote-field",
+    "knowledge/rc-k12-approval-orchestration"
+   ],
+   "consumers": [
+    "RC-22",
+    "RC-02 (D-06)",
+    "RC-00 cross-recipe rules 8, 30, 31"
+   ],
+   "openConflict": null,
+   "resolvedConflict": null,
+   "spec": "specs/rc-pricing-procedure-versions.md"
+  },
+  {
+   "id": "S3",
+   "name": "rc-pricing-sync-and-index",
+   "tier": 1,
+   "size": "M",
+   "score": 11,
+   "scoreParts": {
+    "recurrence": 3,
+    "variability": 2,
+    "risk": 3,
+    "tooling": 3
+   },
+   "description": "Use after any product, price, rate, adjustment, bundle or category change in Revenue Cloud: sync pricing data, check decision-table freshness, rebuild the product discovery index and verify Browse returns products with prices.",
+   "scriptsToLift": [
+    "recipes/rc-00-demo-orchestrator/refresh_pricing.py.txt",
+    "recipes/rc-00-demo-orchestrator/rebuild_index.py.txt",
+    "recipes/rc-00-demo-orchestrator/preflight.py.txt"
+   ],
+   "reference": [
+    "knowledge/rc-k11-product-discovery-indexing",
+    "knowledge/rc-k2-pricing-references"
+   ],
+   "consumers": [
+    "RC-20",
+    "RC-21",
+    "RC-22",
+    "RC-00 (A2 owner of sync and index)"
+   ],
+   "openConflict": null,
+   "resolvedConflict": "C4 resolved in main 7e39f05: RC-20 now tries the index-deploy API first and falls back to the UI.",
+   "spec": "specs/rc-pricing-sync-and-index.md"
+  },
+  {
+   "id": "S4",
+   "name": "sf-safe-metadata-patch",
+   "tier": 1,
+   "size": "M",
+   "score": 12,
+   "scoreParts": {
+    "recurrence": 3,
+    "variability": 3,
+    "risk": 3,
+    "tooling": 3
+   },
+   "description": "Use when adding an action, component, tab or field to an existing Lightning record page, app, layout or permission set in an org that other builds also change: retrieve fresh, back up, patch only the listed items, deploy at API 68.0, verify.",
+   "scriptsToLift": [
+    "recipes/rc-02-demo-org-defaults/apply_defaults.py.txt",
+    "recipes/rc-60-close-won-create-order/flexipage-action-snippet.xml",
+    "recipes/rc-62-renewal-quote-from-opportunity/flexipage-action-snippet.xml",
+    "recipes/rc-83-account-asset-portfolio/flexipage-snippet.xml"
+   ],
+   "reference": [
+    "recipes/rc-02-demo-org-defaults/recipe.md"
+   ],
+   "consumers": [
+    "RC-02",
+    "RC-30",
+    "RC-31",
+    "RC-40",
+    "RC-52",
+    "RC-60",
+    "RC-61",
+    "RC-62",
+    "RC-64",
+    "RC-64.1",
+    "RC-80",
+    "RC-81",
+    "RC-82",
+    "RC-83"
+   ],
+   "openConflict": null,
+   "resolvedConflict": "C5 resolved in main 7e39f05: RC-61 now adds its quick actions through the FlexiPage, like RC-60 and RC-62.",
+   "spec": "specs/sf-safe-metadata-patch.md"
+  },
+  {
+   "id": "S5",
+   "name": "sf-recipe-deploy",
+   "tier": 1,
+   "size": "M",
+   "score": 11,
+   "scoreParts": {
+    "recurrence": 3,
+    "variability": 2,
+    "risk": 3,
+    "tooling": 3
+   },
+   "description": "Use when deploying a recipe's files to an org: lay flat recipe files into an SFDX project (or unpack a JSON source bundle), pre-check name collisions, deploy in dependency order with specified tests, and re-run tests explicitly.",
+   "scriptsToLift": [
+    "recipes/rc-80-revenue-dashboards/unpack.py.txt",
+    "recipes/rc-80-revenue-dashboards/deploy.sh.txt",
+    "recipes/rc-82-billing-finance-cockpit/deploy.sh.txt"
+   ],
+   "reference": [
+    "recipes/rc-00-demo-orchestrator/recipe.md"
+   ],
+   "consumers": [
+    "every build recipe"
+   ],
+   "openConflict": null,
+   "resolvedConflict": "C6 resolved in main 7e39f05: RC-80 and RC-82 share one unpack.py that reads both bundle layouts.",
+   "spec": "specs/sf-recipe-deploy.md"
+  },
+  {
+   "id": "S6",
+   "name": "rc-lifecycle-transactions",
+   "tier": 1,
+   "size": "L",
+   "score": 11,
+   "scoreParts": {
+    "recurrence": 3,
+    "variability": 3,
+    "risk": 3,
+    "tooling": 2
+   },
+   "description": "Use when moving a Revenue Cloud deal through its lifecycle: quote \u2192 contract \u2192 order \u2192 activate \u2192 assets, then amend, renew or cancel, including renewal-term backfill and date alignment checks.",
+   "scriptsToLift": [
+    "recipes/rc-81-arr-sku-insights/seed-history.py.txt",
+    "recipes/rc-64.1-amend-contract-all-assets/AmendAllAssetsController.cls",
+    "recipes/rc-62-renewal-quote-from-opportunity/RLM_Asset_Default_Renewal_Term.flow-meta.xml",
+    "recipes/rc-60-close-won-create-order/recipe.md"
+   ],
+   "reference": [
+    "knowledge/rc-k9-assets-and-lifecycle"
+   ],
+   "consumers": [
+    "RC-60",
+    "RC-61",
+    "RC-62",
+    "RC-63",
+    "RC-64",
+    "RC-64.1",
+    "RC-81 seed",
+    "RC-00 storyline"
+   ],
+   "openConflict": null,
+   "resolvedConflict": "C1 resolved in main 7e39f05 (tested): amendContractId is optional and valid only when every asset is linked to that contract; documented in RC-64, RC-64.1, RC-81 and RC-K9. C2 resolved: RC-61 now uses 1 / Annual.",
+   "spec": "specs/rc-lifecycle-transactions.md"
+  },
+  {
+   "id": "S7",
+   "name": "rc-docgen-deploy-test",
+   "tier": 1,
+   "size": "M",
+   "score": 10,
+   "scoreParts": {
+    "recurrence": 3,
+    "variability": 2,
+    "risk": 2,
+    "tooling": 3
+   },
+   "description": "Use when deploying, activating, version-swapping or testing a Revenue Cloud document template and its OmniStudio data mappers, including generating a proposal from a quote and downloading the PDF.",
+   "scriptsToLift": [
+    "recipes/rc-50-quote-document-template/check_template.py.txt",
+    "recipes/rc-50-quote-document-template/recipe.md"
+   ],
+   "reference": [
+    "knowledge/rc-k5-document-templates-data-mappers"
+   ],
+   "consumers": [
+    "RC-50",
+    "RC-51",
+    "RC-40 (clause extract step)",
+    "RC-52"
+   ],
+   "openConflict": null,
+   "resolvedConflict": null,
+   "spec": "specs/rc-docgen-deploy-test.md"
+  },
+  {
+   "id": "S8",
+   "name": "rc-docgen-template-authoring",
+   "tier": 2,
+   "size": "M",
+   "score": 9,
+   "scoreParts": {
+    "recurrence": 2,
+    "variability": 3,
+    "risk": 2,
+    "tooling": 2
+   },
+   "description": "Use when preparing or changing the Word file and data mappers behind a Revenue Cloud document template: list and repair tokens, generate mapper XML with fresh globalKeys, clone and rebrand a template.",
+   "scriptsToLift": [
+    "recipes/rc-51-merged-quote-lines/prep_docx.py.txt",
+    "recipes/rc-51-merged-quote-lines/build_mappers.py.txt",
+    "recipes/rc-50-quote-document-template/brand_clone.py.txt"
+   ],
+   "reference": [
+    "knowledge/rc-k5-document-templates-data-mappers"
+   ],
+   "consumers": [
+    "RC-50 (Stage 2)",
+    "RC-51"
+   ],
+   "openConflict": null,
+   "resolvedConflict": null,
+   "spec": "specs/rc-docgen-template-authoring.md"
+  },
+  {
+   "id": "S9",
+   "name": "rc-catalog-from-spec",
+   "tier": 2,
+   "size": "L",
+   "score": 9,
+   "scoreParts": {
+    "recurrence": 2,
+    "variability": 3,
+    "risk": 2,
+    "tooling": 2
+   },
+   "description": "Use when creating Revenue Cloud catalog content from a JSON spec: attributes and picklists, classifications, products with selling-model options and price book entries, catalog and categories, bundles and attribute-based price adjustments.",
+   "scriptsToLift": [
+    "recipes/rc-20-catalog-products-pricing/recipe.md",
+    "recipes/rc-20-catalog-products-pricing/catalog-spec.example.json"
+   ],
+   "reference": [
+    "knowledge/rc-k1-product-data-model",
+    "knowledge/rc-k14-catalog-products-branding",
+    "knowledge/rc-k15-product-creation-order",
+    "knowledge/rc-k4-cml-writing"
+   ],
+   "consumers": [
+    "RC-20",
+    "RC-00 A2"
+   ],
+   "openConflict": null,
+   "resolvedConflict": null,
+   "spec": "specs/rc-catalog-from-spec.md"
+  },
+  {
+   "id": "S10",
+   "name": "rc-usage-product-from-spec",
+   "tier": 2,
+   "size": "M",
+   "score": 8,
+   "scoreParts": {
+    "recurrence": 2,
+    "variability": 3,
+    "risk": 2,
+    "tooling": 1
+   },
+   "description": "Use when creating a usage-based (metered) Revenue Cloud product from a spec: unit of measure, usage resource, plan product, grant and policies, rate card entries and tier adjustments.",
+   "scriptsToLift": [
+    "recipes/rc-21-usage-based-products/recipe.md",
+    "recipes/rc-21-usage-based-products/worked-example.json"
+   ],
+   "reference": [
+    "knowledge/rc-k16-usage-products-setup"
+   ],
+   "consumers": [
+    "RC-21"
+   ],
+   "openConflict": null,
+   "resolvedConflict": null,
+   "spec": "specs/rc-usage-product-from-spec.md"
+  },
+  {
+   "id": "S11",
+   "name": "rc-decision-matrix-and-context",
+   "tier": 2,
+   "size": "M",
+   "score": 9,
+   "scoreParts": {
+    "recurrence": 2,
+    "variability": 3,
+    "risk": 2,
+    "tooling": 2
+   },
+   "description": "Use when loading rows into a Revenue Cloud decision matrix or lookup table version, or adding an attribute, tag and Quote/Order mappings to an extended context definition.",
+   "scriptsToLift": [
+    "recipes/rc-22-partner-pricing/load-partner-rows.apex.txt",
+    "recipes/rc-22-partner-pricing/context-partner-attribute.xml"
+   ],
+   "reference": [
+    "knowledge/rc-k8-context-definitions",
+    "knowledge/rc-k2-pricing-references",
+    "knowledge/rc-k3-pricing-aggregate-to-quote-field"
+   ],
+   "consumers": [
+    "RC-22"
+   ],
+   "openConflict": null,
+   "resolvedConflict": null,
+   "spec": "specs/rc-decision-matrix-and-context.md"
+  },
+  {
+   "id": "S12",
+   "name": "rc-demo-data-seed",
+   "tier": 2,
+   "size": "M",
+   "score": 9,
+   "scoreParts": {
+    "recurrence": 3,
+    "variability": 3,
+    "risk": 1,
+    "tooling": 2
+   },
+   "description": "Use when loading demo records into an org: accounts, contacts and opportunities from a seed file, or backdated lifecycle history (quotes, orders, contracts, amendments) for analytics demos.",
+   "scriptsToLift": [
+    "recipes/rc-01-demo-seed-data/load_seed.py.txt",
+    "recipes/rc-81-arr-sku-insights/seed-history.py.txt",
+    "recipes/rc-82-billing-finance-cockpit/seed_billing.py.txt"
+   ],
+   "reference": [
+    "recipes/rc-01-demo-seed-data/recipe.md"
+   ],
+   "consumers": [
+    "RC-01",
+    "RC-81",
+    "RC-82"
+   ],
+   "openConflict": null,
+   "resolvedConflict": null,
+   "spec": "specs/rc-demo-data-seed.md"
+  },
+  {
+   "id": "S13",
+   "name": "sf-report-dashboard-generator",
+   "tier": 2,
+   "size": "M",
+   "score": 8,
+   "scoreParts": {
+    "recurrence": 2,
+    "variability": 3,
+    "risk": 1,
+    "tooling": 2
+   },
+   "description": "Use when generating Salesforce reports, report folders and dashboards as metadata from a settings block, including custom report type column naming and dashboard running user.",
+   "scriptsToLift": [
+    "recipes/rc-81-arr-sku-insights/gen_sku_dashboards.py.txt"
+   ],
+   "reference": [
+    "recipes/rc-80-revenue-dashboards/recipe.md"
+   ],
+   "consumers": [
+    "RC-80",
+    "RC-81",
+    "RC-82"
+   ],
+   "openConflict": null,
+   "resolvedConflict": null,
+   "spec": "specs/sf-report-dashboard-generator.md"
+  },
+  {
+   "id": "S14",
+   "name": "rc-selforg-callout",
+   "tier": 2,
+   "size": "S",
+   "score": 9,
+   "scoreParts": {
+    "recurrence": 2,
+    "variability": 1,
+    "risk": 3,
+    "tooling": 3
+   },
+   "description": "Use when a Revenue Cloud build needs Apex callouts to the same org: set up or verify the RevCloud connected app, auth provider, external and named credential, grant principal access, and run the test callout.",
+   "scriptsToLift": [
+    "recipes/rc-10-self-org-oauth/test-callout.apex.txt",
+    "recipes/rc-10-self-org-oauth/recipe.md",
+    "recipes/rc-36-ai-quoting-tools/ApplyQuoteRampAction.cls"
+   ],
+   "reference": [
+    "knowledge/rc-k12-approval-orchestration"
+   ],
+   "consumers": [
+    "RC-10",
+    "RC-30 (callout mode)",
+    "RC-31",
+    "RC-41",
+    "RC-36"
+   ],
+   "openConflict": null,
+   "resolvedConflict": "C7 resolved in main 7e39f05: RevConnectCallout defaults to API 68.0 in RC-30 and RC-31; RC-52 no longer uses jq.",
+   "spec": "specs/rc-selforg-callout.md"
+  },
+  {
+   "id": "S15",
+   "name": "rc-org-truth-and-runbook",
+   "tier": 2,
+   "size": "M",
+   "score": 8,
+   "scoreParts": {
+    "recurrence": 2,
+    "variability": 2,
+    "risk": 1,
+    "tooling": 3
+   },
+   "description": "Use before building or demoing in a Revenue Cloud org: read org facts (stages, currencies, catalogs, procedure state, callout principal), inventory which RC recipes are built, and keep a run book with drift tracking.",
+   "scriptsToLift": [
+    "recipes/rc-00-demo-orchestrator/org_truth.py.txt",
+    "recipes/rc-00-demo-orchestrator/preflight.py.txt"
+   ],
+   "reference": [
+    "recipes/rc-00-demo-orchestrator/recipe-registry.json",
+    "knowledge/rc-k7-quantumbit-demo-pack"
+   ],
+   "consumers": [
+    "RC-00 Wave 0 and Wave 4",
+    "RC-70"
+   ],
+   "openConflict": null,
+   "resolvedConflict": null,
+   "spec": "specs/rc-org-truth-and-runbook.md"
+  },
+  {
+   "id": "S16",
+   "name": "sf-flow-xml-builder",
+   "tier": 3,
+   "size": "S",
+   "score": 7,
+   "scoreParts": {
+    "recurrence": 2,
+    "variability": 2,
+    "risk": 1,
+    "tooling": 2
+   },
+   "description": "Use when generating Salesforce screen or record-triggered flow XML from Python instead of hand-editing: shared helpers for screens, decisions, lookups, loops, assignments and auto-layout.",
+   "scriptsToLift": [
+    "recipes/rc-60-close-won-create-order/gen_close_won_create_order.py.txt",
+    "recipes/rc-62-renewal-quote-from-opportunity/gen_flow.py.txt"
+   ],
+   "reference": [],
+   "consumers": [
+    "RC-30",
+    "RC-60",
+    "RC-62"
+   ],
+   "openConflict": null,
+   "resolvedConflict": null,
+   "spec": "specs/sf-flow-xml-builder.md"
+  },
+  {
+   "id": "S17",
+   "name": "rc-approval-orchestration",
+   "tier": 3,
+   "size": "M",
+   "score": 7,
+   "scoreParts": {
+    "recurrence": 2,
+    "variability": 2,
+    "risk": 2,
+    "tooling": 1
+   },
+   "description": "Use when reading or changing a Revenue Cloud quote approval orchestration (ApprovalWorkflow flow): write the rules digest for agents, add a step with the right stage exit logic, or switch the active flow version.",
+   "scriptsToLift": [
+    "recipes/rc-41-quote-approval-agent-tools/recipe.md",
+    "recipes/rc-41-quote-approval-agent-tools/variant-b-ExplainQuoteApprovalsAction.cls.txt"
+   ],
+   "reference": [
+    "knowledge/rc-k12-approval-orchestration",
+    "knowledge/rc-k13-advanced-approvals"
+   ],
+   "consumers": [
+    "RC-36",
+    "RC-41",
+    "RC-43",
+    "future RC-42"
+   ],
+   "openConflict": null,
+   "resolvedConflict": null,
+   "spec": "specs/rc-approval-orchestration.md"
+  },
+  {
+   "id": "S18",
+   "name": "rc-quote-clause-library",
+   "tier": 3,
+   "size": "M",
+   "score": 7,
+   "scoreParts": {
+    "recurrence": 2,
+    "variability": 3,
+    "risk": 1,
+    "tooling": 1
+   },
+   "description": "Use when creating a Revenue Cloud quote terms (clause) library from a spec: clause category, clause set and clauses with two-run activation, plus the automation that adds and swaps clauses on quotes.",
+   "scriptsToLift": [
+    "recipes/rc-40-quote-clauses/QC_SyncQuoteClauses.cls",
+    "recipes/rc-40-quote-clauses/recipe.md"
+   ],
+   "reference": [
+    "recipes/rc-40-quote-clauses/recipe.md"
+   ],
+   "consumers": [
+    "RC-40"
+   ],
+   "openConflict": null,
+   "resolvedConflict": null,
+   "spec": "specs/rc-quote-clause-library.md"
+  },
+  {
+   "id": "S19",
+   "name": "rc-demo-call-guide-builder",
+   "tier": 3,
+   "size": "S",
+   "score": 8,
+   "scoreParts": {
+    "recurrence": 1,
+    "variability": 3,
+    "risk": 1,
+    "tooling": 3
+   },
+   "description": "Use when producing a presenter-ready admin demo call guide (docx/pdf) from a spec, after read-only research of the org's actions, flows and components.",
+   "scriptsToLift": [
+    "recipes/rc-70-admin-demo-call-guide/build_demo_guide.py.txt"
+   ],
+   "reference": [
+    "recipes/rc-70-admin-demo-call-guide/recipe.md"
+   ],
+   "consumers": [
+    "RC-70"
+   ],
+   "openConflict": null,
+   "resolvedConflict": null,
+   "spec": "specs/rc-demo-call-guide-builder.md"
+  },
+  {
+   "id": "S20",
+   "name": "rc-agent-tool-and-playbook",
+   "tier": 2,
+   "size": "M",
+   "score": 10,
+   "scoreParts": {
+    "recurrence": 3,
+    "variability": 2,
+    "risk": 3,
+    "tooling": 2
+   },
+   "description": "Use when exposing an invocable Apex action as an AI-client tool on a Salesforce-hosted MCP server and keeping its playbook rows (AI client and Slack), recipe and registry pairing in step.",
+   "scriptsToLift": [
+    "recipes/rc-36-ai-quoting-tools/mcp-quoting-tools.xml",
+    "recipes/rc-36-ai-quoting-tools/playbook-ai-client.example.md",
+    "recipes/rc-36-ai-quoting-tools/playbook-slack.example.md",
+    "recipes/rc-41-quote-approval-agent-tools/mcp-approval-tools.xml",
+    "recipes/rc-31-ramp-lines-builder/QuoteRampController.cls"
+   ],
+   "reference": [
+    "knowledge/rc-k29-ai-tools-and-playbooks",
+    "knowledge/rc-k12-approval-orchestration"
+   ],
+   "consumers": [
+    "RC-36",
+    "RC-41",
+    "RC-43"
+   ],
+   "openConflict": null,
+   "resolvedConflict": null,
+   "spec": "specs/rc-agent-tool-and-playbook.md"
+  }
+ ]
+}
